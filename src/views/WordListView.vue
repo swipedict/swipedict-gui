@@ -137,7 +137,7 @@ const route = useRoute();
 const { handleCardAction } = useWordActions();
 
 // --- REFS & STATE ---
-const genericListRef = ref<InstanceType<typeof GenericWordListView> | null>(null);
+const genericListRef = ref<any>(null) // generic component: InstanceType<> cannot express it;
 const isViewLoadingInitialData = ref(true); 
 const isFilterDrawerOpen = ref(false);
 const isProposeModalOpen = ref(false);

@@ -1,5 +1,5 @@
 <template>
-    <CollapsibleSection :title="$t('userSettings.tabs.srs')">
+    <SettingsGroup :title="$t('userSettings.tabs.srs')">
       <div class="space-y-6 pt-3">
          <h2 class="text-lg font-medium text-gray-800 dark:text-slate-100 mb-1">{{ $t('userSettings.srsSettingsTitle') }}</h2>
          <div class="setting-item">
@@ -13,18 +13,18 @@
              <span class="setting-label-main">{{ $t('userSettings.srsQuestionSideLabel') }}</span>
              <span class="setting-description mb-3">{{ $t('userSettings.srsQuestionSideDescription') }}</span>
              <div class="filter-pill-group-drawer w-full sm:w-auto">
-                 <button v-for="option in srsQuestionSideOptions" :key="option.value" @click="settingsStore.setSrsQuestionSide(option.value)" :class="['filter-pill-drawer', settingsStore.settings.srsQuestionSide === option.value ? 'filter-pill-active-drawer' : 'filter-pill-inactive-drawer']">{{ option.label }}</button>
+                 <button v-for="option in srsQuestionSideOptions" :key="option.value" @click="settingsStore.setSrsQuestionSide(option.value as 'mixed' | 'source' | 'target')" :class="['filter-pill-drawer', settingsStore.settings.srsQuestionSide === option.value ? 'filter-pill-active-drawer' : 'filter-pill-inactive-drawer']">{{ option.label }}</button>
              </div>
          </div>
       </div>
-    </CollapsibleSection>
+    </SettingsGroup>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSettingsStore } from '@/stores/settingsStore';
-import CollapsibleSection from '@/components/CollapsibleSection.vue';
+import SettingsGroup from './SettingsGroup.vue';
 
 const { t } = useI18n();
 const settingsStore = useSettingsStore();

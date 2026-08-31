@@ -62,7 +62,6 @@ import { getDueSrsCardsForSession } from '@/services/db';
 import * as srsService from '@/services/srsService';
 import { playSoundForItem } from '@/composables/useWordAudio';
 import type { WordEntry, SrsRating, SrsData } from '@/types';
-import { srsUniqueId } from '@/types';
 import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload, FaceTypeKey } from '@/types/interactiveCard';
 import emitter from '@/services/emitter';
 
@@ -92,7 +91,7 @@ const srsWordEntriesForGenericList = computed(() => displayedCardsSrs.value.map(
 const initialCardCount = ref(0);
 const newCardsShownInSession = ref(0);
 
-const genericListRef = ref<InstanceType<typeof GenericWordListView> | null>(null);
+const genericListRef = ref<any>(null) // generic component: InstanceType<> cannot express it;
 
 const srsCompletionMessage = computed(() => {
     if (isLoadingInitialData.value || loadError.value) return '';
@@ -143,12 +142,12 @@ function getSrsDataForCard(wordId: string): SrsData | undefined {
 }
 
 async function handleCardActionFromManagedCardDirect(payload: CardActionEventPayload) {
-  const { action, wordId, srsUniqueId, details, interactionType } = payload;
+  const { action, wordId, details, interactionType } = payload;
   const cardRef = genericListRef.value?.getManagedCardRef(wordId);
   
-  const cardItemContext = allDueSrsItems.value.find(item => item.srsInfo.uniqueId === srsUniqueId);
+  const cardItemContext = allDueSrsItems.value.find(item => item.srsInfo.wordId === wordId);
   if (!cardItemContext) {
-    console.error(`SRSFastReviewView: Could not find card context for srsUniqueId ${srsUniqueId}`);
+    console.error(`SRSFastReviewView: Could not find card context for wordId ${wordId}`);
     return;
   }
   const srsInfo = cardItemContext.srsInfo;
@@ -222,7 +221,7 @@ async function handleHintRequestFromManagedCard(payload: CardHintRequestPayload)
         cardRef.setHintData(hintToShow, urlToUse);
     } else { 
         cardRef.setHintData(payload.hintType, null); 
-        const cardItemForAnswer = allDueSrsItems.value.find(c => c.srsInfo.uniqueId === srsUniqueIdFromWordId(payload.wordId));
+        const cardItemForAnswer = allDueSrsItems.value.find(c => c.srsInfo.wordId === payload.wordId);
         if (cardItemForAnswer) {
              cardRef.commandFaceChange(FaceType.SRS_ANSWER, 'face-flip-3d');
              const questionSide = cardRef.activeCardFaceConfigForShell.props.questionSide;
@@ -236,12 +235,8 @@ async function handleHintRequestFromManagedCard(payload: CardHintRequestPayload)
   }
 }
 
-function srsUniqueIdFromWordId(wordId: string): string {
-    return srsUniqueId(currentDictionaryPath.value, wordId);
-}
-
 async function handleRateSrsCard(srsInfoToRate: SrsData, rating: SrsRating) {
-    const cardUniqueId = srsInfoToRate.uniqueId;
+    const cardWordId = srsInfoToRate.wordId;
     const cardRef = genericListRef.value?.getManagedCardRef(srsInfoToRate.wordId);
 
     if (cardRef) {
@@ -254,7 +249,7 @@ async function handleRateSrsCard(srsInfoToRate: SrsData, rating: SrsRating) {
 
         // Tell the user once, on the review that tips the card over the leech threshold.
         if (!srsInfoToRate.isLeech && updatedSrsData.isLeech) {
-            const headword = allDueSrsItems.value.find(i => i.srsInfo.uniqueId === cardUniqueId)
+            const headword = allDueSrsItems.value.find(i => i.srsInfo.wordId === cardWordId)
                 ?.wordEntry?.target?.headword ?? srsInfoToRate.wordId;
             emitter.emit('show-notification', {
                 message: t('srsFastReview.leechDetected', { word: headword }),
@@ -263,12 +258,12 @@ async function handleRateSrsCard(srsInfoToRate: SrsData, rating: SrsRating) {
             });
         }
 
-        const itemIndexAll = allDueSrsItems.value.findIndex(c => c.srsInfo.uniqueId === cardUniqueId);
+        const itemIndexAll = allDueSrsItems.value.findIndex(c => c.srsInfo.wordId === cardWordId);
         if (itemIndexAll > -1) {
             allDueSrsItems.value[itemIndexAll].srsInfo = updatedSrsData;
         }
 
-        const currentDisplayIndex = displayedCardsSrs.value.findIndex(c => c.srsInfo.uniqueId === cardUniqueId);
+        const currentDisplayIndex = displayedCardsSrs.value.findIndex(c => c.srsInfo.wordId === cardWordId);
 
         if (rating === 'again') {
             emitter.emit('show-notification', { message: t('srsFastReview.repeatSoon', { word: srsInfoToRate.wordId.split(/[-_]/).pop() }), type: 'success', duration: 1500 });
@@ -315,9 +310,6 @@ async function loadSessionData() {
         for (const srsInfo of dueSrsDataFromDb) {
             const wordEntry = dictionaryStore.masterList.find(w => w.id === srsInfo.wordId);
             if (wordEntry) {
-                if (!wordEntry.metadata.srsUniqueId) {
-                    wordEntry.metadata.srsUniqueId = srsInfo.uniqueId;
-                }
                 srsItems.push({ srsInfo, wordEntry });
                 if (srsInfo.state === 'new') {
                     tempNewCardsCount++;

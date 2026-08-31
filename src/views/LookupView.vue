@@ -109,6 +109,52 @@
             {{ $t('lookup.hint') }}
         </p>
 
+        <!-- AI enrichment. Only rendered when an OpenAI key is stored, and only fires on an
+             explicit press — lookup is keystroke-driven, so auto-calling would bill per keystroke. -->
+        <section v-if="isAiLookupAvailable && trimmedQuery" class="mt-6">
+            <button
+                v-if="!aiResult && !isAiLoading && (results.length > 0 || aiError)"
+                type="button"
+                @click="runAiLookup"
+                class="w-full py-2.5 rounded-lg border border-primary-300 dark:border-primary-700 text-sm font-semibold
+                       text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-slate-800 transition-colors"
+            >
+                {{ $t('lookup.aiExplain', { term: trimmedQuery }) }}
+            </button>
+
+            <p v-if="isAiLoading" class="text-center text-sm text-gray-500 dark:text-slate-400 py-3">
+                <span class="inline-block animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-primary-500 mr-2 align-middle"></span>
+                {{ $t('lookup.aiLoading') }}
+            </p>
+
+            <p v-if="aiError" class="text-sm text-red-600 dark:text-red-400 text-center py-2">{{ aiError }}</p>
+
+            <div v-if="aiResult" class="text-left p-4 rounded-xl bg-white dark:bg-slate-800 border border-primary-200 dark:border-primary-800 space-y-3">
+                <div class="flex items-baseline justify-between gap-2">
+                    <p class="font-semibold text-gray-900 dark:text-slate-100 break-words">
+                        {{ aiResult.headword }}
+                        <span v-if="aiResult.partOfSpeech" class="ml-1 text-xs font-normal text-gray-500 dark:text-slate-400">
+                            {{ aiResult.partOfSpeech }}<span v-if="aiResult.genus">, {{ aiResult.genus }}</span>
+                        </span>
+                    </p>
+                    <button type="button" @click="aiResult = null" class="text-xs text-gray-400 hover:text-gray-600 shrink-0">{{ $t('general.close') }}</button>
+                </div>
+
+                <p class="text-primary-700 dark:text-primary-300 font-medium break-words">{{ aiResult.translation }}</p>
+                <p v-if="aiResult.meaning" class="text-sm text-gray-700 dark:text-slate-300 break-words">{{ aiResult.meaning }}</p>
+
+                <ul v-if="aiResult.examples.length" class="space-y-1.5 pt-1 border-t border-gray-100 dark:border-slate-700">
+                    <li v-for="(ex, i) in aiResult.examples" :key="i" class="text-sm">
+                        <span class="text-gray-800 dark:text-slate-200 break-words">{{ ex.text }}</span>
+                        <span class="block text-xs text-gray-500 dark:text-slate-400 break-words">{{ ex.translation }}</span>
+                    </li>
+                </ul>
+
+                <p v-if="aiResult.notes" class="text-xs text-amber-700 dark:text-amber-400 break-words">{{ aiResult.notes }}</p>
+                <p class="text-[10px] text-gray-400 dark:text-slate-500">{{ $t('lookup.aiDisclaimer') }}</p>
+            </div>
+        </section>
+
         <!-- Captures link -->
         <p v-if="captureStore.captureCount > 0" class="text-center mt-6">
             <router-link :to="{ name: 'captures' }" class="text-sm text-primary-600 dark:text-primary-400 hover:underline">
@@ -119,7 +165,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, useTemplateRef } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted, useTemplateRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
@@ -128,6 +174,8 @@ import { playSoundForItem } from '@/composables/useWordAudio';
 import { normalizeSearchText, stripRomanianInflection, stripRomanianVerbMarker } from '@/utils/textUtils';
 import emitter from '@/services/emitter';
 import type { WordEntry, GrammaticalGenus } from '@/types';
+import { useAppStore } from '@/stores/appStore';
+import { lookupWordWithAi, type AiLookupResult } from '@/services/ai/aiLookupService';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import { MagnifyingGlassIcon, SpeakerWaveIcon, ArrowTopRightOnSquareIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
 
@@ -138,11 +186,58 @@ const router = useRouter();
 const { t } = useI18n();
 const dictionaryStore = useDictionaryStore();
 const captureStore = useCaptureStore();
+const appStore = useAppStore();
+
 
 const query = ref(typeof route.query.q === 'string' ? route.query.q : '');
 const captureContext = ref('');
 const searchInput = useTemplateRef('searchInput');
 const trimmedQuery = computed(() => query.value.trim());
+
+// --- Optional AI enrichment ---
+const aiResult = ref<AiLookupResult | null>(null);
+const aiError = ref<string | null>(null);
+const isAiLoading = ref(false);
+
+/** The whole feature is hidden unless the user has stored an OpenAI key in settings. */
+const isAiLookupAvailable = computed(() => !!appStore.apiKeys?.openai);
+
+// A result belongs to the term that produced it; clear it as soon as the query moves on.
+watch(trimmedQuery, () => { aiResult.value = null; aiError.value = null; });
+
+// Requests can finish out of order, so responses are stamped and only the newest may write.
+// Without this, typing "abend" then "abendessen" can leave the panel showing "abend" whenever
+// the first request happens to land second.
+let aiRequestSeq = 0;
+
+async function runAiLookup() {
+    const term = trimmedQuery.value;
+    const apiKey = appStore.apiKeys?.openai;
+    if (!term || !apiKey) return;
+
+    const seq = ++aiRequestSeq;
+    isAiLoading.value = true;
+    aiError.value = null;
+    try {
+        // Dictionary metadata carries the pair as e.g. "de-ro".
+        const [sourceLanguage = 'de', targetLanguage = 'ro'] = (appStore.selectedDictionary?.type ?? 'de-ro').split('-');
+        const result = await lookupWordWithAi(apiKey, {
+            term,
+            sourceLanguage,
+            targetLanguage,
+            // Reuse whatever the user typed into the capture box; it disambiguates homonyms.
+            context: captureContext.value.trim() || undefined,
+        });
+        if (seq !== aiRequestSeq) return; // superseded while in flight
+        aiResult.value = result;
+    } catch (error: any) {
+        if (seq !== aiRequestSeq) return;
+        aiError.value = t('lookup.aiError', { error: error?.message ?? 'unknown error' });
+    } finally {
+        // Only the newest request owns the spinner; an abandoned one must not clear it.
+        if (seq === aiRequestSeq) isAiLoading.value = false;
+    }
+}
 
 // Keep ?q= in the URL so lookups are shareable and the PWA share-target can land here.
 watch(trimmedQuery, (q) => {
@@ -196,6 +291,32 @@ const results = computed<WordEntry[]>(() => {
     ranked.sort((a, b) => a.rank - b.rank || a.entry.target.headword.length - b.entry.target.headword.length);
     return ranked.slice(0, MAX_RESULTS).map(r => r.entry);
 });
+
+// --- Auto-lookup on a dictionary miss ---
+// Fires only when the dictionary returned nothing, and only once typing settles. Words the
+// dictionary can answer never reach OpenAI, so this costs one request per finished unknown word
+// rather than one per keystroke.
+const AI_AUTOLOOKUP_DELAY_MS = 600;
+let autoLookupTimer: number | null = null;
+
+function cancelPendingAutoLookup() {
+    if (autoLookupTimer !== null) {
+        clearTimeout(autoLookupTimer);
+        autoLookupTimer = null;
+    }
+}
+
+watch([trimmedQuery, results], ([term, entries]) => {
+    cancelPendingAutoLookup();
+    if (!isAiLookupAvailable.value) return;
+    if (!term || entries.length > 0) return;
+    autoLookupTimer = window.setTimeout(() => {
+        autoLookupTimer = null;
+        void runAiLookup();
+    }, AI_AUTOLOOKUP_DELAY_MS);
+});
+
+onUnmounted(cancelPendingAutoLookup);
 
 function genusAbbreviation(genus: GrammaticalGenus): string {
     return genus.charAt(0).toLowerCase();

@@ -1,19 +1,6 @@
 <template>
-    <CollapsibleSection :title="$t('userSettings.tabs.ai')">
-        <div class="space-y-6 pt-3">
-            <!-- Cloud Sync Toggle -->
-            <div v-if="isGoogleDriveEnabled" class="setting-item toggle-item">
-                 <label for="cloudSyncToggle" class="toggle-label">
-                   <span class="setting-label-main flex items-center">
-                       Cloud Sync (Google Drive)
-                   </span>
-                   <div class="setting-description">
-                       Aktivieren, um Ihren Fortschritt und Ihre Einstellungen in Ihrem privaten Google Drive zu sichern.
-                   </div>
-                 </label>
-                 <button id="cloudSyncToggle" @click="toggleCloudSync" role="switch" :aria-checked="cloudSyncSetting.toString()" :class="cloudSyncSetting ? 'bg-blue-600' : 'bg-gray-300'" class="toggle-switch" ><span class="sr-only">Cloud Sync Toggle</span><span aria-hidden="true" :class="cloudSyncSetting ? 'translate-x-5' : 'translate-x-0'" class="toggle-knob"></span></button>
-            </div>
-
+    <SettingsGroup :title="$t('userSettings.tabs.ai')">
+        <div class="space-y-6">
             <div class="setting-item">
                 <span class="setting-label-main flex items-center">
                     {{ $t('userSettings.aiProviderLabel') }}
@@ -34,30 +21,20 @@
                 </div>
             </div>
         </div>
-    </CollapsibleSection>
+    </SettingsGroup>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, reactive } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/appStore';
-import { useSettingsStore } from '@/stores/settingsStore';
-import CollapsibleSection from '@/components/CollapsibleSection.vue';
+import SettingsGroup from './SettingsGroup.vue';
 import { getAvailableProviders } from '@/services/ai/AiImageFactory';
-import { isGoogleDriveEnabled } from '@/services/googleDriveService';
 
-const { t } = useI18n();
-const settingsStore = useSettingsStore();
 const appStore = useAppStore();
 
 const availableProviders = ref(getAvailableProviders());
 const apiKeys = computed(() => appStore.apiKeys);
 const newApiKeys = reactive<Record<string, string>>({});
-
-const cloudSyncSetting = computed(() => settingsStore.settings?.enableCloudSync ?? false);
-function toggleCloudSync() {
-    settingsStore.updateSetting('enableCloudSync', !cloudSyncSetting.value);
-}
 
 function saveApiKey(providerName: string) {
     const keyToSave = newApiKeys[providerName];

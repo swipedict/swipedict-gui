@@ -15,7 +15,7 @@ async function gatherAnkiExportData(): Promise<AnkiExportPayload | null> {
     if (!selectedDict || !user.userName) {
         const errorMsg = !selectedDict ? i18n.global.t('ankiExport.noDictionary') : i18n.global.t('ankiExport.userNotLoaded');
         console.error("Anki Export Error:", errorMsg);
-        const defaultDict: DictionaryMeta = { dictId: 'unknown', author: '', message: 'Unknown', type: '', path: '', version: '', lastUpdate: 0 };
+        const defaultDict: DictionaryMeta = { dictId: 'unknown', author: '', message: 'Unknown', type: '', path: '', version: '', schemaVersion: '', lastUpdate: 0 };
         return {
             user,
             dictionary: selectedDict || defaultDict,
@@ -47,7 +47,7 @@ async function gatherAnkiExportData(): Promise<AnkiExportPayload | null> {
     const mediaFiles = new Map<string, Blob>();
     let mediaErrors = 0;
 
-    const mediaPromises = wordsToExport.map(entry => getMediaForWord(dictionaryPath, entry.id));
+    const mediaPromises = wordsToExport.map(entry => getMediaForWord(entry.id));
     const allMediaResults = await Promise.all(mediaPromises);
     const mediaMap = new Map<string, WordMediaData>(allMediaResults.filter(m => m).map(m => [m!.wordId, m!] as [string, WordMediaData]));
     console.log(`Anki Export: Fetched ${mediaMap.size} media records.`);

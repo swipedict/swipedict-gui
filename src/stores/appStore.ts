@@ -11,7 +11,6 @@ import emitter from '@/services/emitter';
 import { useSettingsStore, DEFAULT_SETTINGS } from './settingsStore';
 import i18n, { setLocale, DEFAULT_LOCALE, SUPPORT_LOCALES } from '@/i18n';
 import { BASE_SERVER_URL } from '@/config';
-import { isGoogleDriveEnabled } from '@/services/googleDriveService';
 
 export const useAppStore = defineStore('app', () => {
     // --- Dependencies ---

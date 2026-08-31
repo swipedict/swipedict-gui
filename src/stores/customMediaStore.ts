@@ -46,7 +46,7 @@ export const useCustomMediaStore = defineStore('customMedia', () => {
         mediaCache.value = new Map(mediaCache.value); // Trigger reactivity for shallowRef
 
         try {
-            const mediaDataFromDb = await getMediaFromDb(dictionaryPath, wordId);
+            const mediaDataFromDb = await getMediaFromDb(wordId);
             const dataToCache = mediaDataFromDb 
                 ? { 
                     drawingDataUrl: mediaDataFromDb.drawingDataUrl, 

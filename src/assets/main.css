@@ -9,6 +9,43 @@
     @apply block;
   }
 
+  /* ── Settings rows ──
+     These were referenced by every settings component but never defined, so each toggle
+     rendered as a zero-size button (its only children are a sr-only span and an empty knob
+     span) and was invisible on the page. */
+  .setting-item {
+    @apply py-3.5 first:pt-1 last:pb-1;
+  }
+  .toggle-item {
+    @apply flex items-center justify-between gap-4;
+  }
+  .toggle-label {
+    @apply flex-1 min-w-0 cursor-pointer;
+  }
+
+  /* ── Toggle switch ──
+     Track is h-6/w-11 with a 2px transparent border, so the inner box is 20px tall and 40px
+     wide: exactly one h-5/w-5 knob plus the translate-x-5 the components apply when on. */
+  .toggle-switch {
+    @apply relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full
+           border-2 border-transparent transition-colors duration-200 ease-in-out
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
+           focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900
+           motion-reduce:transition-none;
+  }
+  .toggle-knob {
+    @apply pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white
+           shadow ring-0 transition duration-200 ease-in-out motion-reduce:transition-none;
+  }
+
+  /* ── Settings text input ── */
+  .setting-input {
+    @apply w-full p-2.5 border border-gray-300 dark:border-slate-600 rounded-md text-sm
+           text-gray-900 dark:text-slate-100 bg-white dark:bg-surface-800
+           focus:ring-1 focus:ring-blue-500 focus:border-blue-500
+           shadow-sm transition-colors duration-150;
+  }
+
   /* ── Settings select (dropdown) ── */
   .setting-select {
     @apply w-full p-2.5 border border-gray-300 dark:border-slate-600 rounded-md text-sm

@@ -62,14 +62,36 @@
                 {{ $t('learningSummary.totalActiveCards') }} <span class="font-bold">{{ summaryStats.totalActive }}</span>
             </div>
 
-            <!-- Leeches: words that keep being forgotten -->
-            <div v-if="summaryStats.leechCount > 0" class="bg-rose-50 border border-rose-200 p-3 sm:p-4 rounded-lg">
+            <!-- Leeches: words that keep being forgotten. Opens the full list. -->
+            <button
+                v-if="summaryStats.leechCount > 0"
+                @click="showLeechModal = true"
+                class="w-full text-left bg-rose-50 border border-rose-200 p-3 sm:p-4 rounded-lg hover:bg-rose-100 transition cursor-pointer"
+            >
                 <div class="flex items-baseline gap-2">
                     <span class="text-2xl sm:text-3xl font-bold text-rose-700">{{ summaryStats.leechCount }}</span>
                     <span class="text-sm font-semibold text-rose-800">{{ $t('learningSummary.leechCards') }}</span>
                 </div>
                 <p class="text-xs text-rose-700/80 mt-1">{{ $t('learningSummary.leechHint', { count: LEECH_THRESHOLD }) }}</p>
-            </div>
+                <p class="text-xs font-semibold text-rose-800 mt-1.5">{{ $t('learningSummary.leechShowList') }}</p>
+            </button>
+
+            <button
+                v-if="strugglingCount > 0"
+                @click="showPracticeModal = true"
+                class="w-full px-4 py-2.5 bg-amber-500 text-white rounded-lg shadow hover:bg-amber-600 transition text-sm font-semibold"
+            >
+                {{ $t('learningSummary.practiceButton') }} ({{ strugglingCount }})
+            </button>
+
+            <!-- Hidden without an OpenAI key: the whole feature is a call to their API. -->
+            <button
+                v-if="strugglingCount > 0 && isAiAvailable"
+                @click="showDialogueModal = true"
+                class="w-full px-4 py-2.5 bg-violet-600 text-white rounded-lg shadow hover:bg-violet-700 transition text-sm font-semibold"
+            >
+                {{ $t('learningSummary.dialogueButton') }}
+            </button>
 
             <!-- Charts Section -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mt-4">
@@ -98,6 +120,28 @@
                 </RouterLink>
             </div>
         </div>
+
+        <DialogueGeneratorModal
+            :show="showDialogueModal"
+            :dictionary-path="currentDictionaryPath"
+            :srs-data="allSrsDataForDict"
+            @close="showDialogueModal = false"
+        />
+
+        <PracticeStrugglingModal
+            :show="showPracticeModal"
+            :dictionary-path="currentDictionaryPath"
+            :srs-data="allSrsDataForDict"
+            @close="showPracticeModal = false"
+            @answered="loadAllSrsStats"
+        />
+
+        <LeechWordsModal
+            :show="showLeechModal"
+            :dictionary-path="currentDictionaryPath"
+            :srs-data="allSrsDataForDict"
+            @close="showLeechModal = false"
+        />
   </PageWrapper>
 </template>
 
@@ -105,12 +149,17 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
-import { db } from '@/services/db';
+import { db, getDueSrsCardsCount } from '@/services/db';
+import { useSettingsStore } from '@/stores/settingsStore';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
+import LeechWordsModal from '@/components/LeechWordsModal.vue';
+import PracticeStrugglingModal from '@/components/PracticeStrugglingModal.vue';
+import DialogueGeneratorModal from '@/components/DialogueGeneratorModal.vue';
 import type { SrsData } from '@/types';
 import { useI18n } from 'vue-i18n';
-import { MATURE_INTERVAL_DAYS, LEECH_THRESHOLD } from '@/services/srsConstants'; // <-- MODIFIED: Import constant
+import { MATURE_INTERVAL_DAYS, LEECH_THRESHOLD } from '@/services/srsConstants';
+import { isStrugglingCard } from '@/services/srsService'; // <-- MODIFIED: Import constant
 
 import { Bar, Pie } from 'vue-chartjs';
 import {
@@ -126,7 +175,16 @@ interface ChartData { labels: string[]; datasets: { label: string; backgroundCol
 const { t } = useI18n();
 const route = useRoute();
 const appStore = useAppStore();
+const settingsStore = useSettingsStore();
 
+const showLeechModal = ref(false);
+const showPracticeModal = ref(false);
+const showDialogueModal = ref(false);
+const isAiAvailable = computed(() => !!appStore.apiKeys?.openai);
+
+// Shared predicate, so this count always matches what the practice queue and the dialogue
+// generator actually operate on.
+const strugglingCount = computed(() => allSrsDataForDict.value.filter(isStrugglingCard).length);
 const isLoading = ref(true);
 const loadError = ref<string | null>(null);
 const currentDictionaryPath = ref(route.params.dictionaryPath as string || appStore.selectedDictionaryPath || '');
@@ -159,6 +217,11 @@ async function loadAllSrsStats() {
         allSrsDataForDict.value = await db.srsData.where('dictionaryPath').equals(dictPath).toArray();
         if (allSrsDataForDict.value.length > 0) {
             processSrsData();
+            // processSrsData counts every card scheduled today, which includes new cards beyond
+            // the daily newCardsPerDay cap — those are never handed out, so the tile and the
+            // start button would keep advertising work no session can offer. The backlog is not
+            // hidden: it stays visible as the "new" count and in the distribution chart.
+            summaryStats.value.dueToday = await getDueSrsCardsCount(dictPath, Date.now(), settingsStore.settings.newCardsPerDay);
         } else {
             summaryStats.value = { dueToday: 0, dueTomorrow: 0, newCount: 0, learningCount: 0, matureCount: 0, totalActive: 0, leechCount: 0 };
         }

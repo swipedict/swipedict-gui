@@ -47,14 +47,14 @@
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ComputedRef } from 'vue';
-import type { WordEntry, SrsRating } from '@/types';
+import type { WordEntryWithMedia, SrsRating } from '@/types';
 import type { BaseFaceComponentProps } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
 
 const props = defineProps<BaseFaceComponentProps>();
 
 const { t } = useI18n();
-const wordItem = inject<ComputedRef<WordEntry>>(WordItemInjectionKey);
+const wordItem = inject<ComputedRef<WordEntryWithMedia>>(WordItemInjectionKey);
 if (!wordItem) {
   throw new Error("SrsAnswerFace must be a descendant of a component that provides 'wordItem'");
 }

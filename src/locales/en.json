@@ -85,6 +85,11 @@
     "pushSuccess": "Local changes successfully uploaded to cloud!",
     "errorPush": "Error uploading: {error}",
     "noBackupFound": "No backup found in the cloud.",
+    "remoteNewerOnStartup": "Another device has saved newer data. Open your profile and tap 'Pull' to load it.",
+    "remoteNewerOnStartupNamed": "The latest changes are on {device}. Open your profile and tap 'Pull' to load them.",
+    "remoteNewerBadge": "Newer data on another device",
+    "remoteNewerBadgeNamed": "Latest changes are on {device}",
+    "lastPushFrom": "Backup in Drive from: {device}",
     "errorPull": "Error downloading: {error}"
   },
   "topBar": {
@@ -94,7 +99,9 @@
     "appVersion": "App Version",
     "userProfile": "{name}'s Profile | Profile",
     "registerLogin": "Register / Login",
-    "quickLookup": "Quick lookup"
+    "quickLookup": "Quick lookup",
+    "checkDrive": "Check Google Drive for changes",
+    "driveUpToDate": "Up to date with Google Drive."
   },
   "register": {
     "title": "Welcome!",
@@ -135,36 +142,23 @@
     "resetDataConfirm": "Are you sure you want to delete ALL local user data (name, progress, media, settings), cached dictionary data AND downloaded audio files? This action cannot be undone!",
     "errorLoadingProfile": "Error loading user information.",
     "registerAgainLink": "Register again?",
-    "appVersionTitle": "App Version",
-    "fullImportConfirm": "WARNING: This will overwrite ALL of your current data (progress, media, settings). Are you sure you want to continue?",
-    "usernameTiedToLicense": "",
-    "restore": "Restore",
     "backupAndExport": "Backup & Export",
     "dangerZone": "Danger Zone",
-    "restoreDescription": "Imports progress & media. Overwrites current local data!",
-    "createBackup": "Create Backup",
     "saveToDevice": "Save to Device",
-    "relaunchApp": "Relaunch App Now",
-    "importSuccessMessage": "Your data has been restored. Please relaunch the app to apply the changes.",
-    "importCompleted": "Import Completed",
-    "importFailed": "Import Failed",
-    "importInProgress": "Importing backup...",
-    "restoreFromGoogleDrive": "From Google Drive...",
-    "restoreLatest": "Load Latest Backup",
-    "restorePicker": "Select Backup...",
-    "restoreFromFile": "Load from Device...",
-    "backupToGoogleDrive": "Save to Google Drive"
+    "backupToGoogleDrive": "Save to Google Drive",
+    "backupToGoogleDriveInProgress": "Saving to Drive..."
   },
   "userSettings": {
     "title": "App Settings",
     "profileLink": "Profile",
     "loading": "Loading settings...",
     "tabs": {
-      "interface": "Interface",
-      "display": "Display",
-      "audio": "Audio",
-      "srs": "SRS",
-      "ai": "AI & API Keys"
+      "interface": "Language & interface",
+      "display": "Cards & display",
+      "audio": "Audio & speech",
+      "srs": "Learning",
+      "ai": "AI image keys",
+      "sync": "Sync"
     },
     "listDisplayTitle": "Word List Display",
     "initialListDisplayLabel": "Initial Display in List",
@@ -213,7 +207,15 @@
     "apiKeyPlaceholder": "Your {provider} API key",
     "keyStoredLocally": "Your key is stored only locally in your browser.",
     "settingsSaved": "Settings saved.",
-    "settingsSaveError": "Error saving settings: {error}"
+    "settingsSaveError": "Error saving settings: {error}",
+    "cloudSyncLabel": "Cloud sync (Google Drive)",
+    "cloudSyncDescription": "Back up your progress and settings to your private Google Drive. No access to your other files.",
+    "syncNowLabel": "Manual backup",
+    "syncNowDescription": "Upload your current progress to Drive right now, even if nothing has changed since the last backup.",
+    "deviceNameLabel": "Device name",
+    "deviceNameDescription": "Stored in the backup so your other devices can see where the latest changes came from.",
+    "deviceNamePlaceholder": "e.g. Galaxy Pad",
+    "deviceNameSaved": "Device name saved."
   },
   "about": {
     "title": "About SwipeDict & Legal",
@@ -568,7 +570,12 @@
     "noDataForDistribution": "No cards to analyze distribution.",
     "startReviewButtonText": "Start Fast Review ({count})",
     "leechCards": "Problem words",
-    "leechHint": "Words forgotten {count} or more times. Open one and add a drawing, image or recording to make it stick."
+    "leechHint": "Words forgotten {count} or more times. Open one and add a drawing, image or recording to make it stick.",
+    "leechShowList": "Show the list →",
+    "leechEmpty": "No problem words right now.",
+    "leechLapses": "{count}× forgotten",
+    "practiceButton": "Practise these words",
+    "dialogueButton": "Make a dialogue from these"
   },
   "srsProgress": {
     "title": "SRS Details",
@@ -650,7 +657,6 @@
     "detailsProgress": "Word status: {new} added, {updated} updated.",
     "detailsSrs": "SRS entries: {new} added, {updated} updated.",
     "detailsMedia": "Media: {count} added (existing entries were not overwritten).",
-    "detailsSkipped": "Skipped: {count} entries in total (dictionaries not installed).",
     "importDone": "Import complete!",
     "importError": "Import error: {error}",
     "incompatibleVersion": "Incompatible backup version. Expected one of: {expected}. Found: {found}."
@@ -677,7 +683,11 @@
     "captureContextPlaceholder": "Optional: the sentence where you found it…",
     "captureButton": "Capture \"{term}\"",
     "captured": "\"{term}\" captured.",
-    "capturesLink": "My captured words ({count})"
+    "capturesLink": "My captured words ({count})",
+    "aiExplain": "Explain \"{term}\" with AI",
+    "aiLoading": "Asking OpenAI...",
+    "aiError": "AI lookup failed: {error}",
+    "aiDisclaimer": "AI-generated. Verify before trusting it."
   },
   "captures": {
     "title": "Captured Words",
@@ -686,5 +696,31 @@
     "openDexonline": "Look up on dexonline.ro",
     "delete": "Delete",
     "empty": "Nothing captured yet. When a lookup finds no entry, you can save the word here."
+  },
+  "practice": {
+    "title": "Practice hard words",
+    "empty": "Nothing to practise — no words are giving you trouble right now.",
+    "reveal": "Show answer",
+    "again": "Again",
+    "hard": "Hard",
+    "good": "Good",
+    "easy": "Easy",
+    "progress": "{current} of {total}",
+    "lapses": "{count}x forgotten",
+    "countsHint": "Your answer updates the normal review schedule.",
+    "done": "Session complete",
+    "doneDetail": "You practised {count} words."
+  },
+  "dialogue": {
+    "title": "Dialogue from your hard words",
+    "empty": "No struggling words to build a dialogue from yet.",
+    "generate": "Generate dialogue",
+    "regenerate": "Generate another",
+    "generating": "Writing a dialogue...",
+    "reveal": "Show translation",
+    "showAll": "Show all translations",
+    "hideAll": "Hide all translations",
+    "error": "Could not generate the dialogue: {error}",
+    "disclaimer": "AI-generated. Treat it as practice, not as a reference."
   }
 }

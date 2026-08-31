@@ -95,7 +95,6 @@ import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute, RouterLink } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
 import { SUPPORT_LOCALES } from '@/i18n';
-import { isGoogleDriveEnabled } from '@/services/googleDriveService';
 
 const { t } = useI18n();
 const router = useRouter();

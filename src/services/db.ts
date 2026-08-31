@@ -4,7 +4,6 @@ import type {
     UserProgressMap, WordMediaData, UserInfo, AppSettings, CachedAppSettings,
     SrsData, ImageThumbnail, DictionaryIndexContent, CapturedWord
 } from '@/types';
-import { srsUniqueId } from '@/types';
 import { clearAudioCache } from '@/composables/useAudioPlayer';
 
 export interface CachedDictionaryIndex {
@@ -15,9 +14,31 @@ export interface CachedDictionaryIndex {
 
 const DB_VERSION = 1;
 
-// Helper function for our simple dirty flag, called automatically by the middleware.
+// --- Unsynced-changes flag ---
+// Single owner of this key. It used to be a bare string repeated across six call sites in four
+// modules, each free to set it to whatever it liked.
+const DIRTY_FLAG_KEY = 'hasUnsyncedChanges';
+
+// Mirrors the stored value so the common case — already dirty — costs nothing. A swipe writes
+// twice (userProgress + srsData), so an unguarded setItem ran hundreds of times per session.
+let sessionKnownDirty = localStorage.getItem(DIRTY_FLAG_KEY) === 'true';
+
+/** Called by the DBCore middleware on every tracked write. Only ever flips false -> true. */
 function markSessionAsDirty() {
-    localStorage.setItem('hasUnsyncedChanges', 'true');
+    if (sessionKnownDirty) return;
+    localStorage.setItem(DIRTY_FLAG_KEY, 'true');
+    sessionKnownDirty = true;
+}
+
+/** True when local data has changed since the last successful push or pull. */
+export function hasUnsyncedChanges(): boolean {
+    return localStorage.getItem(DIRTY_FLAG_KEY) === 'true';
+}
+
+/** Called by the sync code once local state has been safely uploaded, or replaced by a pull. */
+export function clearUnsyncedChanges(): void {
+    localStorage.setItem(DIRTY_FLAG_KEY, 'false');
+    sessionKnownDirty = false;
 }
 
 export class SwipeDictDexie extends Dexie {
@@ -29,7 +50,7 @@ export class SwipeDictDexie extends Dexie {
   userSettings!: Table<CachedAppSettings, 'user'>;
   userInfo!: Table<UserInfo & { id: 'currentUser' }, 'currentUser'>;
   srsData!: Table<SrsData, string>; 
-  introducedToday!: Table<{ uniqueId: string; dateIntroduced: string }, string>;
+  introducedToday!: Table<{ wordId: string; dateIntroduced: string; dictionaryPath: string }, string>;
   imageThumbnails!: Table<ImageThumbnail, string>;
   cachedIndexes!: Table<CachedDictionaryIndex, string>;
   capturedWords!: Table<CapturedWord, string>;
@@ -54,25 +75,58 @@ export class SwipeDictDexie extends Dexie {
     this.version(2).stores({
       capturedWords: '&id, normalizedTerm, createdAt',
     });
+
+    // v3/v4: re-key SRS, media and the new-card ledger on wordId.
+    //
+    // Versions 1 and 2 above describe what those versions actually WERE and must not be edited —
+    // Dexie only applies a store definition when the version number rises, so rewriting history
+    // silently does nothing: the browser keeps the original keyPaths while the app writes records
+    // shaped for the new ones, and every put fails with "key path did not yield a value".
+    //
+    // A primary key cannot be altered in place, so the change needs two steps: drop the stores,
+    // then recreate them. Dropping discards their contents, which is the agreed behaviour here —
+    // no migration, clean slate, restore from a backup if the data is wanted.
+    this.version(3).stores({
+      srsData: null,
+      wordMedia: null,
+      introducedToday: null,
+    });
+
+    this.version(4).stores({
+      srsData: '&wordId, dictionaryPath, nextReviewDate, state',
+      wordMedia: '&wordId, dictionaryPath',
+      introducedToday: '&wordId, dateIntroduced, dictionaryPath',
+    });
   }
 }
 
 export const db = new SwipeDictDexie();
 
+const TABLES_TRACKED_FOR_SYNC = new Set(['userProgress', 'wordMedia', 'userSettings', 'srsData']);
+
+// Dexie dispatches writes through DBCore.table(name).mutate(), never DBCore.mutate(). The
+// previous version of this middleware added `mutate` to the DBCore object itself, where nothing
+// calls it — so markSessionAsDirty never ran, hasUnsyncedChanges stayed 'false' forever, and
+// every "you have unsynced changes" code path was dead. That is why Push sat permanently
+// disabled and only a forced upload could reach Drive. Wrapping the table restores it.
 db.use({
   stack: "dbcore",
   name: "DirtyStateTracker",
   create(downlevelDatabase) {
     return {
       ...downlevelDatabase,
-      mutate: (req) => {
-        const tablesToTrack = new Set(['userProgress', 'wordMedia', 'userSettings', 'srsData']);
-        if (tablesToTrack.has(req.table)) {
-          if (req.type === 'put' || req.type === 'add' || req.type === 'delete') {
-            markSessionAsDirty();
-          }
-        }
-        return downlevelDatabase.mutate(req);
+      table(tableName: string) {
+        const downlevelTable = downlevelDatabase.table(tableName);
+        if (!TABLES_TRACKED_FOR_SYNC.has(tableName)) return downlevelTable;
+        return {
+          ...downlevelTable,
+          mutate: (req) => {
+            if (req.type === 'put' || req.type === 'add' || req.type === 'delete') {
+              markSessionAsDirty();
+            }
+            return downlevelTable.mutate(req);
+          },
+        };
       },
     };
   },
@@ -129,30 +183,28 @@ export async function saveProgressForDictionary(dictionaryPath: string, progress
 
 // --- User-Specific Word Media (Notes, Drawings, etc.) ---
 
-function createMediaId(dictionaryPath: string, wordId: string): string { return `${dictionaryPath}_${wordId}`; }
-export async function getMediaForWord(dictionaryPath: string, wordId: string): Promise<WordMediaData | undefined> { return await db.wordMedia.get(createMediaId(dictionaryPath, wordId)); }
+export async function getMediaForWord(wordId: string): Promise<WordMediaData | undefined> { return await db.wordMedia.get(wordId); }
 export async function saveMediaForWord(dictionaryPath: string, wordId: string, mediaUpdates: Partial<Pick<WordMediaData, 'drawingDataUrl' | 'imageDataUrl' | 'userAudioDataUrl' | 'userTextNote'>>): Promise<void> {
-    const id = createMediaId(dictionaryPath, wordId);
-    const existing = await db.wordMedia.get(id);
-    const dataToSave: Partial<WordMediaData> = { id, dictionaryPath, wordId, lastUpdated: Date.now(), ...existing, ...mediaUpdates };
+    const existing = await db.wordMedia.get(wordId);
+    const dataToSave: Partial<WordMediaData> = { dictionaryPath, wordId, lastUpdated: Date.now(), ...existing, ...mediaUpdates };
     (Object.keys(dataToSave) as Array<keyof WordMediaData>).forEach(key => { if (dataToSave[key] === undefined) { delete dataToSave[key]; } });
     const hasMediaContent = !!dataToSave.drawingDataUrl || !!dataToSave.imageDataUrl || !!dataToSave.userAudioDataUrl || !!dataToSave.userTextNote;
     if (hasMediaContent) {
         await db.wordMedia.put(dataToSave as WordMediaData);
     } else if (existing) {
-        await db.wordMedia.delete(id);
+        await db.wordMedia.delete(wordId);
     }
 }
 export async function getAllMediaForDictionary(dictionaryPath: string): Promise<WordMediaData[]> { return await db.wordMedia.where('dictionaryPath').equals(dictionaryPath).toArray(); }
 
 // --- Spaced Repetition System (SRS) ---
 
-export async function getSrsData(uniqueId: string): Promise<SrsData | undefined> { return await db.srsData.get(uniqueId); }
+export async function getSrsData(wordId: string): Promise<SrsData | undefined> { return await db.srsData.get(wordId); }
 export async function saveSrsData(data: SrsData): Promise<void> {
     await db.srsData.put(data);
 }
-export async function deleteSrsData(uniqueId: string): Promise<void> {
-    await db.srsData.delete(uniqueId);
+export async function deleteSrsData(wordId: string): Promise<void> {
+    await db.srsData.delete(wordId);
 }
 export async function getDueSrsCardsForSession(dictionaryPath: string, now: number, newCardLimit: number): Promise<SrsData[]> {
     const reviewAndLapsedCards = await db.srsData.where('dictionaryPath').equals(dictionaryPath).and(card => (card.state === 'review' || card.state === 'learning' || card.state === 'lapsed') && card.nextReviewDate <= now).sortBy('nextReviewDate');
@@ -169,7 +221,7 @@ export async function getDueSrsCardsForSession(dictionaryPath: string, now: numb
         const potentialNewCards = await db.srsData.where({ dictionaryPath: dictionaryPath, state: 'new' }).limit(newCardLimit * 2).toArray();
         for (const newCard of potentialNewCards) {
             if (newCardsAddedToSession >= remainingQuota) break;
-            if (!newCardsIntroducedToday.has(newCard.uniqueId)) {
+            if (!newCardsIntroducedToday.has(newCard.wordId)) {
                 cardsForSession.push(newCard);
                 newCardsAddedToSession++;
             }
@@ -177,14 +229,28 @@ export async function getDueSrsCardsForSession(dictionaryPath: string, now: numb
     }
     return cardsForSession;
 }
-export async function getDueSrsCardsCount(dictionaryPath: string, now: number = Date.now()): Promise<number> { return await db.srsData.where('dictionaryPath').equals(dictionaryPath).and(card => card.nextReviewDate <= now).count(); }
+/**
+ * How many cards a session would actually serve right now.
+ *
+ * Deliberately delegates to getDueSrsCardsForSession rather than running its own count query:
+ * a plain `nextReviewDate <= now` count includes every new card (they are created due, see
+ * srsService.createInitialSrsData) and so ignores the newCardsPerDay cap. That made the review
+ * tile promise a backlog the session would never hand out — finishing every offered card still
+ * left a non-zero count. Sharing one code path means the two can no longer disagree.
+ */
+export async function getDueSrsCardsCount(dictionaryPath: string, now: number, newCardLimit: number): Promise<number> {
+    return (await getDueSrsCardsForSession(dictionaryPath, now, newCardLimit)).length;
+}
 /** Records that a new card was answered for the first time today. Idempotent (keyed put). */
-export async function markCardAsIntroduced(uniqueId: string): Promise<void> { await db.introducedToday.put({ uniqueId, dateIntroduced: new Date().toISOString().split('T')[0] }); }
+export async function markCardAsIntroduced(wordId: string, dictionaryPath: string): Promise<void> {
+    await db.introducedToday.put({ wordId, dateIntroduced: new Date().toISOString().split('T')[0], dictionaryPath });
+}
 async function getIntroducedTodayIds(dictionaryPath: string): Promise<Set<string>> {
     const todayStr = new Date().toISOString().split('T')[0];
     const records = await db.introducedToday.where('dateIntroduced').equals(todayStr).toArray();
-    // srsUniqueId(path, '') yields the "<path>_" prefix every uniqueId of this dictionary shares.
-    return new Set(records.filter(r => r.uniqueId.startsWith(srsUniqueId(dictionaryPath, ''))).map(r => r.uniqueId));
+    // Matches on the stored field rather than a string prefix. The old prefix test would also
+    // have matched a longer path sharing the same stem (e.g. "ms-ro" against "ms-ro-advanced").
+    return new Set(records.filter(r => r.dictionaryPath === dictionaryPath).map(r => r.wordId));
 }
 export async function cleanupOldIntroducedCards(): Promise<void> {
     const yesterdayStr = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split('T')[0];

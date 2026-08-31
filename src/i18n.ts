@@ -13,7 +13,7 @@ const i18n = createI18n<false>({
   legacy: false, // Required for Composition API usage
   locale: DEFAULT_LOCALE,
   fallbackLocale: DEFAULT_LOCALE,
-  availableLocales: SUPPORT_LOCALES,
+  availableLocales: [...SUPPORT_LOCALES],
   messages: {
     de,
     en,

@@ -54,7 +54,7 @@ import { useI18n } from 'vue-i18n';
 import { SparklesIcon } from '@heroicons/vue/24/outline';
 import { useAppStore } from '@/stores/appStore';
 import { getAiImageService, getAvailableProviders } from '@/services/ai/AiImageFactory';
-import type { AiImageOptions } from '@/types';
+import type { AiImageOptions } from '@/services/ai/types';
 
 const props = defineProps<{
   initialPrompt: string;

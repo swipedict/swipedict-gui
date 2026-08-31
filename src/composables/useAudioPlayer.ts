@@ -33,6 +33,14 @@ const currentPlaybackIdentifier = ref<string | null>(null);
 let currentAudioElement: HTMLAudioElement | null = null;
 let activeFetchController: AbortController | null = null;
 
+interface ActivePlaybackContext {
+    playbackType: PlaybackType;
+    payload: PlaybackPayload;
+    ttsFallbackAttempted: boolean;
+}
+
+let activePlaybackContext: ActivePlaybackContext | null = null;
+
 const isPrefetching = ref(false);
 const prefetchProgress = ref(0);
 const prefetchTotal = ref(0);
@@ -45,10 +53,19 @@ const onAudioEnded = () => {
 };
 
 const onAudioError = (event: Event | string) => {
-    const audioEl = event.currentTarget as HTMLAudioElement;
+    const audioEl = typeof event === 'string' ? null : event.currentTarget as HTMLAudioElement;
     const errorMessage = typeof event === 'string' ? event : audioEl?.error?.message || 'Unknown audio error';
     const failedSrc = audioEl?.src || 'source unknown';
     console.error(`AudioPlayer: Error playing audio from ${failedSrc}. Identifier: ${currentPlaybackIdentifier.value}. Error:`, errorMessage);
+
+    // Ignore late error events from stale audio elements.
+    if (audioEl && currentAudioElement && audioEl !== currentAudioElement) {
+        return;
+    }
+
+    if (attemptTTSFallbackForActiveContext()) {
+        return;
+    }
 
     if (errorMessage && !errorMessage.includes('aborted')) {
         emitter.emit('show-notification', { message: `Audio playback error: ${errorMessage}`, type: 'error' });
@@ -76,6 +93,28 @@ function cleanupCurrentAudio(stopPlaybackIntent: boolean = true) {
     }
     isPlaying.value = false;
     currentPlaybackIdentifier.value = null;
+    activePlaybackContext = null;
+}
+
+function attemptTTSFallbackForActiveContext(): boolean {
+    if (!activePlaybackContext) return false;
+
+    const { playbackType, payload } = activePlaybackContext;
+    if (activePlaybackContext.ttsFallbackAttempted) return false;
+    if (currentPlaybackIdentifier.value !== payload.identifier) return false;
+    if (!shouldAttemptTTS(playbackType, payload)) return false;
+
+    activePlaybackContext.ttsFallbackAttempted = true;
+    const bcp47Code = getLanguageCode(payload.langCode!);
+    if (bcp47Code) {
+        console.log(`[AudioPlayer - ${payload.identifier}] Falling back to TTS.`);
+        cleanupCurrentAudio(false);
+        speakText(payload.textToSpeak!, bcp47Code);
+    } else {
+        emitter.emit('show-notification', { message: `No audio or TTS for ${payload.langCode} available.`, type: 'error', duration: 2000 });
+        cleanupCurrentAudio(false);
+    }
+    return true;
 }
 
 async function getPlayableUrl(sourceUrl: string, identifier: string): Promise<string> {
@@ -178,6 +217,7 @@ export async function playAudio(playbackType: PlaybackType, payload: PlaybackPay
     stopAudio();
     currentPlaybackIdentifier.value = payload.identifier;
     isPlaying.value = true;
+    activePlaybackContext = { playbackType, payload, ttsFallbackAttempted: false };
     
     const audio = new Audio();
     currentAudioElement = audio;
@@ -208,23 +248,16 @@ export async function playAudio(playbackType: PlaybackType, payload: PlaybackPay
             await audio.play();
             return;
         } catch (error: any) {
+            if (currentPlaybackIdentifier.value !== payload.identifier) {
+                return;
+            }
             if (error.name !== 'AbortError') {
                 console.warn(`[AudioPlayer - ${payload.identifier}] Could not play from source, will attempt fallback. Error: ${error.message}`);
             }
         }
     }
     
-    if (shouldAttemptTTS(playbackType, payload)) {
-        console.log(`[AudioPlayer - ${payload.identifier}] Falling back to TTS.`);
-        const bcp47Code = getLanguageCode(payload.langCode!);
-        if (bcp47Code) {
-            cleanupCurrentAudio(false); 
-            speakText(payload.textToSpeak!, bcp47Code);
-        } else {
-            emitter.emit('show-notification', { message: `No audio or TTS for ${payload.langCode} available.`, type: 'error', duration: 2000 });
-            cleanupCurrentAudio(false);
-        }
-    } else {
+    if (!attemptTTSFallbackForActiveContext()) {
         console.log(`[AudioPlayer - ${payload.identifier}] No playable source and TTS is disabled or not applicable. Playback finished.`);
         cleanupCurrentAudio(false);
     }

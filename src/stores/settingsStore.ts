@@ -52,6 +52,24 @@ export const useSettingsStore = defineStore('settings', () => {
         }
     }
 
+    /**
+     * Applies several settings in one write. Because updateSetting persists the whole settings
+     * object, calling it N times means N full writes (and N "saved" toasts); worse, each one
+     * snapshots settings.value, so callers that must land together should use this instead.
+     */
+    async function updateSettings(patch: Partial<AppSettings>) {
+        const oldSettings = { ...settings.value };
+        const newSettings = { ...settings.value, ...patch };
+        settings.value = newSettings;
+
+        try {
+            await saveAppSettings(newSettings);
+        } catch (error: any) {
+            settings.value = oldSettings; // Rollback
+            emitter.emit('show-notification', { message: i18n.global.t('userSettings.settingsSaveError', { error: error.message }), type: 'error' });
+        }
+    }
+
     // Explicit Setters for better Type Safety
     function setInitialListDisplay(value: 'all' | 'sourceOnly' | 'targetOnly') { updateSetting('initialListDisplay', value); }
     function setPlaySoundOnTap(value: boolean) { updateSetting('playSoundOnTap', value); }
@@ -75,6 +93,7 @@ export const useSettingsStore = defineStore('settings', () => {
         isLoading,
         loadSettings,
         updateSetting,
+        updateSettings,
         setInitialListDisplay,
         setPlaySoundOnTap,
         setRevealOnTap,

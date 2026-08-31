@@ -194,7 +194,7 @@ async function handleFeedbackSubmit(payload: { modifiedData: WordDetail; notes: 
 function handleMediaUpdate(mediaType: 'drawingDataUrl' | 'imageDataUrl' | 'userAudioDataUrl' | 'userTextNote', newData: string | null | undefined) {
     if (!localMediaData.value) localMediaData.value = {};
     if (newData === undefined) delete localMediaData.value[mediaType];
-    else localMediaData.value[mediaType] = newData;
+    else (localMediaData.value as Record<string, string | null>)[mediaType] = newData;
 }
 
 function goBack() {

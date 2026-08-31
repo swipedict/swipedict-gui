@@ -4,7 +4,7 @@
     <div v-if="wordItem?.source && props.questionSide === 'sourceOnly'" class="w-full flex flex-col items-center">
         <h2 class="text-2xl md:text-3xl font-heading font-bold text-blue-700 mb-2">
             {{ wordItem.source.headword }}
-            <span v-if="wordItem.type === 'noun' && wordItem.source.genus" class="text-xs font-semibold ml-1 text-blue-600 align-top">
+            <span v-if="wordItem.part_of_speech === 'noun' && wordItem.source.genus" class="text-xs font-semibold ml-1 text-blue-600 align-top">
                 ({{ wordItem.source.genus.substring(0,1) }})
             </span>
         </h2>
@@ -38,13 +38,13 @@ import type { ComputedRef } from 'vue';
 import type { BaseFaceComponentProps } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
 import { SrsActions } from '@/types/cardConstants';
-import type { WordEntry } from '@/types';
+import type { WordEntryWithMedia } from '@/types';
 
 const props = defineProps<BaseFaceComponentProps>();
 
 const { t } = useI18n();
 
-const wordItem = inject<ComputedRef<WordEntry>>(WordItemInjectionKey);
+const wordItem = inject<ComputedRef<WordEntryWithMedia>>(WordItemInjectionKey);
 if (!wordItem) {
   throw new Error("SrsQuestionFace must be a descendant of a component that provides 'wordItem'");
 }

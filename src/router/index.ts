@@ -34,6 +34,10 @@ const routes: Array<RouteRecordRaw> = [
     path: '/d/:dictionaryPath',
     name: 'deepLinkToDict',
     meta: { requiresDictionaryPathInParams: true },
+    // Never rendered — beforeEnter always redirects. A component is required because
+    // RouteRecordRaw has no variant with neither component, children, nor redirect, and using
+    // `redirect` here would take precedence over beforeEnter and skip the lookup entirely.
+    component: () => import('@/views/WelcomeView.vue'),
     beforeEnter: (to) => {
         const appStore = useAppStore();
         const dictPath = to.params.dictionaryPath as string;

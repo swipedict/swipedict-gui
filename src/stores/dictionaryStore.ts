@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref, computed, nextTick, watch } from 'vue';
 import type { IndexEntry, WordEntry, UserState, UserProgressMap, DictionaryIndexContent, DictionaryIndexFileMetadata, SrsData, CategorizedTags } from '@/types';
-import { srsUniqueId } from '@/types';
 import {
     getProgressForDictionary, saveProgressForDictionary,
     getSrsData, saveSrsData, deleteSrsData, db,
@@ -18,7 +17,7 @@ const LOAD_MORE_BATCH_SIZE = 12;
 
 let currentLoadController: AbortController | null = null;
 
-export type SrsFilterMode = 'all' | 'in_srs' | 'not_in_srs';
+export type { SrsFilterMode } from '@/types';
 
 export const useDictionaryStore = defineStore('dictionary', () => {
     const masterList = ref<WordEntry[]>([]);
@@ -80,7 +79,7 @@ export const useDictionaryStore = defineStore('dictionary', () => {
     const getWordList = computed<WordEntry[]>(() => {
         let list = masterList.value;
         const topicId = currentTopicId.value;
-        const topicIdLower = topicId?.toLowerCase();
+        const topicIdLower: string = topicId?.toLowerCase() ?? '';
 
         if (topicId && topicIdLower !== 'all') {
             if (topicIdLower.startsWith('pos:')) {
@@ -275,7 +274,7 @@ export const useDictionaryStore = defineStore('dictionary', () => {
             await saveProgressForDictionary(dictionaryPath, progressToSave);
             userProgress.value = progressToSave; 
 
-            const uniqueId = srsUniqueId(dictionaryPath, id);
+            const uniqueId = id;
             if (newState === 'KEEP') {
                 let srsData = await getSrsData(uniqueId);
                 if (!srsData) { srsData = srsService.createInitialSrsData(dictionaryPath, id); await saveSrsData(srsData); }

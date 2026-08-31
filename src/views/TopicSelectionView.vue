@@ -169,6 +169,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, useRouter } from 'vue-router';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { useAppStore } from '@/stores/appStore';
+import { useSettingsStore } from '@/stores/settingsStore';
 import { getDueSrsCardsCount } from '@/services/db';
 import CollapsibleSection from '@/components/CollapsibleSection.vue';
 import { 
@@ -193,6 +194,7 @@ const { t } = useI18n();
 
 const store = useDictionaryStore();
 const appStore = useAppStore();
+const settingsStore = useSettingsStore();
 const isLoadingDueCount = ref(true);
 const dueCardCount = ref<number | null>(null);
 
@@ -241,7 +243,7 @@ const topicData = computed(() => {
             if (!key || !value) return;
 
             if (!groups[key]) {
-                 const config = GROUP_CONFIG.value[key] || { order: 99, name: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) };
+                 const config = (GROUP_CONFIG.value as Record<string, { order: number; name: string; sorter?: (a: SimpleTopicInfo, b: SimpleTopicInfo) => number }>)[key] || { order: 99, name: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) };
                  groups[key] = { key, order: config.order, topics: [] };
             }
             groups[key].topics.push({ id: rawTag, name: value, count });
@@ -251,7 +253,7 @@ const topicData = computed(() => {
     });
     
     Object.values(groups).forEach(group => {
-        const sorter = GROUP_CONFIG.value[group.key]?.sorter;
+        const sorter = (GROUP_CONFIG.value as Record<string, { order: number; name: string; sorter?: (a: SimpleTopicInfo, b: SimpleTopicInfo) => number }>)[group.key]?.sorter;
         group.topics.sort(sorter || ((a, b) => a.name.localeCompare(b.name)));
     });
     
@@ -262,7 +264,7 @@ const topicData = computed(() => {
 });
 
 function formatGroupKey(key: string): string {
-    return GROUP_CONFIG.value[key]?.name || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    return (GROUP_CONFIG.value as Record<string, { order: number; name: string; sorter?: (a: SimpleTopicInfo, b: SimpleTopicInfo) => number }>)[key]?.name || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 }
 
 function startSrsReview() {
@@ -293,7 +295,8 @@ async function loadDictionaryAndDueCount() {
       return;
   }
   try {
-      dueCardCount.value = await getDueSrsCardsCount(props.dictionaryPath, Date.now());
+      // Same new-card cap the session applies, so the tile never shows more than it will serve.
+      dueCardCount.value = await getDueSrsCardsCount(props.dictionaryPath, Date.now(), settingsStore.settings.newCardsPerDay);
   } catch (error) {
       console.error("TopicSelectionView: Failed to fetch due SRS card count", error);
       dueCardCount.value = 0; 

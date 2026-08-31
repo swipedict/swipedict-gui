@@ -101,10 +101,18 @@ async function performInitialSetup() {
              await settingsStore.loadSettings();
         }
 
-        if (appStore.isUserRegistered) { 
+        if (appStore.isUserRegistered) {
             if(!appStore.globalIndexLoaded) await appStore.loadGlobalIndex();
             if(!appStore.selectedDictionaryPath) appStore.loadLastSelection();
-            await cleanupOldIntroducedCards(); 
+            await cleanupOldIntroducedCards();
+            // Two-device check: has the other device pushed since we last synced?
+            // Dynamically imported and gated on the setting so googleDriveService stays out of
+            // the startup bundle — statically importing syncStore here pulled ~20KB of Drive
+            // code into index.js for every user, including those with sync switched off.
+            // Not awaited: it hits the network and startup must not block on Drive.
+            if (settingsStore.settings.enableCloudSync) {
+                void import('@/stores/syncStore').then(({ useSyncStore }) => useSyncStore().checkRemoteForNewerData());
+            }
         }
     } catch (error) {
          console.error("App: Critical error during initial setup:", error);

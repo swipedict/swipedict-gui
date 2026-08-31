@@ -85,6 +85,11 @@
     "pushSuccess": "Lokale Änderungen erfolgreich in die Cloud hochgeladen!",
     "errorPush": "Fehler beim Hochladen: {error}",
     "noBackupFound": "Kein Backup in der Cloud gefunden.",
+    "remoteNewerOnStartup": "Ein anderes Gerät hat neuere Daten gespeichert. Öffne dein Profil und tippe auf \"Pull\", um sie zu laden.",
+    "remoteNewerOnStartupNamed": "Die letzten Änderungen sind bei {device}. Öffne dein Profil und tippe auf \"Pull\", um sie zu laden.",
+    "remoteNewerBadge": "Neuere Daten auf einem anderen Gerät",
+    "remoteNewerBadgeNamed": "Letzte Änderungen sind bei {device}",
+    "lastPushFrom": "Backup in Drive von: {device}",
     "errorPull": "Fehler beim Herunterladen: {error}"
   },
   "topBar": {
@@ -94,7 +99,9 @@
     "appVersion": "App Version",
     "userProfile": "{name}'s Profil | Profil",
     "registerLogin": "Registrieren / Anmelden",
-    "quickLookup": "Schnell nachschlagen"
+    "quickLookup": "Schnell nachschlagen",
+    "checkDrive": "Google Drive auf Änderungen prüfen",
+    "driveUpToDate": "Aktuell mit Google Drive."
   },
   "register": {
     "title": "Willkommen!",
@@ -135,36 +142,23 @@
     "resetDataConfirm": "Möchtest du wirklich ALLE lokalen Benutzerdaten (Name, Fortschritt, Medien, Einstellungen), zwischengespeicherte Wörterbuchdaten UND heruntergeladene Audiodateien löschen? Diese Aktion kann nicht rückgängig gemacht werden!",
     "errorLoadingProfile": "Fehler beim Laden der Benutzerinformationen.",
     "registerAgainLink": "Neu registrieren?",
-    "appVersionTitle": "App-Version",
-    "fullImportConfirm": "WARNUNG: Dies wird ALLE Ihre aktuellen Daten (Fortschritt, Medien, Einstellungen) überschreiben. Sind Sie sicher, dass Sie fortfahren möchten?",
-    "usernameTiedToLicense": "",
-    "restore": "Wiederherstellen",
     "backupAndExport": "Sichern & Exportieren",
     "dangerZone": "Gefahrenzone",
-    "restoreDescription": "Importiert Fortschritt & Medien. Aktuelle lokale Daten werden überschrieben!",
-    "createBackup": "Backup erstellen",
     "saveToDevice": "Auf Gerät speichern",
-    "relaunchApp": "App jetzt neu starten",
-    "importSuccessMessage": "Ihre Daten wurden wiederhergestellt. Bitte starten Sie die App neu, um die Änderungen zu übernehmen.",
-    "importCompleted": "Import Abgeschlossen",
-    "importFailed": "Import Fehlgeschlagen",
-    "importInProgress": "Importiere Backup...",
-    "restoreFromGoogleDrive": "Von Google Drive...",
-    "restoreLatest": "Neuestes Backup laden",
-    "restorePicker": "Backup auswählen...",
-    "restoreFromFile": "Vom Gerät laden...",
-    "backupToGoogleDrive": "In Google Drive sichern"
+    "backupToGoogleDrive": "In Google Drive sichern",
+    "backupToGoogleDriveInProgress": "Sichere in Google Drive..."
   },
   "userSettings": {
     "title": "App-Einstellungen",
     "profileLink": "Profil",
     "loading": "Lade Einstellungen...",
     "tabs": {
-      "interface": "Oberfläche",
-      "display": "Anzeige",
-      "audio": "Audio",
-      "srs": "SRS",
-      "ai": "AI & API Keys"
+      "interface": "Sprache & Oberfläche",
+      "display": "Karten & Anzeige",
+      "audio": "Audio & Sprache",
+      "srs": "Lernen",
+      "ai": "AI-Bild-Schlüssel",
+      "sync": "Synchronisierung"
     },
     "listDisplayTitle": "Anzeige in Wortliste",
     "initialListDisplayLabel": "Erstanzeige in Liste",
@@ -213,7 +207,15 @@
     "apiKeyPlaceholder": "Ihr {provider} API-Schlüssel",
     "keyStoredLocally": "Ihr Schlüssel wird nur lokal in Ihrem Browser gespeichert.",
     "settingsSaved": "Einstellungen gespeichert.",
-    "settingsSaveError": "Fehler beim Speichern: {error}"
+    "settingsSaveError": "Fehler beim Speichern: {error}",
+    "cloudSyncLabel": "Cloud-Sync (Google Drive)",
+    "cloudSyncDescription": "Sichere deinen Fortschritt und deine Einstellungen in deinem privaten Google Drive. Kein Zugriff auf andere Dateien.",
+    "syncNowLabel": "Manuelles Backup",
+    "syncNowDescription": "Lade deinen aktuellen Fortschritt sofort in Drive hoch, auch wenn sich seit dem letzten Backup nichts geändert hat.",
+    "deviceNameLabel": "Gerätename",
+    "deviceNameDescription": "Wird im Backup gespeichert, damit andere Geräte sehen, woher die letzten Änderungen stammen.",
+    "deviceNamePlaceholder": "z. B. Galaxy Pad",
+    "deviceNameSaved": "Gerätename gespeichert."
   },
   "dictionarySelection": {
     "title": "Wähle ein Wörterbuch",
@@ -424,7 +426,12 @@
     "noDataForDistribution": "Keine Karten zur Analyse der Verteilung.",
     "startReviewButtonText": "Starte Fast Review ({count})",
     "leechCards": "Problemwörter",
-    "leechHint": "Wörter, die {count} Mal oder öfter vergessen wurden. Öffne eines und füge eine Zeichnung, ein Bild oder eine Aufnahme hinzu."
+    "leechHint": "Wörter, die {count} Mal oder öfter vergessen wurden. Öffne eines und füge eine Zeichnung, ein Bild oder eine Aufnahme hinzu.",
+    "leechShowList": "Liste anzeigen →",
+    "leechEmpty": "Derzeit keine Problemwörter.",
+    "leechLapses": "{count}× vergessen",
+    "practiceButton": "Diese Wörter üben",
+    "dialogueButton": "Dialog aus diesen Wörtern"
   },
   "srsProgress": {
     "title": "SRS-Details",
@@ -650,7 +657,6 @@
     "detailsProgress": "Wort-Status: {new} neu hinzugefügt, {updated} aktualisiert.",
     "detailsSrs": "SRS-Einträge: {new} neu hinzugefügt, {updated} aktualisiert.",
     "detailsMedia": "Medien: {count} neu hinzugefügt (existierende wurden nicht überschrieben).",
-    "detailsSkipped": "Übersprungen: {count} Einträge insgesamt (Wörterbücher nicht installiert).",
     "importDone": "Import abgeschlossen!",
     "importError": "Fehler beim Import: {error}",
     "incompatibleVersion": "Inkompatible Backup-Version. Erwartet eine der folgenden: {expected}. Gefunden: {found}."
@@ -677,7 +683,11 @@
     "captureContextPlaceholder": "Optional: der Satz, in dem es vorkam…",
     "captureButton": "\"{term}\" merken",
     "captured": "\"{term}\" gemerkt.",
-    "capturesLink": "Meine gemerkten Wörter ({count})"
+    "capturesLink": "Meine gemerkten Wörter ({count})",
+    "aiExplain": "\"{term}\" mit KI erklären",
+    "aiLoading": "Frage OpenAI...",
+    "aiError": "KI-Abfrage fehlgeschlagen: {error}",
+    "aiDisclaimer": "KI-generiert. Vor dem Vertrauen prüfen."
   },
   "captures": {
     "title": "Gemerkte Wörter",
@@ -686,5 +696,31 @@
     "openDexonline": "Auf dexonline.ro nachschlagen",
     "delete": "Löschen",
     "empty": "Noch nichts gemerkt. Wenn eine Suche keinen Eintrag findet, kannst du das Wort hier speichern."
+  },
+  "practice": {
+    "title": "Schwierige Wörter üben",
+    "empty": "Nichts zu üben — derzeit macht dir kein Wort Probleme.",
+    "reveal": "Antwort zeigen",
+    "again": "Nochmal",
+    "hard": "Schwer",
+    "good": "Gut",
+    "easy": "Einfach",
+    "progress": "{current} von {total}",
+    "lapses": "{count}x vergessen",
+    "countsHint": "Deine Antwort aktualisiert den normalen Wiederholungsplan.",
+    "done": "Sitzung abgeschlossen",
+    "doneDetail": "Du hast {count} Wörter geübt."
+  },
+  "dialogue": {
+    "title": "Dialog aus deinen schweren Wörtern",
+    "empty": "Noch keine schwierigen Wörter für einen Dialog vorhanden.",
+    "generate": "Dialog erzeugen",
+    "regenerate": "Neuen Dialog erzeugen",
+    "generating": "Schreibe einen Dialog...",
+    "reveal": "Übersetzung zeigen",
+    "showAll": "Alle Übersetzungen zeigen",
+    "hideAll": "Alle Übersetzungen ausblenden",
+    "error": "Dialog konnte nicht erzeugt werden: {error}",
+    "disclaimer": "KI-generiert. Als Übung nutzen, nicht als Nachschlagewerk."
   }
 }

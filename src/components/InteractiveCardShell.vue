@@ -32,7 +32,7 @@ import { useSwipeInteraction } from '@/composables/useSwipeInteraction';
 import type { CardFaceConfig, FaceInteractionConfig, InteractionRequestPayload } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
 import { WordListActions, FaceType } from '@/types/cardConstants';
-import type { WordEntry, WordMediaData } from '@/types';
+import type { WordEntryWithMedia, WordMediaData } from '@/types';
 import CardShellOverlays from './CardShellOverlays.vue';
 import { useCustomMediaStore } from '@/stores/customMediaStore';
 
@@ -51,7 +51,7 @@ const emit = defineEmits<{
 }>();
 
 // --- INJECTED DATA ---
-const wordItem = inject<ComputedRef<WordEntry>>(WordItemInjectionKey);
+const wordItem = inject<ComputedRef<WordEntryWithMedia>>(WordItemInjectionKey);
 if (!wordItem) {
     throw new Error("InteractiveCardShell must be a descendant of a component that provides 'wordItem'");
 }

@@ -85,6 +85,23 @@
           <MagnifyingGlassIcon class="h-5 w-5" />
         </RouterLink>
 
+        <!-- Drive check. Hidden unless cloud sync is on, since it would otherwise do nothing.
+             The dot marks a remote change waiting; it clears once you pull or push. -->
+        <button
+          v-if="isSyncCheckAvailable"
+          @click="checkDrive"
+          :disabled="syncStore.isSyncing"
+          class="btn-icon relative disabled:opacity-50"
+          :title="$t('topBar.checkDrive')"
+        >
+          <ArrowPathIcon class="h-5 w-5" :class="{ 'animate-spin': syncStore.isSyncing }" />
+          <span
+            v-if="syncStore.remoteHasNewerData"
+            class="absolute top-0.5 right-0.5 block h-2 w-2 rounded-full bg-blue-500 ring-2 ring-white dark:ring-[#06061a]"
+            aria-hidden="true"
+          ></span>
+        </button>
+
         <button @click="toggleDarkMode" class="btn-icon" :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
           <SunIcon  v-if="isDark"  class="h-5 w-5" />
           <MoonIcon v-else         class="h-5 w-5" />
@@ -113,8 +130,12 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
-import { UserIcon, SunIcon, MoonIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline';
+import { UserIcon, SunIcon, MoonIcon, MagnifyingGlassIcon, ArrowPathIcon } from '@heroicons/vue/24/outline';
 import { useAppStore } from '@/stores/appStore';
+import { useSettingsStore } from '@/stores/settingsStore';
+import { useSyncStore } from '@/stores/syncStore';
+import { isGoogleDriveEnabled } from '@/services/googleDriveService';
+import emitter from '@/services/emitter';
 import type { DictionaryMeta } from '@/types';
 import { useTheme } from '@/composables/useTheme';
 
@@ -126,6 +147,26 @@ const { selectedDictionary = undefined, topicTitle = null } = defineProps<{
 const { t } = useI18n();
 const appStore = useAppStore();
 const { isDark, toggleDarkMode } = useTheme();
+const settingsStore = useSettingsStore();
+const syncStore = useSyncStore();
+
+const isSyncCheckAvailable = computed(() =>
+    isGoogleDriveEnabled && appStore.isUserRegistered && !!settingsStore.settings?.enableCloudSync
+);
+
+/**
+ * Manual re-run of the startup Drive probe: one metadata request for the backup's modifiedTime.
+ * checkRemoteForNewerData stays silent when nothing changed — correct at launch, but a button
+ * that gives no feedback feels broken, so confirm the "you are up to date" case here.
+ */
+async function checkDrive() {
+    if (syncStore.isSyncing) return;
+    const wasNewer = syncStore.remoteHasNewerData;
+    await syncStore.checkRemoteForNewerData();
+    if (!syncStore.remoteHasNewerData && !wasNewer) {
+        emitter.emit('show-notification', { message: t('topBar.driveUpToDate'), type: 'success', duration: 2000 });
+    }
+}
 
 const userInitials = computed(() => {
     const name = appStore.userName || '?';

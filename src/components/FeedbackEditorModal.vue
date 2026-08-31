@@ -50,7 +50,7 @@
                   <div class="form-section">
                       <h3 class="section-title">{{ $t('feedbackEditor.tags') }}</h3>
                       <div v-for="(tag, tIndex) in editableWord.tags" :key="tIndex" class="flex items-center gap-2 mb-1.5">
-                           <select v-model="editableWord.tags[tIndex]" class="form-input flex-grow">
+                           <select v-model="editableWord.tags![tIndex]" class="form-input flex-grow">
                                <option value="">{{ $t('feedbackEditor.selectTag') }}</option>
                                <option v-for="availableTag in allAvailableTags" :key="availableTag" :value="availableTag">
                                    {{ availableTag }}
@@ -215,17 +215,17 @@ watch(() => props.show, (newVal) => {
     }
 });
 
-function addTag() { editableWord.value.tags.push(''); }
-function removeTag(index: number) { editableWord.value.tags.splice(index, 1); }
+function addTag() { editableWord.value.tags!.push(''); }
+function removeTag(index: number) { editableWord.value.tags!.splice(index, 1); }
 
 function addSense() {
-    editableWord.value.senses.push({
+    editableWord.value.senses!.push({
         gloss: '',
         explanation: { sourceText: '', targetText: '' },
         examples: []
     });
 }
-function removeSense(index: number) { editableWord.value.senses.splice(index, 1); }
+function removeSense(index: number) { editableWord.value.senses!.splice(index, 1); }
 
 function addExample() {
     if (!editableWord.value.examples) {
@@ -247,8 +247,8 @@ function removeItem(type: 'relatedWords' | 'antonyms', index: number) { editable
 function closeModal() { emit('close'); }
 
 function handleSubmit() {
-    if (editableWord.value.tags) {
-        editableWord.value.tags = editableWord.value.tags.filter(tag => tag && tag.trim() !== '');
+    if (editableWord.value.tags!) {
+        editableWord.value.tags! = editableWord.value.tags!.filter(tag => tag && tag.trim() !== '');
     }
 
     if (JSON.stringify(originalWordDetail.value) === JSON.stringify(editableWord.value) && !notes.value.trim()) {

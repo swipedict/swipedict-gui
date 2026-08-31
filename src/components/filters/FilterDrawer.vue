@@ -60,7 +60,7 @@
                         <label :for="`drawer-category-${category}`" class="filter-label-drawer capitalize">{{ category.replace(/_/g, ' ') }}</label>
                         <select :id="`drawer-category-${category}`" v-model="tempFilters.categorized[category]" class="filter-select-drawer">
                             <option :value="null">Alle</option>
-                            <option v-for="value in Array.from(values).sort()" :key="value" :value="value">{{ value }}</option>
+                            <option v-for="value in Array.from(values as Set<string>).sort()" :key="value" :value="value">{{ value }}</option>
                         </select>
                     </div>
                     

@@ -1,5 +1,5 @@
-import { db, getSrsData, saveSrsData, markCardAsIntroduced, type SrsData } from './db';
-import { srsUniqueId } from '@/types';
+import { db, getSrsData, saveSrsData, markCardAsIntroduced } from './db';
+import type { SrsData } from '@/types';
 import {
     MIN_EASE_FACTOR,
     INITIAL_EASE_FACTOR,
@@ -7,7 +7,8 @@ import {
     INITIAL_INTERVAL_DAYS,
     EASY_BONUS,
     HARD_PENALTY,
-    LEECH_THRESHOLD
+    LEECH_THRESHOLD,
+    STRUGGLING_EASE_THRESHOLD
 } from './srsConstants';
 
 // --- Helper Functions ---
@@ -115,7 +116,7 @@ function calculateNextSrsState(currentData: SrsData, rating: 'again' | 'hard' | 
         }
     } else {
         // Handle unexpected state? Maybe treat as 'new'
-        console.warn(`SRS Service: Unexpected card state '${newData.state}' for ${newData.uniqueId}. Treating as 'new'.`);
+        console.warn(`SRS Service: Unexpected card state '${newData.state}' for ${newData.wordId}. Treating as 'new'.`);
         newData.state = 'new';
         newData.learningStep = 0;
         newData.nextReviewDate = now;
@@ -142,9 +143,7 @@ function calculateNextSrsState(currentData: SrsData, rating: 'again' | 'hard' | 
  */
 export function createInitialSrsData(dictionaryPath: string, wordId: string): SrsData {
     const now = Date.now();
-    const uniqueId = srsUniqueId(dictionaryPath, wordId);
     return {
-        uniqueId,
         dictionaryPath,
         wordId,
         nextReviewDate: now, // Due immediately for the first learning step
@@ -165,11 +164,10 @@ export function createInitialSrsData(dictionaryPath: string, wordId: string): Sr
  * @param rating User's rating for the card.
  */
 export async function answerCard(dictionaryPath: string, wordId: string, rating: 'again' | 'hard' | 'good' | 'easy'): Promise<SrsData> {
-    const uniqueId = srsUniqueId(dictionaryPath, wordId);
-    let currentData = await getSrsData(uniqueId);
+    let currentData = await getSrsData(wordId);
 
     if (!currentData) {
-        console.warn(`SRS Service: No existing SRS data found for ${uniqueId} during rating. Creating initial.`);
+        console.warn(`SRS Service: No existing SRS data found for ${wordId} during rating. Creating initial.`);
         // This might happen if somehow a card is reviewed before being marked KEEP,
         // or if the initial creation failed. Create it now.
         currentData = createInitialSrsData(dictionaryPath, wordId);
@@ -180,20 +178,27 @@ export async function answerCard(dictionaryPath: string, wordId: string, rating:
     // First answer to a brand-new card: this is the moment it counts against the daily
     // new-card quota — not when the session merely selected it (see getDueSrsCardsForSession).
     if (currentData.state === 'new') {
-        await markCardAsIntroduced(uniqueId);
+        await markCardAsIntroduced(wordId, dictionaryPath);
     }
 
     const updatedData = calculateNextSrsState(currentData, rating);
     await saveSrsData(updatedData);
-    console.log(`SRS Service: Updated card ${uniqueId}. Rating: ${rating}, New State: ${updatedData.state}, Interval: ${updatedData.interval.toFixed(2)}d, Next Review: ${new Date(updatedData.nextReviewDate).toLocaleString()}`);
+    console.log(`SRS Service: Updated card ${wordId}. Rating: ${rating}, New State: ${updatedData.state}, Interval: ${updatedData.interval.toFixed(2)}d, Next Review: ${new Date(updatedData.nextReviewDate).toLocaleString()}`);
     return updatedData; // Return the updated data
 }
 
+
 /**
- * Retrieves SRS cards due for review for a given dictionary.
- * (Currently just a wrapper around the DB function, could add more logic later).
+ * Whether a card is actively giving the learner trouble.
+ *
+ * `learning` and `lapsed` qualify by definition — the card is mid-relearn. A `review` card
+ * qualifies once its ease has been driven below STRUGGLING_EASE_THRESHOLD. `new` cards never
+ * qualify: you cannot be failing a word you have not been asked yet.
+ *
+ * Shared so the practice queue, the dialogue generator and the summary count cannot disagree
+ * about what "struggling" means.
  */
-export async function getDueCardsForSession(dictionaryPath: string, now: number = Date.now()): Promise<SrsData[]> {
-    // Potentially add limits or mixing logic here later
-    return await db.getDueSrsCards(dictionaryPath, now);
+export function isStrugglingCard(card: SrsData): boolean {
+    if (card.state === 'lapsed' || card.state === 'learning') return true;
+    return card.state === 'review' && card.easeFactor < STRUGGLING_EASE_THRESHOLD;
 }

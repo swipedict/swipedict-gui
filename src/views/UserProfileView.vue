@@ -39,6 +39,7 @@
                      <div class="flex flex-wrap gap-2">
                         <button @click="handleFullStateExport" :disabled="isAnyActionInProgress" class="px-4 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700 transition disabled:opacity-50 text-sm">{{ $t('userProfile.saveToDevice') }}</button>
                         <button @click="handleAnkiExport" :disabled="isAnyActionInProgress || !appStore.selectedDictionaryPath" class="px-4 py-2 bg-sky-600 text-white rounded-md shadow hover:bg-sky-700 transition disabled:opacity-50 text-sm">{{ isExportingAnki ? $t('userProfile.ankiExporting') : $t('userProfile.ankiExportButton') }}</button>
+                        <button v-if="isDriveBackupAvailable" @click="handleDriveBackup" :disabled="isAnyActionInProgress" class="px-4 py-2 bg-green-600 text-white rounded-md shadow hover:bg-green-700 transition disabled:opacity-50 text-sm">{{ isBackingUpToDrive ? $t('userProfile.backupToGoogleDriveInProgress') : $t('userProfile.backupToGoogleDrive') }}</button>
                     </div>
                 </div>
 
@@ -62,6 +63,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
 import { useSyncStore } from '@/stores/syncStore';
+import { useSettingsStore } from '@/stores/settingsStore';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { clearAllLocalData } from '@/services/db';
 import { exportDataForAnki } from '@/services/ankiExportService';
@@ -75,16 +77,25 @@ import PageHeader from '@/components/layout/PageHeader.vue';
 const { t } = useI18n();
 const appStore = useAppStore();
 const syncStore = useSyncStore();
+const settingsStore = useSettingsStore();
 const dictionaryStore = useDictionaryStore();
 const router = useRouter();
 
 const isExportingAnki = ref(false);
 const isResetting = ref(false);
 const isExportingState = ref(false);
+const isBackingUpToDrive = ref(false);
 
-const isAnyActionInProgress = computed(() => 
-    isExportingAnki.value || isResetting.value || isExportingState.value || 
-    syncStore.isSyncing || syncStore.importStatus.inProgress
+// isGoogleDriveEnabled alone only says a client ID was built in — the user still has to switch
+// cloud sync on. Same gate as SyncSettings and the TopBar Drive check, so the button can't offer
+// a backup the user has not opted into.
+const isDriveBackupAvailable = computed(() =>
+    isGoogleDriveEnabled && !!settingsStore.settings?.enableCloudSync
+);
+
+const isAnyActionInProgress = computed(() =>
+    isExportingAnki.value || isResetting.value || isExportingState.value ||
+    isBackingUpToDrive.value || syncStore.isSyncing || syncStore.importStatus.inProgress
 );
 
 onMounted(async () => { if (!appStore.checkedInitialUserStatus) await appStore.checkUserRegistration(); });
@@ -117,6 +128,18 @@ async function handleAnkiExport() {
         emitter.emit('show-notification', { message: result.message, type: result.success ? 'success' : 'error' });
     } finally {
         isExportingAnki.value = false;
+    }
+}
+
+// Forced push: an explicit backup should upload even when nothing is flagged as unsynced.
+// pushChangesToCloud emits its own success/error notification.
+async function handleDriveBackup() {
+    if (isAnyActionInProgress.value) return;
+    isBackingUpToDrive.value = true;
+    try {
+        await syncStore.pushChangesToCloud(true);
+    } finally {
+        isBackingUpToDrive.value = false;
     }
 }
 

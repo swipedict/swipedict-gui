@@ -78,6 +78,7 @@
 
 <script setup lang="ts" generic="T extends WordEntry">
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
+import type { FaceTypeKey } from '@/types';
 import { useI18n } from 'vue-i18n';
 import ManagedWordCard from '@/components/ManagedWordCard.vue';
 import InfiniteScroll from '@/components/InfiniteScroll.vue';
@@ -116,7 +117,7 @@ const {
   allLoaded?: boolean;
   loadMoreFunction: () => Promise<void> | void;
   faceBehaviorConfig: Record<string, { interactions: FaceInteractionConfig }>;
-  initialFaceType: string;
+  initialFaceType: FaceTypeKey;
   listKeyPrefix: string;
   targetItemIdToScrollTo?: string | number | null;
   emptyListMessage?: string;
@@ -137,7 +138,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const customMediaStore = useCustomMediaStore();
-const infiniteScrollRef = ref<InstanceType<typeof InfiniteScroll> | null>(null);
+const infiniteScrollRef = ref<any>(null) // generic component: InstanceType<> cannot express it;
 const managedCardRefs = reactive<Record<string, InstanceType<typeof ManagedWordCard> | null>>({});
 
 const listKeyPrefixForScroll = computed(() => `${listKeyPrefix}-${Math.random().toString(36).substring(2,7)}`);

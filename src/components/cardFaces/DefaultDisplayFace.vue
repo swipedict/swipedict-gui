@@ -27,7 +27,7 @@
           <!-- ... source content ... -->
           <h2 class="headword source-headword-text" :class="getSourceHeadwordColor">
             {{ wordItem.source.headword }}
-            <span v-if="wordItem.type === 'noun' && wordItem.source.genus"
+            <span v-if="wordItem.part_of_speech === 'noun' && wordItem.source.genus"
                   class="genus-tag-display"
                   :class="getSourceGenusTagColor">
               ({{ getGenusAbbreviation(wordItem.source.genus) }})
@@ -66,7 +66,7 @@
           <span v-if="wordItem.target.headword_definite" class="definite-form block" :class="getTargetDefiniteFormColor">
             ({{ wordItem.target.headword_definite }})
           </span>
-          <span v-if="wordItem.type === 'noun' && wordItem.target.genus"
+          <span v-if="wordItem.part_of_speech === 'noun' && wordItem.target.genus"
                 class="genus-tag-display"
                 :class="getTargetGenusTagColor">
             [{{ getGenusAbbreviation(wordItem.target.genus) }}]
@@ -88,12 +88,12 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import type { BaseFaceComponentProps } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
 import { WordListActions } from '@/types/cardConstants';
-import type { GrammaticalGenus, WordEntry } from '@/types';
+import type { GrammaticalGenus, WordEntryWithMedia } from '@/types';
 
 const props = defineProps<BaseFaceComponentProps>();
 
 // --- INJECTED DATA ---
-const wordItem = inject<ComputedRef<WordEntry>>(WordItemInjectionKey);
+const wordItem = inject<ComputedRef<WordEntryWithMedia>>(WordItemInjectionKey);
 if (!wordItem) {
   throw new Error("DefaultDisplayFace must be a descendant of a component that provides 'wordItem'");
 }

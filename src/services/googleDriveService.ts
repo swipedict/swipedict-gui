@@ -2,6 +2,7 @@ import { exportFullState, importStateFromZip, type ImportProgressCallback } from
 import emitter from './emitter';
 import type { StateExportManifest } from '@/types';
 import JSZip from 'jszip';
+import { clearUnsyncedChanges } from './db';
 // DO NOT import appStore here to prevent circular dependencies.
 // It will be imported dynamically inside the functions that need it.
 
@@ -41,7 +42,7 @@ async function initTokenClient() {
         tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: CLIENT_ID,
             scope: DRIVE_API_SCOPES,
-            callback: (tokenResponse) => { accessToken = tokenResponse?.access_token || null; },
+            callback: (tokenResponse) => { accessToken = tokenResponse?.access_token ?? null; },
         });
     } catch (error) {
         console.error("Error initializing Google token client:", error);
@@ -69,14 +70,14 @@ async function signIn(): Promise<void> {
     });
 }
 
-async function getRemoteBackupFile(): Promise<{ id: string } | null> {
+async function getRemoteBackupFile(): Promise<{ id: string, modifiedTime?: string } | null> {
     if (!isGoogleDriveEnabled) return null;
     if (!accessToken) await signIn();
     const searchUrl = new URL('https://www.googleapis.com/drive/v3/files');
     searchUrl.searchParams.append('spaces', 'appDataFolder');
     searchUrl.searchParams.append('q', `name='${STATE_BACKUP_FILENAME}'`);
-    searchUrl.searchParams.append('fields', 'files(id)');
-    
+    searchUrl.searchParams.append('fields', 'files(id,modifiedTime)');
+
     const response = await fetch(searchUrl, { headers: { Authorization: `Bearer ${accessToken}` } });
     if (!response.ok) throw new Error('Could not search for remote backup file.');
 
@@ -84,11 +85,29 @@ async function getRemoteBackupFile(): Promise<{ id: string } | null> {
     return result.files?.[0] || null;
 }
 
-export async function uploadBackupToDrive(): Promise<void> {
+/**
+ * The remote backup's Drive modifiedTime (RFC 3339), or 'no_backup'.
+ *
+ * Metadata only — deliberately NOT fetchRemoteVersionOnly, which reads syncVersion out of the
+ * manifest and therefore downloads the whole backup zip (see getRemoteSyncVersion). That cost is
+ * fine behind a button but not on every app start, which is the only reason this exists: it is
+ * the cheap "has the other device touched anything?" probe.
+ */
+export async function fetchRemoteBackupTimestamp(): Promise<string | 'no_backup'> {
+    if (!isGoogleDriveEnabled) return 'no_backup';
+    if (!accessToken) await signIn();
+    const remoteFile = await getRemoteBackupFile();
+    if (!remoteFile?.modifiedTime) return 'no_backup';
+    return remoteFile.modifiedTime;
+}
+
+/** Uploads local state and returns the resulting Drive modifiedTime, so the caller can record
+ *  it as "the remote state we already have" and not flag our own push as a foreign change. */
+export async function uploadBackupToDrive(): Promise<string | null> {
     const { useSettingsStore } = await import('@/stores/settingsStore');
     const settingsStore = useSettingsStore();
 
-    if (!isGoogleDriveEnabled) return;
+    if (!isGoogleDriveEnabled) return null;
     if (!accessToken) await signIn();
 
     const existingFile = await getRemoteBackupFile();
@@ -108,11 +127,13 @@ export async function uploadBackupToDrive(): Promise<void> {
     form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
     form.append('file', updatedExport.data.zipBlob);
 
-    let uploadUrl = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+    // fields=modifiedTime: the default upload response omits it, and we need the stamp Drive
+    // actually recorded for this write.
+    let uploadUrl = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=modifiedTime';
     let method = 'POST';
 
     if (existingFileId) {
-        uploadUrl = `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`;
+        uploadUrl = `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart&fields=modifiedTime`;
         method = 'PATCH';
     } else {
         (metadata as any).parents = ['appDataFolder'];
@@ -126,7 +147,15 @@ export async function uploadBackupToDrive(): Promise<void> {
         throw new Error(errorData.error.message || `Upload failed with status ${response.status}`);
     }
 
-    localStorage.setItem('hasUnsyncedChanges', 'false');
+    clearUnsyncedChanges();
+
+    // Parsing the stamp must never fail the upload — the bytes are already safely in Drive.
+    try {
+        const uploaded = await response.json();
+        return uploaded?.modifiedTime ?? null;
+    } catch {
+        return null;
+    }
 }
 
 async function downloadStateBackup(fileId: string): Promise<Blob> {
@@ -143,37 +172,39 @@ async function downloadStateBackup(fileId: string): Promise<Blob> {
     return response.blob();
 }
 
-export async function downloadBackupFromDrive(): Promise<{ file: File, remoteVersion: number } | null> {
+export async function downloadBackupFromDrive(): Promise<{ file: File, remoteVersion: number, modifiedTime: string | null, deviceName?: string } | null> {
     if (!isGoogleDriveEnabled) throw new Error("Google Drive integration is not configured.");
     if (!accessToken) await signIn();
-    
+
     const remoteFile = await getRemoteBackupFile();
     if (!remoteFile) return null;
 
-    const remoteVersion = await getRemoteSyncVersion(remoteFile.id);
-    if (remoteVersion === null) throw new Error("Could not read remote backup version.");
+    const summary = await readRemoteManifestSummary(remoteFile.id);
+    if (summary === null) throw new Error("Could not read remote backup version.");
 
     const blob = await downloadStateBackup(remoteFile.id);
     const file = new File([blob], STATE_BACKUP_FILENAME, { type: 'application/zip' });
-    return { file, remoteVersion };
+    return { file, remoteVersion: summary.syncVersion, modifiedTime: remoteFile.modifiedTime ?? null, deviceName: summary.deviceName };
 }
 
 
 // --- MODIFICATION START: Removed the faulty partial download logic ---
-async function getRemoteSyncVersion(fileId: string): Promise<number | null> {
+/** Version plus the pushing device's name — both live in the same manifest, and this already
+ *  pays for a full download, so reading the name here costs nothing extra. */
+async function readRemoteManifestSummary(fileId: string): Promise<{ syncVersion: number; deviceName?: string } | null> {
     if (!isGoogleDriveEnabled) return null;
     if (!accessToken) await signIn();
-    
+
     try {
         // Go straight to the reliable full download.
         const fullBlob = await downloadStateBackup(fileId);
         const zip = await JSZip.loadAsync(fullBlob);
         const manifestFile = zip.file("manifest.json");
         if (!manifestFile) return null;
-        
+
         const content = await manifestFile.async("string");
         const manifest = JSON.parse(content) as StateExportManifest;
-        return manifest.syncVersion || 1;
+        return { syncVersion: manifest.syncVersion || 1, deviceName: manifest.deviceName };
     } catch (e) {
         console.error("Error reading remote manifest from backup file:", e);
         return null;
@@ -181,13 +212,14 @@ async function getRemoteSyncVersion(fileId: string): Promise<number | null> {
 }
 // --- MODIFICATION END ---
 
-export async function fetchRemoteVersionOnly(): Promise<number | 'no_backup'> {
-    if (!isGoogleDriveEnabled) return 'no_backup';
+export async function fetchRemoteVersionOnly(): Promise<{ version: number | 'no_backup'; deviceName?: string }> {
+    if (!isGoogleDriveEnabled) return { version: 'no_backup' };
     if (!accessToken) await signIn();
     const remoteFile = await getRemoteBackupFile();
     if (!remoteFile) {
-        return 'no_backup';
+        return { version: 'no_backup' };
     }
-    const version = await getRemoteSyncVersion(remoteFile.id);
-    return version ?? 'no_backup';
+    const summary = await readRemoteManifestSummary(remoteFile.id);
+    if (!summary) return { version: 'no_backup' };
+    return { version: summary.syncVersion, deviceName: summary.deviceName };
 }

@@ -14,6 +14,17 @@
               </button>
             </div>
             
+            <!-- Startup check found another device's write; persists until pushed or pulled. -->
+            <p v-if="syncStore.remoteHasNewerData" class="text-xs mt-1 font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded px-2 py-1">
+                {{ remoteNewerText }}
+            </p>
+
+            <!-- Origin of the backup currently in Drive. Absent from backups written before
+                 device names were stamped into the manifest. -->
+            <p v-if="lastPushDevice" class="text-xs text-gray-500 mt-1">
+                {{ t('sync.lastPushFrom', { device: lastPushDevice }) }}
+            </p>
+
             <!-- Status Text -->
             <p class="text-xs text-gray-500 mt-1 font-mono">{{ syncStatusText }}</p>
             <p v-if="recommendationText" class="text-xs mt-1 font-semibold" :class="recommendationColor">{{ recommendationText }}</p>
@@ -47,6 +58,7 @@
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useSyncStore } from '@/stores/syncStore';
+import { hasUnsyncedChanges } from '@/services/db';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { isGoogleDriveEnabled } from '@/services/googleDriveService';
 import { CloudArrowDownIcon, CloudArrowUpIcon } from '@heroicons/vue/24/outline';
@@ -55,13 +67,13 @@ const { t } = useI18n();
 const syncStore = useSyncStore();
 const settingsStore = useSettingsStore();
 
-const hasUnsyncedChanges = ref(localStorage.getItem('hasUnsyncedChanges') === 'true');
+const isDirtyFlag = ref(hasUnsyncedChanges());
 let dirtyCheckInterval: number | null = null;
 onMounted(() => {
     dirtyCheckInterval = window.setInterval(() => {
-        const isDirty = localStorage.getItem('hasUnsyncedChanges') === 'true';
-        if (isDirty !== hasUnsyncedChanges.value) {
-            hasUnsyncedChanges.value = isDirty;
+        const isDirty = hasUnsyncedChanges();
+        if (isDirty !== isDirtyFlag.value) {
+            isDirtyFlag.value = isDirty;
         }
     }, 1000);
 });
@@ -84,14 +96,22 @@ const canPull = computed(() => {
 
 const canPush = computed(() => {
     if (!cloudSyncSetting.value || syncStore.isSyncing) return false;
-    return hasUnsyncedChanges.value;
+    return isDirtyFlag.value;
 });
+
+const lastPushDevice = computed(() => syncStore.remoteDeviceName);
+
+const remoteNewerText = computed(() =>
+    syncStore.remoteDeviceName
+        ? t('sync.remoteNewerBadgeNamed', { device: syncStore.remoteDeviceName })
+        : t('sync.remoteNewerBadge')
+);
 
 const syncStatusText = computed(() => {
     if (!cloudSyncSetting.value) return t('sync.disabled');
     const localVersion = settingsStore.settings.syncVersion || 1;
     const remoteVersion = syncStore.remoteSyncVersion;
-    const pendingText = hasUnsyncedChanges.value ? ` [${t('sync.pendingChanges')}]` : '';
+    const pendingText = isDirtyFlag.value ? ` [${t('sync.pendingChanges')}]` : '';
     
     switch (remoteVersion) {
         case 'loading': return t('sync.checking');
@@ -105,7 +125,7 @@ const syncStatusText = computed(() => {
 const recommendationText = computed(() => {
     const remote = syncStore.remoteSyncVersion;
     const local = settingsStore.settings.syncVersion || 1;
-    const isDirty = hasUnsyncedChanges.value;
+    const isDirty = isDirtyFlag.value;
 
     if (syncStore.isSyncing || remote === 'loading' || remote === null) return '';
 

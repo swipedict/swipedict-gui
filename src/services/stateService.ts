@@ -1,9 +1,12 @@
 import JSZip from 'jszip';
 import { useAppStore } from '@/stores/appStore';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
+import { useSettingsStore } from '@/stores/settingsStore';
 import { db } from '@/services/db';
 import type { StateExportManifest, WordMediaData, UserInfo, AppSettings, UserProgressMap, SrsData } from '@/types';
+import { wordIdFromLegacyKey } from '@/types';
 import { dataUrlToBlob } from '@/utils/blobUtils';
+import { getDeviceName } from '@/services/deviceService';
 import i18n from '@/i18n';
 
 // ==================================================================
@@ -32,7 +35,9 @@ async function gatherFullStateData(): Promise<Omit<StateExportManifest, 'mediaMa
         exportFormatVersion: "1.1-versioned-state", // Updated format version
         timestamp: new Date().toISOString(),
         syncVersion: appSettings?.settings.syncVersion || 1, // Embed the sync version
-        userInfo: userInfo ? { userName: userInfo.userName, locale: userInfo.locale } : { userName: 'anonymous' },
+        deviceName: getDeviceName(), // Which device produced this backup
+
+        userInfo: userInfo ? { userName: userInfo.userName ?? 'anonymous', locale: userInfo.locale } : { userName: 'anonymous' },
         appSettings: appSettings?.settings,
         userProgress: progressByDictionary,
         srsData: allSrsData,
@@ -58,7 +63,7 @@ export async function exportFullState(): Promise<{ success: boolean; message: st
 
         for (const mediaItem of rawData.allMedia || []) {
             const { dictionaryPath, wordId } = mediaItem;
-            const mediaManifestEntry: Partial<WordMediaData> = { id: mediaItem.id, dictionaryPath, wordId, lastUpdated: mediaItem.lastUpdated };
+            const mediaManifestEntry: Partial<WordMediaData> = { dictionaryPath, wordId, lastUpdated: mediaItem.lastUpdated };
             let hasAnyMedia = false;
 
             const processMedia = async (dataUrl: string | undefined, type: 'drawing' | 'image' | 'userAudio') => {
@@ -187,40 +192,55 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
             await db.userSettings.put({ id: 'user', settings: settingsToSave });
         }
 
-        const currentDictionaryPaths = new Set(appStore.availableDictionaries.map(d => d.path));
-        let skippedProgress = 0, skippedSrs = 0, skippedMedia = 0;
+        // Nothing in an import is filtered by the server's current dictionary list any more.
+        // Provisioning is transient; the user's work is not. Rows whose dictionary is absent sit
+        // dormant in IndexedDB and become live again the moment that dictionary reappears.
 
         // 1. Smart Patch User Progress
         if (manifest.userProgress) {
             onProgress({ step: i18n.global.t('backup.importingProgress'), current: 20, total: 100 });
+            // Like srsData below: kept regardless of whether the server still publishes this
+            // dictionary. KEEP/IGNORED decisions are the user's work, not dictionary content.
             for (const [dictPath, progressData] of Object.entries(manifest.userProgress)) {
-                if (currentDictionaryPaths.has(dictPath)) {
-                    const existingProgress = await db.userProgress.get(dictPath) || { dictionaryPath: dictPath, progress: {} };
-                    let hasChanges = false;
-                    for (const wordId in progressData) {
-                        if (existingProgress.progress[wordId] !== progressData[wordId]) {
-                            if (existingProgress.progress[wordId]) {
-                                importedProgressCount.updated++;
-                            } else {
-                                importedProgressCount.new++;
-                            }
-                            existingProgress.progress[wordId] = progressData[wordId];
-                            hasChanges = true;
+                const existingProgress = await db.userProgress.get(dictPath) || { dictionaryPath: dictPath, progress: {} };
+                let hasChanges = false;
+                for (const wordId in progressData) {
+                    if (existingProgress.progress[wordId] !== progressData[wordId]) {
+                        if (existingProgress.progress[wordId]) {
+                            importedProgressCount.updated++;
+                        } else {
+                            importedProgressCount.new++;
                         }
+                        existingProgress.progress[wordId] = progressData[wordId];
+                        hasChanges = true;
                     }
-                    if (hasChanges) await db.userProgress.put(existingProgress);
-                } else {
-                    skippedProgress++;
                 }
+                if (hasChanges) await db.userProgress.put(existingProgress);
             }
         }
 
         // 2. Smart Patch SRS Data
         if (manifest.srsData) {
             onProgress({ step: i18n.global.t('backup.importingSrs'), current: 40, total: 100 });
-            const srsToProcess = manifest.srsData.filter(srsItem => currentDictionaryPaths.has(srsItem.dictionaryPath));
-            skippedSrs = manifest.srsData.length - srsToProcess.length;
-            const existingSrsItems = await db.srsData.bulkGet(srsToProcess.map(i => i.uniqueId));
+            // Deliberately NOT filtered by the dictionaries the server currently publishes.
+            // Learning history outlives provisioning: a dictionary that is retired, renamed or
+            // temporarily missing from dictionaries.json used to make every import silently
+            // delete that dictionary's review history, with no way back. Orphaned rows are
+            // harmless — sessions query by dictionaryPath, so unmatched rows are never served —
+            // and if the dictionary returns, the history is still there. Same reasoning as
+            // capturedWords below, which was already exempted for exactly this reason.
+            // Normalise legacy `<path>_<wordId>` keys from pre-v3 backups, otherwise importing
+            // an older zip would add a duplicate row beside every already-migrated card.
+            const srsToProcess = manifest.srsData.map(item => {
+                // Older zips keyed on `<dictionaryPath>_<wordId>` and carried a separate
+                // uniqueId field. Normalise here, at the boundary, so nothing downstream has to
+                // know that shape ever existed.
+                const legacy = item as SrsData & { uniqueId?: string };
+                const wordId = wordIdFromLegacyKey(legacy.wordId ?? legacy.uniqueId ?? '');
+                const { uniqueId: _discard, ...rest } = legacy;
+                return { ...rest, wordId } as SrsData;
+            });
+            const existingSrsItems = await db.srsData.bulkGet(srsToProcess.map(i => i.wordId));
             const itemsToPut: SrsData[] = [];
             
             srsToProcess.forEach((item, index) => {
@@ -252,11 +272,11 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
                 processedMedia++;
                 const progressPercentage = 60 + Math.round((processedMedia / totalMedia) * 40);
                 onProgress({ step: i18n.global.t('backup.importingMedia', { done: processedMedia, total: totalMedia }), current: progressPercentage, total: 100 });
-                if (!currentDictionaryPaths.has(mediaEntry.dictionaryPath)) {
-                    skippedMedia++;
-                    continue;
-                }
-                const localMedia = await db.wordMedia.get(mediaEntry.id);
+                // Not filtered by the published dictionary list either. These are drawings,
+                // recordings and notes the user made by hand — the least replaceable data in
+                // the backup. Discarding them because a dictionary is momentarily absent from
+                // dictionaries.json would be the worst version of this bug.
+                const localMedia = await db.wordMedia.get(mediaEntry.wordId!);
                 const mediaToSave: Partial<WordMediaData> = {};
                 let mediaWasAdded = false;
 
@@ -294,7 +314,7 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
                 
                 if (mediaWasAdded) {
                     importedMediaCount++;
-                    const finalMedia = { ...localMedia, ...mediaToSave, id: mediaEntry.id, dictionaryPath: mediaEntry.dictionaryPath, wordId: mediaEntry.wordId, lastUpdated: Date.now() };
+                    const finalMedia: WordMediaData = { ...localMedia, ...mediaToSave, dictionaryPath: mediaEntry.dictionaryPath!, wordId: mediaEntry.wordId!, lastUpdated: Date.now() };
                     await db.wordMedia.put(finalMedia as WordMediaData);
                 }
             }
@@ -303,13 +323,12 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
         let detailsMessage = i18n.global.t('backup.detailsProgress', { new: importedProgressCount.new, updated: importedProgressCount.updated });
         detailsMessage += '\n' + i18n.global.t('backup.detailsSrs', { new: importedSrsCount.new, updated: importedSrsCount.updated });
         detailsMessage += '\n' + i18n.global.t('backup.detailsMedia', { count: importedMediaCount });
+        // The "N items skipped" line is gone with the filters that produced it: an import now
+        // restores everything the backup contains, so there is nothing left to report as lost.
 
-        if (skippedProgress > 0 || skippedSrs > 0 || skippedMedia > 0) {
-            detailsMessage += '\n\n' + i18n.global.t('backup.detailsSkipped', { count: skippedProgress + skippedSrs + skippedMedia });
-        }
-        
+
         await appStore.checkUserRegistration();
-        await appStore.loadSettings();
+        await useSettingsStore().loadSettings();
 
         return { success: true, message: i18n.global.t('backup.importDone'), details: detailsMessage };
     } catch (error: any) {

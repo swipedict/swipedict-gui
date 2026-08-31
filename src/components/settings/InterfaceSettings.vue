@@ -1,5 +1,5 @@
 <template>
-    <CollapsibleSection :title="$t('userSettings.tabs.interface')" :start-open="true">
+    <SettingsGroup :title="$t('userSettings.tabs.interface')" :start-open="true">
       <div class="space-y-6 pt-3">
         <!-- Language Select -->
         <div class="setting-item">
@@ -26,20 +26,20 @@
                    {{ isDark ? 'Dark mode is active' : 'Light mode is active' }}
                </div>
              </label>
-             <button id="darkModeToggle" @click="toggleDarkMode" role="switch" :aria-checked="isDark.toString()" :class="isDark ? 'bg-indigo-600' : 'bg-gray-300'" class="toggle-switch" >
+             <button id="darkModeToggle" @click="toggleDarkMode" role="switch" :aria-checked="isDark" :class="isDark ? 'bg-indigo-600' : 'bg-gray-300'" class="toggle-switch" >
                  <span class="sr-only">Toggle Dark Mode</span>
                  <span aria-hidden="true" :class="isDark ? 'translate-x-5' : 'translate-x-0'" class="toggle-knob"></span>
              </button>
          </div>
       </div>
-    </CollapsibleSection>
+    </SettingsGroup>
 </template>
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/appStore';
 import { SUPPORT_LOCALES } from '@/i18n';
-import CollapsibleSection from '@/components/CollapsibleSection.vue';
+import SettingsGroup from './SettingsGroup.vue';
 import { SunIcon, MoonIcon } from '@heroicons/vue/24/solid';
 import { useTheme } from '@/composables/useTheme';
 

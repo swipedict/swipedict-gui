@@ -1,3 +1,4 @@
+import type { FaceTypeKey } from './cardConstants';
 import type { WordEntry, SrsData, UserState } from '@/types';
 import type { InjectionKey, ComputedRef } from 'vue';
 
@@ -61,14 +62,13 @@ export interface ManagedCardProps {
     interactions: FaceInteractionConfig;
     // Potentially other behavior flags for this face type
   }>;
-  initialFaceType?: string; // Which faceType to show initially
+  initialFaceType?: FaceTypeKey; // Which faceType to show initially
 }
 
 // --- Emits from ManagedWordCard ---
 export interface CardActionEventPayload {
   action: string; // The logical action name (e.g., 'MARK_IGNORED', 'GOTO_DETAILS')
   wordId: string;
-  srsUniqueId?: string;
   details?: any; // e.g., SrsRating
   interactionType?: CardInteractionType; // Pass original interaction type for context
 }
@@ -80,7 +80,7 @@ export interface CardHintRequestPayload {
 
 // Represents the state managed internally by ManagedWordCard
 export interface InternalCardUiState {
-  currentFaceType: string;
+  currentFaceType: FaceTypeKey;
   isLoadingHint: boolean;
   hintUrl: string | null;
   thumbnailUrl: string | null;
@@ -104,4 +104,6 @@ export interface FaceInteractionMap { // This might be superseded by FaceInterac
   tap?: string;
   swipeLeft?: string;
   swipeRight?: string;
-}
+}// FaceTypeKey lives with the face constants; re-exported here so card components can take
+// their whole interactive-card vocabulary from one module.
+export type { FaceTypeKey } from './cardConstants';

@@ -7,23 +7,28 @@ export interface IndexEntry {
     part_of_speech: string;
     contentVersion: number;
     tags: string[];
+    /** Present on detail records; index entries fall back to the dictionary's `type`. */
+    sourceLanguage?: string;
+    targetLanguage?: string;
     source: {
         headword: string;
         pronunciation?: string;
         genus?: GrammaticalGenus;
+        /** Root-relative audio path. In practice only the target side is voiced. */
+        audioUrl?: string;
     };
     target: {
         headword: string;
         pronunciation?: string;
         genus?: GrammaticalGenus;
-        headword_definite?: string; // <-- FIX IS HERE: Property added as optional
+        headword_definite?: string;
+        audioUrl?: string;
     };
 }
 
 export interface WordEntry extends IndexEntry {
     metadata: {
         state: 'NONE' | 'KEEP' | 'IGNORED';
-        srsUniqueId?: string;
         dictionaryPath?: string;
     };
     normalizedSearch?: string;
@@ -112,4 +117,47 @@ export interface GlobalIndex {
     serverInfo?: string;
     generatedAt: number;
     dictionaries: DictionaryMeta[];
+}
+// --- Dictionary index file (index-<dictId>.json as published by the build pipeline) ---
+
+/** The `metadata` block of a published dictionary index. */
+export interface DictionaryIndexFileMetadata {
+    dictId: string;
+    path: string;
+    message: string;
+    lastUpdate: number;
+    sourceLanguage: string;
+    targetLanguage: string;
+    author?: string;
+    version?: string;
+    schemaVersion?: string;
+    feedback?: string;
+    type?: string;
+}
+
+/** A whole dictionary index file: metadata plus every word's index entry. */
+export interface DictionaryIndexContent {
+    metadata: DictionaryIndexFileMetadata;
+    entries: IndexEntry[];
+}
+
+/**
+ * Tags split into `category:value` pairs (keyed by category) and bare tags.
+ * Built from the master list; Maps/Sets because lookup is the only access pattern.
+ */
+export interface CategorizedTags {
+    categories: Map<string, Set<string>>;
+    simpleTags: Set<string>;
+}
+
+/** Browse-list filter for whether a word is already in the SRS deck. */
+export type SrsFilterMode = 'all' | 'in_srs' | 'not_in_srs';
+
+/**
+ * A WordEntry decorated with the user's own media for that word. ManagedWordCard builds this
+ * and passes it down to the card faces, which read `mediaData` — modelling it explicitly keeps
+ * that contract checked instead of relying on the shape happening to be there at runtime.
+ */
+export interface WordEntryWithMedia extends WordEntry {
+    mediaData?: Partial<import('./components').WordMediaData> | null;
 }

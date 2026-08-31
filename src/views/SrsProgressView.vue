@@ -67,7 +67,6 @@ import { useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import type { SrsData } from '@/types';
-import { srsUniqueId } from '@/types';
 import { getSrsData as fetchSrsDataFromDb, saveSrsData } from '@/services/db';
 import * as srsService from '@/services/srsService';
 import emitter from '@/services/emitter';
@@ -144,7 +143,7 @@ async function loadSrsDataForView() {
   localError.value = null;
   localSrsData.value = null;
   try {
-    const uniqueId = srsUniqueId(props.dictionaryPath, props.wordId);
+    const uniqueId = props.wordId;
     const data = await fetchSrsDataFromDb(uniqueId);
     localSrsData.value = data || null;
     if (!data) {

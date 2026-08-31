@@ -30,3 +30,15 @@ export const MATURE_INTERVAL_DAYS = 21;
  * act on it (add a drawing, image or mnemonic from the detail view).
  */
 export const LEECH_THRESHOLD = 8;
+
+/**
+ * Ease factor below which a card in the `review` state counts as "struggling".
+ *
+ * Ease starts at INITIAL_EASE_FACTOR (2.5) and drops 0.15 per "hard" and 0.20 per lapse, so 2.0
+ * means the card has been failed or found hard roughly three times. Cards still in `learning` or
+ * `lapsed` are struggling by definition and do not need this test.
+ *
+ * Deliberately looser than LEECH_THRESHOLD: a leech is a card that has already gone badly wrong
+ * eight times, whereas this is meant to catch trouble early enough to still be worth drilling.
+ */
+export const STRUGGLING_EASE_THRESHOLD = 2.0;

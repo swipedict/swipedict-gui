@@ -1,3 +1,4 @@
+import type { GlobalIndex } from './dictionary';
 export type UserState = 'NONE' | 'KEEP' | 'IGNORED';
 
 export interface UserInfo {
@@ -9,6 +10,9 @@ export interface UserInfo {
 export interface AppSettings {
     syncVersion?: number; // The version number for cloud sync state
     enableCloudSync?: boolean; // User preference to enable/disable cloud sync
+    /** Drive modifiedTime (RFC 3339) of the remote backup this device last pushed or pulled.
+     *  The startup check compares the live stamp against this to spot another device's write. */
+    lastSeenRemoteTimestamp?: string;
     initialListDisplay: 'all' | 'sourceOnly' | 'targetOnly';
     playSoundOnTap: boolean;
     revealOnTap: boolean;
@@ -21,7 +25,7 @@ export interface AppSettings {
 }
 
 // --- Persistence & Database Types (Dexie) ---
-export interface CachedGlobalIndex extends import('./dictionary').GlobalIndex {
+export interface CachedGlobalIndex extends GlobalIndex {
     id: 'global';
     timestamp: number;
 }
@@ -59,6 +63,9 @@ export interface StateExportManifest {
     exportFormatVersion: string;
     timestamp: string;
     syncVersion: number;
+    /** Name of the device that wrote this backup, so a pull can say where the data came from.
+     *  Added after format 1.1; older backups simply lack the field. */
+    deviceName?: string;
     userInfo: { userName: string; locale?: string };
     appSettings?: AppSettings;
     userProgress: { [dictionaryPath: string]: UserProgressMap };

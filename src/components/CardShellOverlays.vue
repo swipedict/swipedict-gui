@@ -88,7 +88,7 @@ import { inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { ComputedRef } from 'vue';
 import { BookOpenIcon, PencilSquareIcon, PhotoIcon, XCircleIcon, CheckCircleIcon } from '@heroicons/vue/24/solid';
-import type { WordEntry } from '@/types'; 
+import type { WordEntryWithMedia } from '@/types'; 
 import { WordItemInjectionKey, IsInSrsInjectionKey } from '@/types/interactiveCard';
 
 const { showDetailsIcon = true, hasUserDrawing = false, hasUserImage = false, showActionButtons = false } = defineProps<{
@@ -100,7 +100,7 @@ const { showDetailsIcon = true, hasUserDrawing = false, hasUserImage = false, sh
 
 const { t } = useI18n();
 
-const wordItem = inject<ComputedRef<WordEntry>>(WordItemInjectionKey);
+const wordItem = inject<ComputedRef<WordEntryWithMedia>>(WordItemInjectionKey);
 const isInSrs = inject<ComputedRef<boolean>>(IsInSrsInjectionKey);
 
 if (!wordItem || isInSrs === undefined) {

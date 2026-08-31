@@ -103,5 +103,27 @@
     Header set Pragma "no-cache"
     Header set Expires "0"
   </FilesMatch>
+
+  # --- Service worker: never serve from HTTP cache ---
+  # Browsers cap service-worker script caching at 24h, so the "2 days" ExpiresDefault below
+  # meant an installed PWA could keep running the previous release for a full day after a
+  # deploy. sw.js is served as text/javascript, which the application/javascript rule above
+  # does not match, so it fell straight through to the default. registerSW.js registers it,
+  # so it must not go stale either. no-cache (not no-store) still allows a cheap 304.
+  <FilesMatch "^(sw\.js|registerSW\.js)$">
+    ExpiresDefault "access plus 0 seconds"
+    Header set Cache-Control "no-cache, must-revalidate"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # --- Dictionary data: must revalidate ---
+  # These filenames are not content-hashed, so a 2-day cache meant edited entries took up to
+  # two days to reach a device. no-cache revalidates every time but still permits 304s, so
+  # unchanged dictionaries cost a header round-trip rather than a full re-download.
+  <FilesMatch "\.json(\.gz)?$">
+    ExpiresDefault "access plus 0 seconds"
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
   ExpiresDefault "access plus 2 days"
 </IfModule>

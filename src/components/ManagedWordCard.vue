@@ -1,6 +1,6 @@
 <template>
   <InteractiveCardShell
-    :ref="interactiveCardShellRef"
+    ref="interactiveCardShellRef"
     :card-id="props.wordItem.id"
     :active-face-config="activeCardFaceConfigForShell"
     :interactions-for-active-face="currentFaceInteractions"
@@ -204,7 +204,6 @@ function emitCardAction(action: string, details?: any, interactionType?: CardInt
   emit('card-action', {
     action,
     wordId: props.wordItem.id,
-    srsUniqueId: props.srsData?.uniqueId,
     details,
     interactionType 
   });
@@ -222,7 +221,8 @@ function getActionNameFromConfig(interactionType: CardInteractionType): string |
 }
 
 // --- REFACTORED: Action Handler Map (Strategy Pattern) ---
-const actionHandlers: Record<string, (payload: InteractionRequestPayload) => Promise<{ nextFace?: FaceTypeKey; transition?: string; resetSwipe?: boolean; }>> = {
+type CardActionHandler = (payload: InteractionRequestPayload, actionName?: string) => Promise<{ nextFace?: FaceTypeKey; transition?: string; resetSwipe?: boolean; }>;
+const actionHandlers: Record<string, CardActionHandler> = {
     [WordListActions.GOTO_DETAILS]: async (payload) => {
         emitCardAction(WordListActions.GOTO_DETAILS, payload.interactionDetail, payload.interactionType);
         return { transition: 'none' };
@@ -288,8 +288,8 @@ const actionHandlers: Record<string, (payload: InteractionRequestPayload) => Pro
         return { nextFace: FaceType.HINT_IMAGE, transition: 'face-flip-3d' };
     },
     // Default handler for actions that just emit and maybe reset swipe
-    default: async (payload, actionName) => {
-        emitCardAction(actionName, payload.interactionDetail, payload.interactionType);
+    default: async (payload: InteractionRequestPayload, actionName?: string) => {
+        emitCardAction(actionName ?? '', payload.interactionDetail, payload.interactionType);
         return { resetSwipe: payload.interactionType.startsWith('swipe') };
     }
 };

@@ -6,14 +6,20 @@ import { useSettingsStore } from './settingsStore';
 import { useDictionaryStore } from './dictionaryStore';
 import { useListViewStore } from './listViewStore';
 import { useCustomMediaStore } from './customMediaStore';
-import { uploadBackupToDrive, downloadBackupFromDrive, fetchRemoteVersionOnly, isGoogleDriveEnabled } from '@/services/googleDriveService';
+import { uploadBackupToDrive, downloadBackupFromDrive, fetchRemoteVersionOnly, fetchRemoteBackupTimestamp, isGoogleDriveEnabled } from '@/services/googleDriveService';
 import { importStateFromZip, type ImportProgressCallback } from '@/services/stateService';
 import emitter from '@/services/emitter';
+import { hasUnsyncedChanges, clearUnsyncedChanges } from '@/services/db';
 
 export const useSyncStore = defineStore('sync', () => {
     const isSyncing = ref(false);
     const importStatus = reactive({ inProgress: false, completed: false, error: false, message: '', details: '', step: '', progress: 0 });
     const remoteSyncVersion = ref<number | 'loading' | 'error' | 'no_backup' | null>(null);
+    /** Set by the startup check when another device has written since our last push/pull. */
+    const remoteHasNewerData = ref(false);
+    /** Name the remote backup was pushed under. Undefined for backups written before device
+     *  names existed, so every consumer needs an unnamed fallback. */
+    const remoteDeviceName = ref<string | undefined>(undefined);
 
     function resetImportState() {
         importStatus.inProgress = false; importStatus.completed = false; importStatus.error = false;
@@ -30,27 +36,80 @@ export const useSyncStore = defineStore('sync', () => {
         const settingsStore = useSettingsStore();
         if (!appStore.isUserRegistered || !settingsStore.settings.enableCloudSync) {
             remoteSyncVersion.value = null;
+            remoteDeviceName.value = undefined;
             return;
         }
         isSyncing.value = true;
         remoteSyncVersion.value = 'loading';
         try {
-            const version = await fetchRemoteVersionOnly();
+            const { version, deviceName } = await fetchRemoteVersionOnly();
             remoteSyncVersion.value = version;
+            remoteDeviceName.value = deviceName;
         } catch (error: any) {
             console.error("Failed to fetch remote sync version:", error);
             remoteSyncVersion.value = 'error';
+            remoteDeviceName.value = undefined;
             emitter.emit('show-notification', { message: i18n.global.t('sync.errorCheckStatus', { error: error.message }), type: 'error' });
         } finally {
             isSyncing.value = false;
         }
     }
 
-    async function pushChangesToCloud() {
+    /**
+     * Startup probe for the two-device case: device A pushes, device B needs to find out.
+     *
+     * Costs one Drive metadata request — deliberately not fetchRemoteVersionOnly, which would
+     * download the entire backup zip on every launch. Only when the stamp actually moved do we
+     * pay for the full version check, so the common "nothing changed" path stays cheap.
+     *
+     * Never surfaces an error. It runs unprompted at launch, so a failure here (offline, expired
+     * grant, popup-blocked token request) must stay silent and leave the manual refresh button as
+     * the fallback — an error toast on every cold start would be worse than the missing check.
+     */
+    async function checkRemoteForNewerData() {
+        const appStore = useAppStore();
+        const settingsStore = useSettingsStore();
+        if (!isGoogleDriveEnabled || !appStore.isUserRegistered || !settingsStore.settings.enableCloudSync) return;
+        if (isSyncing.value) return;
+
+        try {
+            const remoteStamp = await fetchRemoteBackupTimestamp();
+            if (remoteStamp === 'no_backup') return;
+
+            const lastSeen = settingsStore.settings.lastSeenRemoteTimestamp;
+            // No stored stamp means this device has never synced against the existing backup —
+            // that is device B's first launch, exactly the case worth flagging.
+            const isNewer = !lastSeen || new Date(remoteStamp).getTime() > new Date(lastSeen).getTime();
+            if (!isNewer) return;
+
+            remoteHasNewerData.value = true;
+            // Fills remoteDeviceName, so the toast can name the device that pushed instead of
+            // saying "another device" — the whole point of stamping the name into the backup.
+            await checkRemoteSyncVersion();
+            emitter.emit('show-notification', {
+                message: remoteDeviceName.value
+                    ? i18n.global.t('sync.remoteNewerOnStartupNamed', { device: remoteDeviceName.value })
+                    : i18n.global.t('sync.remoteNewerOnStartup'),
+                type: 'info',
+                duration: 6000
+            });
+        } catch (error: any) {
+            console.warn('Sync: startup remote check failed, falling back to manual refresh.', error);
+        }
+    }
+
+    /**
+     * Uploads local state to Drive. Only ever called from a button — nothing in the app pushes
+     * automatically, so a swipe costs one localStorage flag and no network at all.
+     *
+     * `force` is set by the manual "Save to Google Drive" buttons: an explicit backup should run
+     * even when nothing is marked dirty, which is the normal state right after enabling sync.
+     */
+    async function pushChangesToCloud(force = false) {
         if (isSyncing.value) return;
         const settingsStore = useSettingsStore();
-        const hasChanges = localStorage.getItem('hasUnsyncedChanges') === 'true';
-        if (!hasChanges) {
+        const hasChanges = hasUnsyncedChanges();
+        if (!hasChanges && !force) {
             emitter.emit('show-notification', { message: i18n.global.t('sync.noLocalChanges'), type: 'info' });
             return;
         }
@@ -65,7 +124,11 @@ export const useSyncStore = defineStore('sync', () => {
         isSyncing.value = true;
         emitter.emit('show-notification', { message: i18n.global.t('sync.uploading'), type: 'info' });
         try {
-            await uploadBackupToDrive();
+            const modifiedTime = await uploadBackupToDrive();
+            // Record our own write, otherwise the next startup check reads the stamp we just
+            // created and reports it as another device's change.
+            if (modifiedTime) await settingsStore.updateSetting('lastSeenRemoteTimestamp', modifiedTime);
+            remoteHasNewerData.value = false;
             await checkRemoteSyncVersion();
             emitter.emit('show-notification', { message: i18n.global.t('sync.pushSuccess'), type: 'success' });
         } catch (error: any) {
@@ -78,7 +141,7 @@ export const useSyncStore = defineStore('sync', () => {
     async function pullChangesFromCloud() {
         if (isSyncing.value) return;
         const settingsStore = useSettingsStore();
-        const hasChanges = localStorage.getItem('hasUnsyncedChanges') === 'true';
+        const hasChanges = hasUnsyncedChanges();
         if (hasChanges) {
             if (!window.confirm(i18n.global.t('sync.discardWarning'))) {
                 return;
@@ -100,9 +163,21 @@ export const useSyncStore = defineStore('sync', () => {
 
             const importResult = await importStateFromZip(backup.file, progressCallback);
             if (importResult.success) {
-                await settingsStore.updateSetting('syncVersion', backup.remoteVersion);
+                // Order matters. reinitializeStoresAfterImport reloads settings from the backup
+                // we just imported; updateSetting* persists the WHOLE settings object, so writing
+                // before this line would save our stale pre-import settings over the restored
+                // ones — the other device's settings would never actually arrive.
                 await reinitializeStoresAfterImport();
-                localStorage.setItem('hasUnsyncedChanges', 'false');
+                // We now hold exactly this remote state, so it must stop counting as newer.
+                await settingsStore.updateSettings({
+                    syncVersion: backup.remoteVersion,
+                    lastSeenRemoteTimestamp: backup.modifiedTime ?? new Date().toISOString(),
+                });
+                remoteHasNewerData.value = false;
+                // The backup we just took on was written by this device; keep the name so the
+                // status line still reports the origin without re-downloading the zip.
+                remoteDeviceName.value = backup.deviceName;
+                clearUnsyncedChanges();
             }
 
             importStatus.completed = true;
@@ -143,11 +218,13 @@ export const useSyncStore = defineStore('sync', () => {
         isSyncing.value = false;
         resetImportState();
         remoteSyncVersion.value = null;
+        remoteHasNewerData.value = false;
+        remoteDeviceName.value = undefined;
     }
 
     return {
-        isSyncing, importStatus, remoteSyncVersion,
-        checkRemoteSyncVersion, pushChangesToCloud, pullChangesFromCloud,
+        isSyncing, importStatus, remoteSyncVersion, remoteHasNewerData, remoteDeviceName,
+        checkRemoteSyncVersion, checkRemoteForNewerData, pushChangesToCloud, pullChangesFromCloud,
         resetImportState, reinitializeStoresAfterImport, $reset
     };
 });
