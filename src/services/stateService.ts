@@ -239,7 +239,9 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
                 const wordId = wordIdFromLegacyKey(legacy.wordId ?? legacy.uniqueId ?? '');
                 const { uniqueId: _discard, ...rest } = legacy;
                 return { ...rest, wordId } as SrsData;
-            });
+            // '' is a legal IndexedDB key, so an id-less row would not throw here — it would
+            // quietly land as a junk card that every other id-less row then collides with.
+            }).filter(item => !!item.wordId);
             const existingSrsItems = await db.srsData.bulkGet(srsToProcess.map(i => i.wordId));
             const itemsToPut: SrsData[] = [];
             
@@ -260,7 +262,12 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
         // 2b. Merge captured words (added in format 1.2; keyed by id, put is idempotent).
         // Not filtered by dictionary — captures must survive even if their dictionary is gone.
         if (manifest.capturedWords?.length) {
-            await db.capturedWords.bulkPut(manifest.capturedWords);
+            // capturedWords is keyed on &id, so a row without one fails the same way the media
+            // entries did. Drop those rather than lose the whole restore over them.
+            const usableCaptures = manifest.capturedWords.filter(word => !!word?.id);
+            const skipped = manifest.capturedWords.length - usableCaptures.length;
+            if (skipped > 0) console.warn(`Import: skipped ${skipped} captured word(s) with no id.`);
+            if (usableCaptures.length) await db.capturedWords.bulkPut(usableCaptures);
         }
 
         // 3. Smart Patch Media Data
@@ -272,11 +279,26 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
                 processedMedia++;
                 const progressPercentage = 60 + Math.round((processedMedia / totalMedia) * 40);
                 onProgress({ step: i18n.global.t('backup.importingMedia', { done: processedMedia, total: totalMedia }), current: progressPercentage, total: 100 });
+
+                // Same legacy-key normalisation srsData gets above, and for the same reason:
+                // backups written before the v4 key change carry `uniqueId` / `<path>_<wordId>`
+                // instead of wordId. Without this the entry reached wordMedia.put with an
+                // undefined primary key, which IndexedDB rejects ("Evaluating the object store's
+                // key path did not yield a value") and which failed the whole import — after
+                // progress and SRS had already been written, so the restore ended up half done.
+                // Media and SRS must run through the same helper or a card's drawing would land
+                // under a different key than its review record.
+                const legacyMedia = mediaEntry as Partial<WordMediaData> & { uniqueId?: string };
+                const mediaWordId = wordIdFromLegacyKey(legacyMedia.wordId ?? legacyMedia.uniqueId ?? '');
+                if (!mediaWordId) {
+                    console.warn('Import: skipping media entry with no usable wordId.', mediaEntry);
+                    continue;
+                }
                 // Not filtered by the published dictionary list either. These are drawings,
                 // recordings and notes the user made by hand — the least replaceable data in
                 // the backup. Discarding them because a dictionary is momentarily absent from
                 // dictionaries.json would be the worst version of this bug.
-                const localMedia = await db.wordMedia.get(mediaEntry.wordId!);
+                const localMedia = await db.wordMedia.get(mediaWordId);
                 const mediaToSave: Partial<WordMediaData> = {};
                 let mediaWasAdded = false;
 
@@ -314,7 +336,15 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
                 
                 if (mediaWasAdded) {
                     importedMediaCount++;
-                    const finalMedia: WordMediaData = { ...localMedia, ...mediaToSave, dictionaryPath: mediaEntry.dictionaryPath!, wordId: mediaEntry.wordId!, lastUpdated: Date.now() };
+                    // dictionaryPath is descriptive only (see WordMediaData), so an old entry that
+                    // lacks it keeps whatever the local row had rather than blocking the restore.
+                    const finalMedia: WordMediaData = {
+                        ...localMedia,
+                        ...mediaToSave,
+                        dictionaryPath: mediaEntry.dictionaryPath ?? localMedia?.dictionaryPath ?? '',
+                        wordId: mediaWordId,
+                        lastUpdated: Date.now(),
+                    };
                     await db.wordMedia.put(finalMedia as WordMediaData);
                 }
             }
