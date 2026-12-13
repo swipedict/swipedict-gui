@@ -242,15 +242,22 @@ function playHeadwordAudio(languageType: 'source' | 'target') {
     const headword = content?.headword;
     if (!headword || !langSimple) return;
     
-    let specificAudioUrl: string | undefined = undefined;
+    // Prefer the index's URL. The index is re-fetched on every load and its URLs carry a content
+    // hash (?v=…), so a re-recorded clip is picked up; a detail file comes from a cache keyed by
+    // its content version, which a re-recording does not bump, and may still hold the old URL —
+    // that cached old clip is what kept "independent" sounding English after the fix.
+    const indexEntry = dictionaryStore.currentDictionaryPath === props.dictionaryPath
+        ? dictionaryStore.masterList.find(w => w.id === props.wordId)
+        : undefined;
+    let specificAudioUrl: string | undefined = languageType === 'source' ? indexEntry?.source?.audioUrl : indexEntry?.target?.audioUrl;
     const audioPath = languageType === 'source' ? 'source.headword' : 'target.headword';
-    if (detail.media?.audio) {
+    if (!specificAudioUrl && detail.media?.audio) {
         const audioEntry = detail.media.audio.find((a: AudioManifestItem) => a.path === audioPath);
         if (audioEntry?.url) {
             specificAudioUrl = audioEntry.url;
         }
     }
-    
+
     playAudio('headword', {
         sourceUrl: specificAudioUrl,
         identifier: `headword-${props.wordId}-${langSimple}`,

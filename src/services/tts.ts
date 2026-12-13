@@ -101,6 +101,55 @@ export function speakText(text: string, langCode: string): void {
     window.speechSynthesis.speak(utterance);
 }
 
+/**
+ * Speaks `text` and resolves once it has finished — the awaitable counterpart of `speakText`.
+ *
+ * Hands-free playback needs to know when a clip is over so it can start the next one. The
+ * fire-and-forget version above cannot say, and polling `speechSynthesis.speaking` races with
+ * the gap between utterances.
+ *
+ * Resolves rather than rejects on error: in a queue, one line that will not speak should cost
+ * that line, not the rest of the session.
+ */
+export function speakTextAsync(text: string, langCode: string): Promise<void> {
+    if (!text || !langCode || !('speechSynthesis' in window)) return Promise.resolve();
+
+    cancelSpeech();
+
+    return new Promise<void>(resolve => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = langCode;
+        u.rate = 0.9;
+
+        // getVoices() is empty until the engine has loaded them, and on some browsers that only
+        // happens after the first 'voiceschanged'. Speaking without a voice still works — the
+        // engine picks its default — so never block on it.
+        const voice = findBestVoice(langCode);
+        if (voice) u.voice = voice;
+
+        let settled = false;
+        let watchdog = 0;
+        const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(watchdog);
+            if (utterance === u) utterance = null;
+            resolve();
+        };
+        u.onend = finish;
+        u.onerror = finish;
+
+        // speechSynthesis can accept an utterance and then never speak it — no voice for the
+        // language, no user activation yet, or the engine wedged — and in that state neither
+        // 'end' nor 'error' ever arrives. A queue awaiting this promise would stall forever, so
+        // give up on our own terms. Generous: roughly ten characters a second, floor of four.
+        watchdog = window.setTimeout(finish, Math.max(4000, text.length * 120));
+
+        utterance = u;
+        window.speechSynthesis.speak(u);
+    });
+}
+
 export function cancelSpeech(): void {
     if (window.speechSynthesis?.speaking) {
         window.speechSynthesis.cancel();

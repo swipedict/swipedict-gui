@@ -15,6 +15,7 @@
         :min-items-for-empty-message="18"
         :enable-list-animation="enableListAnimation"
         :debug-scroll="false"
+        :keyboard-actions="keyboardActions"
         @card-action="handleCardActionWrapper"
         @request-hint="handleHintRequest"
     >
@@ -22,6 +23,7 @@
             <!-- BROWSER MODE HEADER -->
             <DictionaryListHeader
                 v-if="!isExploreMode"
+                ref="listHeaderRef"
                 :dictionary-title="dictionaryTitle"
                 :dictionary-path="props.dictionaryPath"
                 :search-term="localSearchTerm"
@@ -32,11 +34,14 @@
                 :display-mode="settingsStore.settings.initialListDisplay"
                 :source-lang-code="sourceLangCode"
                 :target-lang-code="targetLangCode"
+                :quick-filter-chips="quickFilterChips"
                 @update:search-term="handleLocalSearchUpdate"
                 @open-drawer="isFilterDrawerOpen = true"
                 @clear-filters="clearAllFilters"
                 @cycle-display-mode="cycleDisplayMode"
                 @propose-new-word="isProposeModalOpen = true"
+                @show-shortcuts="isShortcutsOpen = true"
+                @focus-list="genericListRef?.focusFirstCard()"
             />
             <!-- EXPLORE MODE HEADER -->
             <div v-else class="w-full px-3 sm:px-4 pt-3 pb-2 sticky top-0 z-20 border-b border-slate-200 dark:border-slate-700
@@ -82,6 +87,11 @@
                 @close="isProposeModalOpen = false"
                 @submit="handleWordProposal"
             />
+            <KeyboardShortcutsHelp
+                :show="isShortcutsOpen"
+                :browse-mode="!isExploreMode"
+                @close="isShortcutsOpen = false"
+            />
         </template>
          <template #empty-actions>
             <div class="mt-4" v-if="dictionaryStore.dictionaryError && dictionaryStore.masterList.length === 0 && !dictionaryStore.isLoadingIndex">
@@ -104,7 +114,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick, onActivated, onDeactivated } from 'vue';
+import { ref, computed, onMounted, watch, nextTick, onActivated, onDeactivated, onBeforeUnmount } from 'vue';
 import { useRouter, RouterLink, useRoute, onBeforeRouteLeave } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDictionaryStore, type SrsFilterMode } from '@/stores/dictionaryStore'; 
@@ -117,6 +127,7 @@ import GenericWordListView from '@/components/GenericWordListView.vue';
 import DictionaryListHeader from '@/components/DictionaryListHeader.vue';
 import FilterDrawer from '@/components/filters/FilterDrawer.vue';
 import ProposeWordModal from '@/components/ProposeWordModal.vue';
+import KeyboardShortcutsHelp from '@/components/KeyboardShortcutsHelp.vue';
 import { FaceType, WordListActions } from '@/types/cardConstants';
 import type { UserState, WordEntry, AppSettings } from '@/types';
 import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload } from '@/types/interactiveCard';
@@ -138,9 +149,11 @@ const { handleCardAction } = useWordActions();
 
 // --- REFS & STATE ---
 const genericListRef = ref<any>(null) // generic component: InstanceType<> cannot express it;
-const isViewLoadingInitialData = ref(true); 
+const listHeaderRef = ref<InstanceType<typeof DictionaryListHeader> | null>(null);
+const isViewLoadingInitialData = ref(true);
 const isFilterDrawerOpen = ref(false);
 const isProposeModalOpen = ref(false);
+const isShortcutsOpen = ref(false);
 const isSubmittingProposal = ref(false);
 const lastInteractedWordId = ref<string | null>(null);
 const enableListAnimation = ref(true);
@@ -215,8 +228,82 @@ const faceBehaviorConfig = computed(() => {
     };
 });
 
+// --- KEYBOARD SHORTCUTS ------------------------------------------------------
+// Card-level keys (move, keep, ignore) live in GenericWordListView; these are the
+// ones that only make sense here. P/O act on the highlighted card regardless of
+// the playSoundOnTap setting, so the keys always mean the same thing.
+const keyboardActions = {
+    p: WordListActions.PLAY_SOUND_TARGET,
+    o: WordListActions.GOTO_DETAILS,
+};
+
+const quickFilterChips = computed(() => {
+    const chips: string[] = [];
+    if (listViewStore.browseFilterState !== 'ALL') chips.push(t(`dictionaryList.status.${listViewStore.browseFilterState}`));
+    if (listViewStore.browseSrsFilterMode !== 'all') chips.push(t(`dictionaryList.srsStatus.${listViewStore.browseSrsFilterMode}`));
+    return chips;
+});
+
+// Same gate as the filter drawer, minus the redirect: a stray key press should
+// not throw the user onto the register page.
+function canFilter(): boolean {
+    if (appStore.isUserRegistered) return true;
+    emitter.emit('show-notification', { message: t('dictionaryList.registerToUseFilters'), type: 'error' });
+    return false;
+}
+
+// Pressing the key of the status that is already active returns to "all", so one
+// key toggles a filter on and off.
+function setQuickStatus(state: 'ALL' | 'NONE' | 'KEEP' | 'IGNORED') {
+    if (!canFilter()) return;
+    const next = state !== 'ALL' && listViewStore.browseFilterState === state ? 'ALL' : state;
+    listViewStore.setBrowseFilters({ state: next });
+    genericListRef.value?.scrollToTop();
+}
+
+function cycleSrsFilter() {
+    if (!canFilter()) return;
+    const order: SrsFilterMode[] = ['all', 'in_srs', 'not_in_srs'];
+    const next = order[(order.indexOf(listViewStore.browseSrsFilterMode) + 1) % order.length];
+    listViewStore.setBrowseFilters({ srsMode: next });
+    genericListRef.value?.scrollToTop();
+}
+
+function handleViewKeydown(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+    const el = e.target as HTMLElement | null;
+    if (el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable)) return;
+    if (document.querySelector('[role="dialog"]')) return;
+
+    const browse = !isExploreMode.value;
+    switch (e.key) {
+        case '?': isShortcutsOpen.value = true; break;
+        case 'd': case 'D': cycleDisplayMode(); break;
+        case 'r': case 'R': if (browse) return; shuffleList(); break;
+        case '/': if (!browse) return; listHeaderRef.value?.focusSearch(); break;
+        case '1': if (!browse) return; setQuickStatus('ALL'); break;
+        case '2': if (!browse) return; setQuickStatus('NONE'); break;
+        case '3': if (!browse) return; setQuickStatus('KEEP'); break;
+        case '4': if (!browse) return; setQuickStatus('IGNORED'); break;
+        case '5': if (!browse) return; cycleSrsFilter(); break;
+        case '0': if (!browse) return; clearAllFilters(); break;
+        case 'f': case 'F': if (!browse) return; isFilterDrawerOpen.value = true; break;
+        default: return;
+    }
+    e.preventDefault();
+}
+
+// Listen only while this view is on screen; it is kept alive in the background.
+let viewKeysOn = false;
+function startViewKeys() { if (!viewKeysOn) { document.addEventListener('keydown', handleViewKeydown); viewKeysOn = true; } }
+function stopViewKeys() { if (viewKeysOn) { document.removeEventListener('keydown', handleViewKeydown); viewKeysOn = false; } }
+onMounted(startViewKeys);
+onActivated(startViewKeys);
+onDeactivated(() => { stopViewKeys(); isShortcutsOpen.value = false; });
+onBeforeUnmount(stopViewKeys);
+
 // --- METHODS ---
-function cycleDisplayMode() {  
+function cycleDisplayMode() {
    const current = settingsStore.settings.initialListDisplay;
    let nextMode: AppSettings['initialListDisplay'] = current === 'all' ? 'sourceOnly' : current === 'sourceOnly' ? 'targetOnly' : 'all';
    settingsStore.setInitialListDisplay(nextMode);

@@ -77,7 +77,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends WordEntry">
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, reactive, computed, onMounted, onBeforeUnmount, onActivated, onDeactivated } from 'vue';
 import type { FaceTypeKey } from '@/types';
 import { useI18n } from 'vue-i18n';
 import ManagedWordCard from '@/components/ManagedWordCard.vue';
@@ -110,6 +110,7 @@ const {
   loadingText = 'Loading more...',
   endOfListText = 'End of list.',
   debugScroll = false,
+  keyboardActions = undefined,
 } = defineProps<{
   listItems: T[];
   isLoadingInitial?: boolean;
@@ -129,6 +130,10 @@ const {
   loadingText?: string;
   endOfListText?: string;
   debugScroll?: boolean;
+  /** Extra single-key shortcuts for the highlighted card, e.g. { p: PLAY_SOUND_TARGET }.
+   *  Keys are matched case-insensitively against KeyboardEvent.key. Each view supplies
+   *  its own, because the same key means different things in browse and SRS review. */
+  keyboardActions?: Record<string, string>;
 }>();
 
 const emit = defineEmits<{
@@ -220,7 +225,10 @@ function moveKeyboardFocus(delta: number) {
   const ids = navigableIds();
   if (!ids.length) return;
   const current = keyboardFocusedId.value ? ids.indexOf(keyboardFocusedId.value) : -1;
-  const next = current < 0 ? 0 : Math.min(ids.length - 1, Math.max(0, current + delta));
+  // From no highlight, a backwards jump (End) lands on the last card, anything else on the first.
+  const next = current < 0
+    ? (delta === -Infinity ? 0 : delta === Infinity ? ids.length - 1 : 0)
+    : Math.min(ids.length - 1, Math.max(0, current + delta));
   keyboardFocusedId.value = ids[next];
 
   navigableEls()[next]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -245,6 +253,18 @@ function fireSwipeAction(interaction: 'swipeLeft' | 'swipeRight') {
   keyboardFocusedId.value = successor;
 }
 
+// A view-supplied shortcut (play, open details…) acts on the highlighted card
+// without moving the highlight: the card stays in the list.
+function fireKeyboardAction(key: string): boolean {
+  const action = keyboardActions?.[key.toLowerCase()];
+  if (!action) return false;
+  if (!keyboardFocusedId.value) moveKeyboardFocus(0);
+  const wordId = keyboardFocusedId.value;
+  if (!wordId) return false;
+  emit('card-action', { action, wordId, interactionType: 'keyboard' as any });
+  return true;
+}
+
 function handleGlobalKeydown(e: KeyboardEvent) {
   if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
   if (isTypingTarget(e.target)) return;
@@ -254,21 +274,41 @@ function handleGlobalKeydown(e: KeyboardEvent) {
   switch (e.key) {
     case 'ArrowRight': case 'ArrowDown': case 'PageDown': moveKeyboardFocus(1); break;
     case 'ArrowLeft': case 'ArrowUp': case 'PageUp': moveKeyboardFocus(-1); break;
+    case 'Home': moveKeyboardFocus(-Infinity); break;
+    case 'End': moveKeyboardFocus(Infinity); break;
     case 'Enter': case ' ': fireSwipeAction('swipeRight'); break;
     case 'Backspace': case 'Delete': fireSwipeAction('swipeLeft'); break;
     // Escape clears the highlight but is deliberately not consumed — other
     // components still need it to close themselves.
     case 'Escape': keyboardFocusedId.value = null; return;
-    default: return;
+    default:
+      if (e.key.length === 1 && fireKeyboardAction(e.key)) break;
+      return;
   }
   e.preventDefault();
 }
 
-onMounted(() => document.addEventListener('keydown', handleGlobalKeydown));
-onBeforeUnmount(() => document.removeEventListener('keydown', handleGlobalKeydown));
+// Both list views live in <keep-alive>, so a hidden list is deactivated, not
+// unmounted. Listening only between mount and unmount kept a hidden list
+// reacting to keys — Space on the detail page would keep the word that was
+// last highlighted here. Listen only while the list is actually on screen.
+let listening = false;
+function startListening() { if (!listening) { document.addEventListener('keydown', handleGlobalKeydown); listening = true; } }
+function stopListening() { if (listening) { document.removeEventListener('keydown', handleGlobalKeydown); listening = false; } }
+onMounted(startListening);
+onActivated(startListening);
+onDeactivated(stopListening);
+onBeforeUnmount(stopListening);
+
+/** Highlight the first card, e.g. after leaving the search field with Enter. */
+function focusFirstCard() {
+  keyboardFocusedId.value = null;
+  moveKeyboardFocus(0);
+}
 
 defineExpose({
   scrollToTop,
+  focusFirstCard,
   getManagedCardRef: (id: string) => managedCardRefs[id],
   forceScrollAttempt: () => infiniteScrollRef.value?.forceScrollAttempt(),
 });

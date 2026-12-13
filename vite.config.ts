@@ -25,10 +25,12 @@ const generateBuildInfoPlugin = () => {
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   // Strip chatty logging from production bundles. console.warn/error are kept on purpose —
-  // real failures should still be visible in the field. `pure` (rather than `drop`) removes
-  // only calls whose value is unused, which is all of ours.
-  esbuild: mode === 'production'
-    ? { pure: ['console.log', 'console.debug', 'console.info'], drop: ['debugger'] }
+  // real failures should still be visible in the field. Marking the calls pure removes only
+  // those whose value is unused, which is all of ours. Not the minifier's `dropConsole`: that
+  // takes every console.* method, warn and error included. `debugger;` needs no setting — the
+  // Oxc minifier drops it by default. (Vite 8 no longer honours the old `esbuild.pure`.)
+  build: mode === 'production'
+    ? { rolldownOptions: { treeshake: { manualPureFunctions: ['console.log', 'console.debug', 'console.info'] } } }
     : undefined,
   plugins: [
     generateBuildInfoPlugin(),

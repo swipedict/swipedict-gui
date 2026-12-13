@@ -84,6 +84,16 @@
                 {{ $t('learningSummary.practiceButton') }} ({{ strugglingCount }})
             </button>
 
+            <!-- Hands-free listening. Deliberately not gated on an OpenAI key: the recorded
+                 headwords carry it, and the browser voice fills the rest for free. -->
+            <RouterLink
+                v-if="strugglingCount > 0"
+                :to="{ name: 'audioReview', params: { dictionaryPath: currentDictionaryPath } }"
+                class="block w-full text-center px-4 py-2.5 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition text-sm font-semibold"
+            >
+                {{ $t('learningSummary.audioReviewButton') }} ({{ strugglingCount }})
+            </RouterLink>
+
             <!-- Hidden without an OpenAI key: the whole feature is a call to their API. -->
             <button
                 v-if="strugglingCount > 0 && isAiAvailable"
@@ -92,6 +102,16 @@
             >
                 {{ $t('learningSummary.dialogueButton') }}
             </button>
+
+            <!-- A spoken conversation. Shown to everyone: the page offers the in-app call on the
+                 learner's OpenAI key and, keyless and free, a hand-off to ChatGPT's voice mode.
+                 Without hard words yet, the tutor simply talks about everyday things. -->
+            <RouterLink
+                :to="{ name: 'conversation', params: { dictionaryPath: currentDictionaryPath } }"
+                class="block w-full text-center px-4 py-2.5 bg-emerald-600 text-white rounded-lg shadow hover:bg-emerald-700 transition text-sm font-semibold"
+            >
+                {{ $t('learningSummary.conversationButton') }}
+            </RouterLink>
 
             <!-- Charts Section -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mt-4">

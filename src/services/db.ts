@@ -12,6 +12,14 @@ export interface CachedDictionaryIndex {
     fetchedAt: number;
 }
 
+/** One synthesised speech clip. Keyed by model, voice and text — see `ai/openAiTts.ts`. */
+export interface TtsCacheEntry {
+    id: string;
+    audio: Blob;
+    bytes: number;
+    createdAt: number;
+}
+
 const DB_VERSION = 1;
 
 // --- Unsynced-changes flag ---
@@ -54,6 +62,7 @@ export class SwipeDictDexie extends Dexie {
   imageThumbnails!: Table<ImageThumbnail, string>;
   cachedIndexes!: Table<CachedDictionaryIndex, string>;
   capturedWords!: Table<CapturedWord, string>;
+  ttsCache!: Table<TtsCacheEntry, string>;
 
   constructor() {
     super('SwipeDictDB_v4');
@@ -96,6 +105,13 @@ export class SwipeDictDexie extends Dexie {
       srsData: '&wordId, dictionaryPath, nextReviewDate, state',
       wordMedia: '&wordId, dictionaryPath',
       introducedToday: '&wordId, dateIntroduced, dictionaryPath',
+    });
+
+    // v5: cache for AI-synthesised speech. Additive, and deliberately outside the sync set —
+    // it is paid-for but reproducible data, and shipping it in every full-snapshot backup
+    // would re-upload every dialogue ever spoken, forever.
+    this.version(5).stores({
+      ttsCache: '&id, createdAt',
     });
   }
 }
