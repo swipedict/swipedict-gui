@@ -94,14 +94,35 @@
                 {{ $t('learningSummary.audioReviewButton') }} ({{ strugglingCount }})
             </RouterLink>
 
-            <!-- Hidden without an OpenAI key: the whole feature is a call to their API. -->
-            <button
-                v-if="strugglingCount > 0 && isAiAvailable"
-                @click="showDialogueModal = true"
-                class="w-full px-4 py-2.5 bg-violet-600 text-white rounded-lg shadow hover:bg-violet-700 transition text-sm font-semibold"
-            >
-                {{ $t('learningSummary.dialogueButton') }}
-            </button>
+            <!-- Story by mail: opens a mail with the hardest words to the dictionary's mailbox.
+                 The owner's PC writes and records the story and replies with a link to it.
+                 Behind a setting, because that mailbox answers only senders its owner allowed. -->
+            <div v-if="strugglingCount > 0 && storyMailAddress">
+                <button
+                    @click="orderStoryByMail"
+                    :disabled="isPreparingMail"
+                    class="w-full px-4 py-2.5 bg-violet-600 text-white rounded-lg shadow hover:bg-violet-700 transition text-sm font-semibold disabled:opacity-50"
+                >
+                    {{ $t('learningSummary.storyMailButton') }}
+                </button>
+                <p class="text-xs text-gray-500 dark:text-slate-400 mt-1.5 text-center">{{ $t('learningSummary.storyMailHint') }}</p>
+            </div>
+
+            <!-- Stories opened on this device, newest first, so one stays reachable without its mail. -->
+            <div v-if="savedStories.length" class="bg-white p-4 rounded-lg shadow">
+                <h2 class="text-lg font-semibold text-gray-700 mb-1">{{ $t('learningSummary.storiesTitle') }}</h2>
+                <ul class="divide-y divide-gray-100 dark:divide-slate-700">
+                    <li v-for="saved in savedStories" :key="saved.id">
+                        <RouterLink :to="{ name: 'story', params: { id: saved.id } }" class="flex items-baseline justify-between gap-3 py-2 text-sm text-gray-800 hover:text-primary-600">
+                            <span class="font-medium">
+                                {{ saved.title }}
+                                <span v-if="saved.titleTranslation" class="font-normal text-gray-500">· {{ saved.titleTranslation }}</span>
+                            </span>
+                            <span class="text-xs text-gray-400 flex-shrink-0">{{ formatStoryDate(saved.createdAt) }}</span>
+                        </RouterLink>
+                    </li>
+                </ul>
+            </div>
 
             <!-- A spoken conversation. Shown to everyone: the page offers the in-app call on the
                  learner's OpenAI key and, keyless and free, a hand-off to ChatGPT's voice mode.
@@ -141,13 +162,6 @@
             </div>
         </div>
 
-        <DialogueGeneratorModal
-            :show="showDialogueModal"
-            :dictionary-path="currentDictionaryPath"
-            :srs-data="allSrsDataForDict"
-            @close="showDialogueModal = false"
-        />
-
         <PracticeStrugglingModal
             :show="showPracticeModal"
             :dictionary-path="currentDictionaryPath"
@@ -175,8 +189,11 @@ import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import LeechWordsModal from '@/components/LeechWordsModal.vue';
 import PracticeStrugglingModal from '@/components/PracticeStrugglingModal.vue';
-import DialogueGeneratorModal from '@/components/DialogueGeneratorModal.vue';
-import type { SrsData } from '@/types';
+import type { SrsData, WordEntry } from '@/types';
+import { useDictionaryStore } from '@/stores/dictionaryStore';
+import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
+import { pickPracticeWords } from '@/services/ai/practiceTextUtils';
+import { buildStoryMailto, listSavedStories } from '@/services/storyService';
 import { useI18n } from 'vue-i18n';
 import { MATURE_INTERVAL_DAYS, LEECH_THRESHOLD } from '@/services/srsConstants';
 import { isStrugglingCard } from '@/services/srsService'; // <-- MODIFIED: Import constant
@@ -199,11 +216,9 @@ const settingsStore = useSettingsStore();
 
 const showLeechModal = ref(false);
 const showPracticeModal = ref(false);
-const showDialogueModal = ref(false);
-const isAiAvailable = computed(() => !!appStore.apiKeys?.openai);
 
-// Shared predicate, so this count always matches what the practice queue and the dialogue
-// generator actually operate on.
+// Shared predicate, so this count always matches what the practice queue and the story mail
+// actually operate on.
 const strugglingCount = computed(() => allSrsDataForDict.value.filter(isStrugglingCard).length);
 const isLoading = ref(true);
 const loadError = ref<string | null>(null);
@@ -214,6 +229,46 @@ const allSrsDataForDict = ref<SrsData[]>([]);
 const summaryStats = ref<SummaryStats>({ dueToday: 0, dueTomorrow: 0, newCount: 0, learningCount: 0, matureCount: 0, totalActive: 0, leechCount: 0 });
 const forecastChartData = ref<ChartData>({ labels: [], datasets: [] });
 const distributionChartData = ref<ChartData>({ labels: [], datasets: [] });
+
+// --- Story by mail ---
+const dictionaryStore = useDictionaryStore();
+const { ensureIndexLoaded } = useDictionaryIndexReady();
+const isPreparingMail = ref(false);
+const savedStories = ref(listSavedStories(currentDictionaryPath.value));
+
+/** The dictionary's mailbox, or '' while the setting is off or the dictionary names none. */
+const storyMailAddress = computed(() => settingsStore.settings.storyByMail
+    ? appStore.availableDictionaries.find(d => d.path === currentDictionaryPath.value)?.feedback ?? ''
+    : '');
+
+/** Hardest first, each spelling once, not all of one part of speech — see pickPracticeWords. */
+function collectStoryWords(): string[] {
+    const entriesById = new Map(dictionaryStore.masterList.map(entry => [entry.id, entry]));
+    const candidates = allSrsDataForDict.value
+        .filter(isStrugglingCard)
+        .sort((a, b) => (b.lapses - a.lapses) || (a.easeFactor - b.easeFactor))
+        .map(card => entriesById.get(card.wordId))
+        // A card can outlive its index entry; drop those rather than mail a raw wordId.
+        .filter((entry): entry is WordEntry => !!entry?.target?.headword)
+        .map(entry => ({ headword: entry.target.headword, partOfSpeech: entry.part_of_speech }));
+    return pickPracticeWords(candidates);
+}
+
+async function orderStoryByMail() {
+    if (!storyMailAddress.value || isPreparingMail.value) return;
+    isPreparingMail.value = true;
+    try {
+        await ensureIndexLoaded(currentDictionaryPath.value);
+        const words = collectStoryWords();
+        if (words.length) window.location.href = buildStoryMailto(storyMailAddress.value, words);
+    } finally {
+        isPreparingMail.value = false;
+    }
+}
+
+function formatStoryDate(iso: string): string {
+    return new Date(iso).toLocaleDateString(appStore.currentLocale, { day: 'numeric', month: 'short' });
+}
 
 const chartOptions = { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } };
 const pieChartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' as const } } };

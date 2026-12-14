@@ -22,6 +22,9 @@ export interface AppSettings {
     newCardsPerDay: number;
     srsQuestionSide: 'mixed' | 'source' | 'target';
     detailViewDefaultVisibility: 'all' | 'sourceOnly' | 'targetOnly';
+    /** Shows the "order a story by mail" button on the learning summary. Off by default: the
+     *  mailbox only answers senders its owner allowed, so for everyone else it does nothing. */
+    storyByMail?: boolean;
 }
 
 // --- Persistence & Database Types (Dexie) ---

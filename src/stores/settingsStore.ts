@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     srsQuestionSide: 'source',
     detailViewDefaultVisibility: 'all',
     enableCloudSync: false,
+    storyByMail: false,
 };
 
 export const useSettingsStore = defineStore('settings', () => {

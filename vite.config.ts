@@ -87,7 +87,14 @@ export default defineConfig(({ mode }) => ({
         target: 'http://127.0.0.1:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api-proxy/, ''),
-      }
+      },
+      // makeStory stories exist only on the live server (the home PC uploads them there), so
+      // the dev app reads them from it. The trailing slash keeps the /story/:id route local.
+      '/stories/': {
+        target: 'https://app.swipedict.com',
+        changeOrigin: true,
+        secure: true,
+      },
     }
   }
 }))

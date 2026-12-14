@@ -202,7 +202,7 @@
       "target": "Nur Ziel"
     },
     "aiProviderLabel": "AI-Anbieter",
-    "aiProviderDescription": "Wählen Sie einen Anbieter für alle AI-Funktionen: Bildgenerierung, AI-Nachschlagen sowie Geschichten und Dialoge aus Ihren Problemwörtern. Sie benötigen einen eigenen API-Schlüssel.",
+    "aiProviderDescription": "Wählen Sie einen Anbieter für die AI-Funktionen: Bildgenerierung, AI-Nachschlagen und das Gespräch. Sie benötigen einen eigenen API-Schlüssel.",
     "apiKeyLabel": "{provider} API Key",
     "apiKeyPlaceholder": "Ihr {provider} API-Schlüssel",
     "apiKeyChecking": "Prüfe…",
@@ -225,7 +225,9 @@
     "deviceNameLabel": "Gerätename",
     "deviceNameDescription": "Wird im Backup gespeichert, damit andere Geräte sehen, woher die letzten Änderungen stammen.",
     "deviceNamePlaceholder": "z. B. Galaxy Pad",
-    "deviceNameSaved": "Gerätename gespeichert."
+    "deviceNameSaved": "Gerätename gespeichert.",
+    "storyByMailLabel": "Geschichten per Mail",
+    "storyByMailDescription": "Zeigt in der Lernübersicht einen Knopf, der deine schweren Wörter mit dem Betreff „makeStory“ an das Postfach des Wörterbuchs schickt. Die Antwort enthält die Geschichte mit Audio und einen Link in die App. Funktioniert nur für Absender, die dort freigeschaltet sind."
   },
   "dictionarySelection": {
     "title": "Wähle ein Wörterbuch",
@@ -442,8 +444,10 @@
     "leechLapses": "{count}× vergessen",
     "practiceButton": "Diese Wörter üben",
     "audioReviewButton": "Hörmodus",
-    "dialogueButton": "Geschichte oder Dialog aus diesen Wörtern",
-    "conversationButton": "Sprechen üben – Gespräch mit der KI"
+    "conversationButton": "Sprechen üben – Gespräch mit der KI",
+    "storyMailButton": "Geschichte per Mail bestellen",
+    "storyMailHint": "Öffnet eine Mail mit deinen schwersten Wörtern. Die Geschichte mit Audio kommt als Antwort, sobald dein PC die Mail abholt.",
+    "storiesTitle": "Deine Geschichten"
   },
   "srsProgress": {
     "title": "SRS-Details",
@@ -746,27 +750,6 @@
       "exampleTranslation": "Beispiel (Übersetzung)"
     }
   },
-  "dialogue": {
-    "title": "Deine schweren Wörter im Zusammenhang",
-    "modeLabel": "Art des Textes",
-    "modeStory": "Geschichte",
-    "modeDialogue": "Dialog",
-    "empty": "Noch keine schwierigen Wörter für einen Text vorhanden.",
-    "generateStory": "Geschichte erzeugen",
-    "generateDialogue": "Dialog erzeugen",
-    "regenerate": "Neu erzeugen",
-    "generatingStory": "Schreibe eine Geschichte...",
-    "generatingDialogue": "Schreibe einen Dialog...",
-    "reveal": "Übersetzung zeigen",
-    "showAll": "Alle Übersetzungen zeigen",
-    "hideAll": "Alle Übersetzungen ausblenden",
-    "error": "Text konnte nicht erzeugt werden: {error}",
-    "playLine": "Zeile vorlesen",
-    "playAll": "Alles vorlesen",
-    "stopAudio": "Stopp",
-    "audioError": "Vorlesen fehlgeschlagen: {error}",
-    "disclaimer": "KI-generiert. Als Übung nutzen, nicht als Nachschlagewerk."
-  },
   "conversation": {
     "pageTitle": "Sprechen üben",
     "intro": "Die KI stellt dir Fragen auf {language}, und du antwortest laut – wie in einem echten Gespräch. Sie wartet, bis du ausgeredet hast; Pausen zum Nachdenken sind in Ordnung. Fehler wiederholt sie einfach richtig.",
@@ -837,5 +820,20 @@
     "help": "Diese Hilfe",
     "close": "Schließen / Auswahl aufheben",
     "footnote": "Funktioniert auch mit Bluetooth-Fernbedienungen und Controllern im Tastaturmodus."
+  },
+  "story": {
+    "pageTitle": "Geschichte",
+    "back": "Zurück",
+    "loading": "Geschichte wird geladen …",
+    "notFound": "Diese Geschichte gibt es nicht. Prüfe den Link aus der Mail.",
+    "loadError": "Die Geschichte konnte nicht geladen werden: {error}",
+    "playAll": "Alles vorlesen",
+    "stopAudio": "Stopp",
+    "playLine": "Satz vorlesen",
+    "reveal": "Übersetzung zeigen",
+    "showAll": "Alle Übersetzungen zeigen",
+    "hideAll": "Alle Übersetzungen ausblenden",
+    "audioError": "Audio konnte nicht abgespielt werden.",
+    "disclaimer": "KI-generiert. Als Übung nutzen, nicht als Nachschlagewerk."
   }
 }

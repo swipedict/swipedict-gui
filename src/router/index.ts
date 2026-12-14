@@ -190,6 +190,14 @@ const routes: Array<RouteRecordRaw> = [
     beforeEnter: [checkDictionaryContext]
   },
   {
+    // Opened from the link in a makeStory reply mail. No registration needed: the random id in
+    // the link is what keeps a story private.
+    path: '/story/:id',
+    name: 'story',
+    component: () => import('@/views/StoryView.vue'),
+    props: true,
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'notFound',
     component: () => import('@/views/WelcomeView.vue'), 

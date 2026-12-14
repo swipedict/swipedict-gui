@@ -33,6 +33,15 @@
                     </div>
                 </div>
             </div>
+
+            <!-- No key involved: the story is written and recorded on the owner's PC. -->
+            <div class="setting-item toggle-item">
+                <label for="storyByMailToggle" class="toggle-label">
+                    <span class="setting-label-main">{{ $t('userSettings.storyByMailLabel') }}</span>
+                    <span class="setting-description">{{ $t('userSettings.storyByMailDescription') }}</span>
+                </label>
+                <button id="storyByMailToggle" @click="toggleStoryByMail" role="switch" :aria-checked="storyByMail" :class="storyByMail ? 'bg-blue-600' : 'bg-gray-300'" class="toggle-switch"><span class="sr-only">{{ $t('userSettings.storyByMailLabel') }}</span><span aria-hidden="true" :class="storyByMail ? 'translate-x-5' : 'translate-x-0'" class="toggle-knob"></span></button>
+            </div>
         </div>
     </SettingsGroup>
 </template>
@@ -41,12 +50,17 @@
 import { ref, computed, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/appStore';
+import { useSettingsStore } from '@/stores/settingsStore';
 import SettingsGroup from './SettingsGroup.vue';
 import { getAvailableProviders } from '@/services/ai/AiImageFactory';
 import { validateOpenAiKey, type KeyValidation } from '@/services/ai/openAiValidation';
 
 const appStore = useAppStore();
+const settingsStore = useSettingsStore();
 const { t } = useI18n();
+
+const storyByMail = computed(() => settingsStore.settings?.storyByMail ?? false);
+function toggleStoryByMail() { settingsStore.updateSetting('storyByMail', !storyByMail.value); }
 
 const availableProviders = ref(getAvailableProviders());
 const apiKeys = computed(() => appStore.apiKeys);

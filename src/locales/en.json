@@ -202,7 +202,7 @@
       "target": "Target Only"
     },
     "aiProviderLabel": "AI provider",
-    "aiProviderDescription": "Choose a provider for every AI feature: image generation, AI lookup and stories or dialogues built from your hard words. You will need your own API key.",
+    "aiProviderDescription": "Choose a provider for the AI features: image generation, AI lookup and the spoken conversation. You will need your own API key.",
     "apiKeyLabel": "{provider} API Key",
     "apiKeyPlaceholder": "Your {provider} API key",
     "apiKeyChecking": "Checking…",
@@ -225,7 +225,9 @@
     "deviceNameLabel": "Device name",
     "deviceNameDescription": "Stored in the backup so your other devices can see where the latest changes came from.",
     "deviceNamePlaceholder": "e.g. Galaxy Pad",
-    "deviceNameSaved": "Device name saved."
+    "deviceNameSaved": "Device name saved.",
+    "storyByMailLabel": "Stories by mail",
+    "storyByMailDescription": "Shows a button on the learning summary that sends your hard words to the dictionary's mailbox with the subject \"makeStory\". The reply contains the story with audio and a link into the app. Works only for senders that mailbox allows."
   },
   "about": {
     "title": "About SwipeDict & Legal",
@@ -586,8 +588,10 @@
     "leechLapses": "{count}× forgotten",
     "practiceButton": "Practise these words",
     "audioReviewButton": "Listening mode",
-    "dialogueButton": "Make a story or dialogue from these",
-    "conversationButton": "Practise speaking – talk with the AI"
+    "conversationButton": "Practise speaking – talk with the AI",
+    "storyMailButton": "Order a story by mail",
+    "storyMailHint": "Opens a mail with your hardest words. The story with audio comes back as a reply once your PC picks up the mail.",
+    "storiesTitle": "Your stories"
   },
   "srsProgress": {
     "title": "SRS Details",
@@ -746,27 +750,6 @@
       "exampleTranslation": "Example (translation)"
     }
   },
-  "dialogue": {
-    "title": "Your hard words in context",
-    "modeLabel": "Kind of text",
-    "modeStory": "Story",
-    "modeDialogue": "Dialogue",
-    "empty": "No struggling words to build a text from yet.",
-    "generateStory": "Generate story",
-    "generateDialogue": "Generate dialogue",
-    "regenerate": "Generate another",
-    "generatingStory": "Writing a story...",
-    "generatingDialogue": "Writing a dialogue...",
-    "reveal": "Show translation",
-    "showAll": "Show all translations",
-    "hideAll": "Hide all translations",
-    "error": "Could not generate the text: {error}",
-    "playLine": "Read this line",
-    "playAll": "Read all",
-    "stopAudio": "Stop",
-    "audioError": "Playback failed: {error}",
-    "disclaimer": "AI-generated. Treat it as practice, not as a reference."
-  },
   "conversation": {
     "pageTitle": "Speaking practice",
     "intro": "The AI asks you questions in {language} and you answer out loud – like a real conversation. It waits until you have finished; pauses to think are fine. It simply repeats your mistakes back correctly.",
@@ -837,5 +820,20 @@
     "help": "This help",
     "close": "Close / clear selection",
     "footnote": "Also works with Bluetooth remotes and controllers in keyboard mode."
+  },
+  "story": {
+    "pageTitle": "Story",
+    "back": "Back",
+    "loading": "Loading story …",
+    "notFound": "This story does not exist. Check the link from the mail.",
+    "loadError": "Could not load the story: {error}",
+    "playAll": "Read all",
+    "stopAudio": "Stop",
+    "playLine": "Read this sentence",
+    "reveal": "Show translation",
+    "showAll": "Show all translations",
+    "hideAll": "Hide all translations",
+    "audioError": "The audio could not be played.",
+    "disclaimer": "AI-generated. Treat it as practice, not as a reference."
   }
 }
