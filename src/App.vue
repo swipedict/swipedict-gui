@@ -60,6 +60,7 @@ import { hasCookie, setCookie } from '@/utils/cookieUtils';
 import { useI18n } from 'vue-i18n';
 import TopBar from '@/components/TopBar.vue';
 import emitter from '@/services/emitter';
+import { reconnectZeemote } from '@/services/zeemoteService';
 import type { NotificationPayload } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -129,6 +130,8 @@ onMounted(async () => {
   checkConsent();
   // Listen to legacy emitter events and pipe them to the store
   emitter.on('show-notification', showNotificationBridge);
+  // A Zeemote connected before is reopened if it is switched on; silent otherwise.
+  void reconnectZeemote();
   
   if (route.name !== 'register' || appStore.isUserRegistered) {
     await performInitialSetup();

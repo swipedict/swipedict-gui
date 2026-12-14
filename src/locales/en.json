@@ -158,7 +158,8 @@
       "audio": "Audio & speech",
       "srs": "Learning",
       "ai": "AI keys",
-      "sync": "Sync"
+      "sync": "Sync",
+      "controller": "Controller"
     },
     "listDisplayTitle": "Word List Display",
     "initialListDisplayLabel": "Initial Display in List",
@@ -835,5 +836,26 @@
     "hideAll": "Hide all translations",
     "audioError": "The audio could not be played.",
     "disclaimer": "AI-generated. Treat it as practice, not as a reference."
+  },
+  "controller": {
+    "zeemoteLabel": "Zeemote",
+    "zeemoteDescription": "Control SwipeDict with a Zeemote controller over Bluetooth. It presses the same keys as the keyboard shortcuts, so it works in the word list, explore mode and audio review.",
+    "unsupported": "This browser cannot open a Bluetooth serial connection (Web Serial). Desktop Chrome 117 and later can, and so can recent Chrome versions for Android.",
+    "connect": "Connect Zeemote",
+    "disconnect": "Disconnect",
+    "pairHint": "Pair and switch on the Zeemote in the device's Bluetooth settings first. After that the app reconnects by itself on start.",
+    "error": "Connection failed: {error}",
+    "connectedToast": "Zeemote connected",
+    "status": {
+      "connected": "Connected",
+      "connecting": "Connecting …",
+      "disconnected": "Not connected",
+      "unsupported": "Not supported"
+    },
+    "mapStick": "Arrow keys: move between cards (repeats while held)",
+    "mapA": "Enter: keep the word",
+    "mapB": "Delete: ignore the word",
+    "mapC": "P: play the pronunciation",
+    "mapD": "O: open details"
   }
 }

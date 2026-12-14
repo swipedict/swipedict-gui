@@ -243,6 +243,9 @@ function onKeydown(event: KeyboardEvent) {
         R: again,
         s: skip,
         S: skip,
+        // p plays in the word lists too, so a controller's play button works on both pages.
+        p: togglePlay,
+        P: togglePlay,
     };
 
     const handler = action[event.key];

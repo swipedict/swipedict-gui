@@ -17,6 +17,7 @@
             <AudioSettings />
             <InterfaceSettings />
             <AiSettings />
+            <ControllerSettings />
         </div>
 
         <div class="mt-8 pt-4 border-t border-gray-200 dark:border-slate-700">
@@ -38,6 +39,7 @@ import PageHeader from '@/components/layout/PageHeader.vue';
 import SyncSettings from '@/components/settings/SyncSettings.vue';
 import InterfaceSettings from '@/components/settings/InterfaceSettings.vue';
 import AiSettings from '@/components/settings/AiSettings.vue';
+import ControllerSettings from '@/components/settings/ControllerSettings.vue';
 import DisplaySettings from '@/components/settings/DisplaySettings.vue';
 import AudioSettings from '@/components/settings/AudioSettings.vue';
 import SrsSettings from '@/components/settings/SrsSettings.vue';
