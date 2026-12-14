@@ -125,6 +125,17 @@ async function performInitialChecks() {
 
 onMounted(performInitialChecks);
 
+// Esc goes back to the list: for keyboards, and for Select/Back on a gamepad.
+function handleKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return; // a dialog closes first
+    goBack();
+}
+onMounted(() => document.addEventListener('keydown', handleKeydown));
+onUnmounted(() => document.removeEventListener('keydown', handleKeydown));
+
 watch(() => [props.dictionaryPath, props.wordId], (newVal, oldVal) => {
     if (newVal[0] !== oldVal[0] || newVal[1] !== oldVal[1]) { 
         performInitialChecks();

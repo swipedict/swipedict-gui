@@ -820,7 +820,7 @@
     "displayMode": "Sprache umschalten (beide / Quelle / Ziel)",
     "help": "Diese Hilfe",
     "close": "Schließen / Auswahl aufheben",
-    "footnote": "Funktioniert auch mit Bluetooth-Fernbedienungen und Controllern im Tastaturmodus."
+    "footnote": "Funktioniert auch mit Gamepads, Bluetooth-Fernbedienungen und Controllern im Tastaturmodus."
   },
   "story": {
     "pageTitle": "Geschichte",
@@ -856,6 +856,21 @@
     "mapA": "Enter: Wort behalten",
     "mapB": "Entf: Wort ignorieren",
     "mapC": "P: Aussprache abspielen",
-    "mapD": "O: Details öffnen"
+    "mapD": "O: Details öffnen",
+    "gamepadLabel": "Gamepad",
+    "gamepadDescription": "Jeder Controller, den dein Gerät per Bluetooth oder USB kennt (Xbox, PlayStation, 8BitDo …), ganz ohne Treiber. Er drückt dieselben Tasten wie die Tastaturkürzel, funktioniert also in Wortliste, Erkunden und Hörmodus.",
+    "gamepadUnsupported": "Dieser Browser kennt keine Gamepads.",
+    "gamepadConnected": "Erkannt: {name}",
+    "gamepadNone": "Kein Gamepad erkannt",
+    "gamepadHint": "Gamepad verbinden und eine Taste drücken – erst dann meldet der Browser es. Dieser erste Druck löst nichts aus.",
+    "padMove": "Steuerkreuz / Stick",
+    "padBottom": "Taste unten (Xbox A, PS ✕)",
+    "padRight": "Taste rechts (Xbox B, PS ○)",
+    "padLeft": "Taste links (Xbox X, PS □)",
+    "padTop": "Taste oben (Xbox Y, PS △)",
+    "padSelect": "Select / Back",
+    "padStart": "Start",
+    "mapSelect": "Esc: schließen, aus den Details zurück",
+    "mapStart": "?: Tastenkürzel anzeigen"
   }
 }

@@ -61,6 +61,7 @@ import { useI18n } from 'vue-i18n';
 import TopBar from '@/components/TopBar.vue';
 import emitter from '@/services/emitter';
 import { reconnectZeemote } from '@/services/zeemoteService';
+import { startGamepadSupport } from '@/services/gamepadService';
 import type { NotificationPayload } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -132,6 +133,7 @@ onMounted(async () => {
   emitter.on('show-notification', showNotificationBridge);
   // A Zeemote connected before is reopened if it is switched on; silent otherwise.
   void reconnectZeemote();
+  startGamepadSupport();
   
   if (route.name !== 'register' || appStore.isUserRegistered) {
     await performInitialSetup();

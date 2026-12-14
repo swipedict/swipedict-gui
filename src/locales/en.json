@@ -820,7 +820,7 @@
     "displayMode": "Switch language (both / source / target)",
     "help": "This help",
     "close": "Close / clear selection",
-    "footnote": "Also works with Bluetooth remotes and controllers in keyboard mode."
+    "footnote": "Also works with gamepads, Bluetooth remotes and controllers in keyboard mode."
   },
   "story": {
     "pageTitle": "Story",
@@ -856,6 +856,21 @@
     "mapA": "Enter: keep the word",
     "mapB": "Delete: ignore the word",
     "mapC": "P: play the pronunciation",
-    "mapD": "O: open details"
+    "mapD": "O: open details",
+    "gamepadLabel": "Gamepad",
+    "gamepadDescription": "Any controller your device knows via Bluetooth or USB (Xbox, PlayStation, 8BitDo …), no driver needed. It presses the same keys as the keyboard shortcuts, so it works in the word list, explore and listening mode.",
+    "gamepadUnsupported": "This browser does not support gamepads.",
+    "gamepadConnected": "Detected: {name}",
+    "gamepadNone": "No gamepad detected",
+    "gamepadHint": "Connect the gamepad and press a button – only then does the browser report it. That first press does nothing else.",
+    "padMove": "D-pad / stick",
+    "padBottom": "Bottom button (Xbox A, PS ✕)",
+    "padRight": "Right button (Xbox B, PS ○)",
+    "padLeft": "Left button (Xbox X, PS □)",
+    "padTop": "Top button (Xbox Y, PS △)",
+    "padSelect": "Select / Back",
+    "padStart": "Start",
+    "mapSelect": "Esc: close, back from details",
+    "mapStart": "?: show keyboard shortcuts"
   }
 }

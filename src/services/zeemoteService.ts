@@ -10,8 +10,8 @@
  *     type 0x07  buttons: payload = indices of the pressed buttons (0=A 1=B 2=C 3=D), 0xFE = none
  *     type 0x08  stick:   payload = [0x00, x, y], signed bytes, + is right / down
  *
- * Each event becomes the key the app already understands, so every keyboard shortcut works
- * from the controller too:
+ * Each event becomes the key the app already understands (see controllerKeys.ts), so every
+ * keyboard shortcut works from the controller too:
  *
  *     stick → arrow keys (repeating while held)     A → Enter (keep)    B → Delete (ignore)
  *     C → p (play)                                  D → o (open details)
@@ -21,6 +21,7 @@
 import { ref } from 'vue';
 import emitter from './emitter';
 import i18n from '@/i18n';
+import { sendKey, stickDirection, createDirectionRepeater } from './controllerKeys';
 
 /** The Zeemote's own RFCOMM service (BlueZ IME connects to it when channel 1 fails). */
 export const ZEEMOTE_SERVICE_CLASS_ID = '8e1f0cf7-508f-4875-b62c-fbb67fd34812';
@@ -29,8 +30,6 @@ const SERIAL_PORT_PROFILE = '00001101-0000-1000-8000-00805f9b34fb';
 
 /** Stick deflection (of ±127) that counts as a direction; BlueZ IME uses the same. */
 const STICK_THRESHOLD = 63;
-const REPEAT_DELAY_MS = 450;
-const REPEAT_INTERVAL_MS = 150;
 /** Keys sent for buttons A, B, C, D. */
 const BUTTON_KEYS = ['Enter', 'Delete', 'p', 'o'] as const;
 /** Set after a successful manual connection, cleared by "disconnect": reconnect on app start. */
@@ -77,37 +76,8 @@ export function createFrameParser(onEvent: (event: ZeemoteEvent) => void): (chun
 
 // --- Events → keys ---
 
-/**
- * Sent to the focused element so it bubbles through every listener a real key would reach.
- * The app's handlers ignore keys aimed at text fields, so typing is never disturbed.
- */
-function sendKey(key: string) {
-    const target = (document.activeElement as HTMLElement | null) ?? document.body;
-    const init: KeyboardEventInit = { key, bubbles: true, cancelable: true };
-    target.dispatchEvent(new KeyboardEvent('keydown', init));
-    target.dispatchEvent(new KeyboardEvent('keyup', init));
-}
-
 let pressedButtons = new Set<number>();
-let heldDirection: string | null = null;
-let repeatTimer: ReturnType<typeof setTimeout> | null = null;
-
-function stopRepeat() {
-    if (repeatTimer) clearTimeout(repeatTimer);
-    repeatTimer = null;
-    heldDirection = null;
-}
-
-function stickDirection(x: number, y: number): string | null {
-    if (Math.abs(x) >= Math.abs(y)) {
-        if (x >= STICK_THRESHOLD) return 'ArrowRight';
-        if (x <= -STICK_THRESHOLD) return 'ArrowLeft';
-    } else {
-        if (y >= STICK_THRESHOLD) return 'ArrowDown';
-        if (y <= -STICK_THRESHOLD) return 'ArrowUp';
-    }
-    return null;
-}
+const stick = createDirectionRepeater();
 
 export function handleZeemoteEvent(event: ZeemoteEvent) {
     if (event.kind === 'buttons') {
@@ -117,14 +87,7 @@ export function handleZeemoteEvent(event: ZeemoteEvent) {
         pressedButtons = now;
         return;
     }
-    const direction = stickDirection(event.x, event.y);
-    if (direction === heldDirection) return;
-    stopRepeat();
-    if (!direction) return;
-    heldDirection = direction;
-    sendKey(direction);
-    const repeat = () => { sendKey(direction); repeatTimer = setTimeout(repeat, REPEAT_INTERVAL_MS); };
-    repeatTimer = setTimeout(repeat, REPEAT_DELAY_MS);
+    stick.hold(stickDirection(event.x, event.y, STICK_THRESHOLD));
 }
 
 // --- Connection ---
@@ -179,7 +142,7 @@ async function openPort(candidate: SerialPort, { announce }: { announce: boolean
 async function closePort() {
     const closing = port;
     port = null;
-    stopRepeat();
+    stick.stop();
     pressedButtons = new Set();
     try { await reader?.cancel(); } catch { /* already gone */ }
     try { await closing?.close(); } catch { /* already closed */ }
