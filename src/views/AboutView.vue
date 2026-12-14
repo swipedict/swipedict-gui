@@ -79,7 +79,7 @@
                     <p class="text-xs" v-html="t('about.imprintAddress')"></p>
                     <p class="text-xs mt-1">
                         <span class="font-semibold">{{ t('about.imprintEmailLabel') }}</span>
-                        <a :href="`mailto:${t('about.imprintEmailValue')}`" class="text-primary-600 dark:text-primary-400 hover:underline ml-1">{{ t('about.imprintEmailValue') }}</a>
+                        <img src="/kontakt.png" :alt="t('about.imprintEmailAlt')" class="inline-block w-auto ml-1 dark:invert" style="height: 1.45em; vertical-align: -0.4em" draggable="false" />
                     </p>
                 </div>
 
@@ -137,7 +137,7 @@
                 <h3 class="font-semibold text-slate-700 dark:text-slate-200">{{ t('about.imprintContact') }}</h3>
                 <p>
                     <span class="font-medium">{{ t('about.imprintEmailLabel') }}</span>
-                    <a :href="`mailto:${t('about.imprintEmailValue')}`" class="text-primary-600 dark:text-primary-400 hover:underline ml-1">{{ t('about.imprintEmailValue') }}</a>
+                    <img src="/kontakt.png" :alt="t('about.imprintEmailAlt')" class="inline-block w-auto ml-1 dark:invert" style="height: 1.45em; vertical-align: -0.4em" draggable="false" />
                 </p>
             </div>
             <div>
