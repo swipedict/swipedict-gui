@@ -7,26 +7,18 @@ export const API_ENDPOINT = import.meta.env.DEV
   ? '/api-proxy/api.php' 
   : 'https://app.swipedict.com/api.php';
 
-// The base URL for dictionary JSON files (index, word details)
-// app.swipedict.com  → dicts deployed flat to httpdocs/ root → no path prefix
-// swipedict.github.io → project repo GH Pages sub-path
-const DICT_PATH: Record<string, string> = {
-  'app.swipedict.com': '',
-  'swipedict.github.io': '/swipedict-dictionaries',
-};
+// The base URL for dictionary JSON files (index, word details).
+// app.swipedict.com (Netcup) is the only host: dictionaries sit at its httpdocs/ root,
+// next to the app, so production uses no prefix. GitHub Pages hosting was retired 2026-12-14.
 export const BASE_SERVER_URL = import.meta.env.DEV
   ? '/api-proxy/dist'
-  : (DICT_PATH[globalThis.location?.hostname] ?? '');
+  : '';
 
-// The base URL for media files (audio)
-// app.swipedict.com serves its own media; swipedict.github.io uses GitHub Pages media
-const MEDIA_PATH: Record<string, string> = {
-  'app.swipedict.com': 'https://app.swipedict.com',
-  'swipedict.github.io': 'https://swipedict.github.io',
-};
+// The base URL for media files (audio). Absolute so a production build served from
+// anywhere else (e.g. `vite preview` on localhost) still plays audio; the server sends CORS.
 export const MEDIA_BASE_URL = import.meta.env.DEV
   ? '/api-proxy/dist'
-  : (MEDIA_PATH[globalThis.location?.hostname] ?? 'https://swipedict.github.io');
+  : 'https://app.swipedict.com';
 
 export const COOKIE_NAME = 'swipedict_consent_given';
 
