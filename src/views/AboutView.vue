@@ -32,7 +32,7 @@
             <p>
               <i18n-t keypath="about.aboutText2" tag="span">
                 <template #link>
-                  <a href="https://discord.gg/k9m7uvrC" target="_blank" rel="noopener noreferrer" class="text-primary-600 dark:text-primary-400 font-medium hover:underline">{{ t('about.discordLink') }}</a>
+                  <a href="https://github.com/mschwehl" target="_blank" rel="noopener noreferrer" class="text-primary-600 dark:text-primary-400 font-medium hover:underline">{{ t('about.githubLink') }}</a>
                 </template>
               </i18n-t>
             </p>
