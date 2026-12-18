@@ -58,9 +58,10 @@ async function initTokenClient() {
 }
 
 /**
- * Loads Google's sign-in script ahead of time. The sign-in popup must open while the browser
- * still counts the user's click as fresh; loading the script inside that click can take long
- * enough for the popup to be blocked. Opens nothing itself.
+ * Starts loading Google's sign-in script, on the press of a control that is about to sign in.
+ * The script is not in index.html: Google learns nothing about visitors who never use Drive.
+ * Starting on pointerdown gives the download a head start, so the popup still opens while the
+ * browser counts the click as fresh. Opens nothing itself.
  */
 export async function prepareGoogleSignIn(): Promise<void> {
     if (!isGoogleDriveEnabled) return;

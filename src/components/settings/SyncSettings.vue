@@ -9,6 +9,7 @@
                 </label>
                 <button
                     id="cloudSyncToggle"
+                    @pointerdown="!cloudSyncSetting && prepareGoogleSignIn()"
                     @click="toggleCloudSync"
                     role="switch"
                     :aria-checked="cloudSyncSetting"
@@ -84,6 +85,7 @@ import { useSyncStore } from '@/stores/syncStore';
 import { getDeviceName, setDeviceName } from '@/services/deviceService';
 import emitter from '@/services/emitter';
 import SettingsGroup from './SettingsGroup.vue';
+import { prepareGoogleSignIn } from '@/services/googleDriveService';
 
 const { t, locale } = useI18n();
 const settingsStore = useSettingsStore();

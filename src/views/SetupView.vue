@@ -34,14 +34,14 @@
         </div>
 
         <template v-else>
-          <button class="setup-option glass-card" :disabled="busy" @click="restoreFromDrive">
+          <button class="setup-option glass-card" :disabled="busy" @pointerdown="prepareGoogleSignIn" @click="restoreFromDrive">
             <CloudArrowDownIcon class="setup-option-icon" />
             <span>
               <span class="setup-option-title">{{ $t('setup.optionRestore') }}</span>
               <span class="setup-option-text">{{ $t('setup.optionRestoreText') }}</span>
             </span>
           </button>
-          <button class="setup-option glass-card" :disabled="busy" @click="enableSync">
+          <button class="setup-option glass-card" :disabled="busy" @pointerdown="prepareGoogleSignIn" @click="enableSync">
             <CloudArrowUpIcon class="setup-option-icon" />
             <span>
               <span class="setup-option-title">{{ $t('setup.optionSync') }}</span>
@@ -127,7 +127,7 @@
  * Both extras are invisible otherwise: Google Drive sync lives in Settings, and the AI features
  * simply do not appear without a key. Every step can be skipped.
  */
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
 import { CloudArrowDownIcon, CloudArrowUpIcon, DevicePhoneMobileIcon, SparklesIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
@@ -169,7 +169,6 @@ const syncState = ref<null | 'backupFound' | 'restored' | 'enabled'>(null);
 const busy = ref(false);
 const syncError = ref<string | null>(null);
 
-onMounted(() => { if (isGoogleDriveEnabled) void prepareGoogleSignIn(); });
 
 const remoteDate = computed(() => syncStore.remoteModifiedTime
     ? new Date(syncStore.remoteModifiedTime).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' })
