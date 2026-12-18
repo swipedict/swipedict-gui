@@ -84,11 +84,16 @@ export function rememberStory(story: Story): void {
     localStorage.setItem(SAVED_KEY, JSON.stringify(next));
 }
 
+/** One mailbox for every dictionary; the owner's PC answers it (swipedict-prv-infra/stories). */
+export const STORY_MAIL_ADDRESS = 'story@swipedict.com';
+
 /**
- * The request mail: the dictionary's mailbox, subject "makeStory", one word per line and
- * nothing else — the PC reads every line up to a signature as a word.
+ * The request mail: subject "makeStory <dictionary>", one word per line and nothing else — the
+ * PC reads every line up to a signature as a word. The dictionary in the subject decides the
+ * language of the translation and of the reply.
  */
-export function buildStoryMailto(address: string, words: string[]): string {
+export function buildStoryMailto(dictionaryPath: string, words: string[]): string {
+    const subject = encodeURIComponent(`makeStory ${dictionaryPath}`);
     const body = words.slice(0, MAX_PRACTICE_WORDS).join('\r\n');
-    return `mailto:${address}?subject=makeStory&body=${encodeURIComponent(body)}`;
+    return `mailto:${STORY_MAIL_ADDRESS}?subject=${subject}&body=${encodeURIComponent(body)}`;
 }

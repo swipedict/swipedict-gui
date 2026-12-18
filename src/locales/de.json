@@ -229,7 +229,7 @@
     "deviceNamePlaceholder": "z. B. Galaxy Pad",
     "deviceNameSaved": "Gerätename gespeichert.",
     "storyByMailLabel": "Geschichten per Mail",
-    "storyByMailDescription": "Zeigt in der Lernübersicht einen Knopf, der deine schweren Wörter mit dem Betreff „makeStory“ an das Postfach des Wörterbuchs schickt. Die Antwort enthält die Geschichte mit Audio und einen Link in die App. Funktioniert nur für Absender, die dort freigeschaltet sind.",
+    "storyByMailDescription": "Zeigt in der Lernübersicht einen Knopf, der deine schweren Wörter mit dem Betreff „makeStory“ an das Story-Postfach von SwipeDict schickt. Die Antwort enthält die Geschichte mit Audio und einen Link in die App. Funktioniert nur für Absender, die dort freigeschaltet sind.",
     "driveChecking": "Suche auf Google Drive nach einem neueren Stand …",
     "driveNewer": "Auf Google Drive liegt ein neuerer Stand vom {date}. Laden ersetzt den Stand auf diesem Gerät.",
     "driveNewerFirstSync": "Auf Google Drive liegt ein SwipeDict-Stand vom {date}, dieses Gerät wurde aber noch nie abgeglichen. Laden ersetzt den Stand auf diesem Gerät.",

@@ -97,7 +97,7 @@
             <!-- Story by mail: opens a mail with the hardest words to the dictionary's mailbox.
                  The owner's PC writes and records the story and replies with a link to it.
                  Behind a setting, because that mailbox answers only senders its owner allowed. -->
-            <div v-if="strugglingCount > 0 && storyMailAddress">
+            <div v-if="strugglingCount > 0 && storyByMail">
                 <button
                     @click="orderStoryByMail"
                     :disabled="isPreparingMail"
@@ -236,10 +236,7 @@ const { ensureIndexLoaded } = useDictionaryIndexReady();
 const isPreparingMail = ref(false);
 const savedStories = ref(listSavedStories(currentDictionaryPath.value));
 
-/** The dictionary's mailbox, or '' while the setting is off or the dictionary names none. */
-const storyMailAddress = computed(() => settingsStore.settings.storyByMail
-    ? appStore.availableDictionaries.find(d => d.path === currentDictionaryPath.value)?.feedback ?? ''
-    : '');
+const storyByMail = computed(() => !!settingsStore.settings.storyByMail);
 
 /** Hardest first, each spelling once, not all of one part of speech — see pickPracticeWords. */
 function collectStoryWords(): string[] {
@@ -255,12 +252,12 @@ function collectStoryWords(): string[] {
 }
 
 async function orderStoryByMail() {
-    if (!storyMailAddress.value || isPreparingMail.value) return;
+    if (!storyByMail.value || isPreparingMail.value) return;
     isPreparingMail.value = true;
     try {
         await ensureIndexLoaded(currentDictionaryPath.value);
         const words = collectStoryWords();
-        if (words.length) window.location.href = buildStoryMailto(storyMailAddress.value, words);
+        if (words.length) window.location.href = buildStoryMailto(currentDictionaryPath.value, words);
     } finally {
         isPreparingMail.value = false;
     }
