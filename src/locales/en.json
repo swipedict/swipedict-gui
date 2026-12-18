@@ -633,7 +633,8 @@
     "conversationButton": "Practise speaking – talk with the AI",
     "storyMailButton": "Order a story by mail",
     "storyMailHint": "Opens a mail with your hardest words. The story with audio comes back as a reply once your PC picks up the mail.",
-    "storiesTitle": "Your stories"
+    "storiesTitle": "Your stories",
+    "listeningQuizButton": "Listening quiz"
   },
   "srsProgress": {
     "title": "SRS Details",
@@ -879,7 +880,16 @@
     "showAll": "Show all translations",
     "hideAll": "Hide all translations",
     "audioError": "The audio could not be played.",
-    "disclaimer": "AI-generated. Treat it as practice, not as a reference."
+    "disclaimer": "AI-generated. Treat it as practice, not as a reference.",
+    "clozeButton": "Fill in the gaps",
+    "clozeProgress": "Gap {current} of {total}",
+    "clozeQuestion": "Which word is missing?",
+    "clozeListen": "Play sentence",
+    "clozeShowTranslation": "Show translation",
+    "clozeHideTranslation": "Hide translation",
+    "clozeAgain": "Practise again",
+    "clozeBackToStory": "Back to the story",
+    "clozeKeysHint": "Keyboard: 1–4 = answer, ↑ ↓ and Enter = select, P = play sentence, Del = don't know."
   },
   "controller": {
     "zeemoteLabel": "Zeemote",
@@ -960,5 +970,28 @@
     "prefetchRunning": "Prefetching is already running.",
     "dictionaryMetaMissing": "Dictionary data for “{dictionary}” not found.",
     "nothingToPrefetch": "No audio files to prefetch."
+  },
+  "quiz": {
+    "progress": "Question {current} of {total}",
+    "score": "{correct} right",
+    "correct": "Right!",
+    "wrong": "Not quite.",
+    "solution": "The answer:",
+    "dontKnow": "Don't know",
+    "next": "Next",
+    "result": "{correct} of {total} right",
+    "allCorrect": "All right — well done!"
+  },
+  "listeningQuiz": {
+    "pageTitle": "Listening quiz",
+    "back": "Back to progress",
+    "empty": "No words to learn yet. Keep a few words first, then you can quiz yourself on them here.",
+    "listen": "Listen again",
+    "question": "What does this word mean?",
+    "missedTitle": "These words will come up again soon:",
+    "playWord": "Play word",
+    "nextRound": "Next round",
+    "keysHint": "Keyboard: 1–4 = answer, ↑ ↓ and Enter = select, P = listen again, Del = don't know.",
+    "srsHint": "Wrong answers bring the word back into review soon. Right answers count as a review when the word is due today."
   }
 }

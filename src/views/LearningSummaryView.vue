@@ -94,6 +94,15 @@
                 {{ $t('learningSummary.audioReviewButton') }} ({{ strugglingCount }})
             </RouterLink>
 
+            <!-- Hear a word, pick its meaning. Any kept word can be asked, so it is always offered
+                 here; the words giving trouble come first. -->
+            <RouterLink
+                :to="{ name: 'listeningQuiz', params: { dictionaryPath: currentDictionaryPath } }"
+                class="block w-full text-center px-4 py-2.5 bg-sky-600 text-white rounded-lg shadow hover:bg-sky-700 transition text-sm font-semibold"
+            >
+                {{ $t('learningSummary.listeningQuizButton') }}
+            </RouterLink>
+
             <!-- Story by mail: opens a mail with the hardest words to the dictionary's mailbox.
                  The owner's PC writes and records the story and replies with a link to it.
                  Behind a setting, because that mailbox answers only senders its owner allowed. -->

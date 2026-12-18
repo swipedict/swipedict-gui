@@ -482,7 +482,8 @@
     "conversationButton": "Sprechen üben – Gespräch mit der KI",
     "storyMailButton": "Geschichte per Mail bestellen",
     "storyMailHint": "Öffnet eine Mail mit deinen schwersten Wörtern. Die Geschichte mit Audio kommt als Antwort, sobald dein PC die Mail abholt.",
-    "storiesTitle": "Deine Geschichten"
+    "storiesTitle": "Deine Geschichten",
+    "listeningQuizButton": "Hör-Quiz"
   },
   "srsProgress": {
     "title": "SRS-Details",
@@ -879,7 +880,16 @@
     "showAll": "Alle Übersetzungen zeigen",
     "hideAll": "Alle Übersetzungen ausblenden",
     "audioError": "Audio konnte nicht abgespielt werden.",
-    "disclaimer": "KI-generiert. Als Übung nutzen, nicht als Nachschlagewerk."
+    "disclaimer": "KI-generiert. Als Übung nutzen, nicht als Nachschlagewerk.",
+    "clozeButton": "Lückentext üben",
+    "clozeProgress": "Lücke {current} von {total}",
+    "clozeQuestion": "Welches Wort fehlt?",
+    "clozeListen": "Satz anhören",
+    "clozeShowTranslation": "Übersetzung zeigen",
+    "clozeHideTranslation": "Übersetzung ausblenden",
+    "clozeAgain": "Nochmal üben",
+    "clozeBackToStory": "Zurück zur Geschichte",
+    "clozeKeysHint": "Tastatur: 1–4 = Antwort, ↑ ↓ und Enter = auswählen, P = Satz anhören, Entf = weiß ich nicht."
   },
   "controller": {
     "zeemoteLabel": "Zeemote",
@@ -960,5 +970,28 @@
     "prefetchRunning": "Das Vorladen läuft bereits.",
     "dictionaryMetaMissing": "Wörterbuch-Daten für „{dictionary}“ nicht gefunden.",
     "nothingToPrefetch": "Keine Audio-Dateien zum Vorladen gefunden."
+  },
+  "quiz": {
+    "progress": "Frage {current} von {total}",
+    "score": "{correct} richtig",
+    "correct": "Richtig!",
+    "wrong": "Leider falsch.",
+    "solution": "Die Lösung:",
+    "dontKnow": "Weiß ich nicht",
+    "next": "Weiter",
+    "result": "{correct} von {total} richtig",
+    "allCorrect": "Alles richtig – stark!"
+  },
+  "listeningQuiz": {
+    "pageTitle": "Hör-Quiz",
+    "back": "Zum Lernfortschritt",
+    "empty": "Noch keine Lernwörter. Behalte zuerst ein paar Wörter, dann kannst du sie hier abhören.",
+    "listen": "Nochmal anhören",
+    "question": "Was bedeutet das Wort?",
+    "missedTitle": "Diese Wörter kommen bald wieder dran:",
+    "playWord": "Wort anhören",
+    "nextRound": "Nächste Runde",
+    "keysHint": "Tastatur: 1–4 = Antwort, ↑ ↓ und Enter = auswählen, P = nochmal anhören, Entf = weiß ich nicht.",
+    "srsHint": "Falsche Antworten holen das Wort bald in die Wiederholung zurück. Richtige zählen als Wiederholung, wenn das Wort heute fällig ist."
   }
 }

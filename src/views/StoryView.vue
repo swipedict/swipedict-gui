@@ -19,6 +19,18 @@
         <p class="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{{ createdLabel }}</p>
       </div>
 
+      <p v-if="audioError" class="text-xs text-red-600 dark:text-red-400 text-center">{{ audioError }}</p>
+
+      <!-- Lückentext: replaces the text while it runs, since the text would give every gap away. -->
+      <StoryCloze
+        v-if="mode === 'cloze'"
+        :story="story"
+        @play-line="i => playLine(i, true)"
+        @stop-audio="stopPlayback"
+        @close="closeCloze"
+      />
+
+      <template v-else>
       <!-- The words the mail asked for. Their uses are underlined in the text below. -->
       <div class="flex flex-wrap justify-center gap-1.5">
         <span
@@ -28,13 +40,21 @@
         >{{ word }}</span>
       </div>
 
-      <div class="flex items-center justify-center gap-4">
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
         <button
           type="button"
           @click="playAll"
           class="px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition"
         >
           {{ isPlayingAll ? $t('story.stopAudio') : $t('story.playAll') }}
+        </button>
+        <button
+          v-if="hasCloze"
+          type="button"
+          @click="openCloze"
+          class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold transition"
+        >
+          {{ $t('story.clozeButton') }}
         </button>
         <button
           type="button"
@@ -45,8 +65,6 @@
         </button>
       </div>
 
-      <p v-if="audioError" class="text-xs text-red-600 dark:text-red-400 text-center">{{ audioError }}</p>
-
       <!-- One sentence per row; only the one being read lights up. -->
       <ol class="space-y-0.5 bg-white dark:bg-surface-900/50 rounded-xl border border-slate-100 dark:border-slate-700 p-2 sm:p-3">
         <li
@@ -54,7 +72,7 @@
           :key="i"
           class="rounded-lg border px-2 py-1.5 transition-colors"
           :class="speakingIndex === i
-            ? 'bg-primary-50 dark:bg-primary-950/40 border-primary-300 dark:border-primary-800'
+            ? 'bg-primary-50 dark:bg-primary-900/40 border-primary-300 dark:border-primary-800'
             : 'border-transparent'"
         >
           <p class="text-base flex items-start gap-1.5">
@@ -88,6 +106,7 @@
           >{{ $t('story.reveal') }}</button>
         </li>
       </ol>
+      </template>
 
       <p class="text-[10px] text-gray-400 dark:text-slate-500 text-center">{{ $t('story.disclaimer') }}</p>
     </div>
@@ -101,6 +120,8 @@ import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import { fetchStory, rememberStory, storyAudioUrl, StoryNotFoundError, type Story } from '@/services/storyService';
 import { splitMarkedText } from '@/services/ai/practiceTextUtils';
+import { buildClozeQuestions } from '@/services/quiz/storyCloze';
+import StoryCloze from '@/components/quiz/StoryCloze.vue';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { useAppStore } from '@/stores/appStore';
 
@@ -122,6 +143,21 @@ const renderedLines = computed(() => (story.value?.lines ?? []).map(line => ({
   translation: line.translation.replace(/\[\[|\]\]/g, ''),
 })));
 
+// --- Lückentext ---
+const mode = ref<'read' | 'cloze'>('read');
+/** Needs two practised words at least, or there is nothing to choose between. */
+const hasCloze = computed(() => !!story.value && buildClozeQuestions(story.value.lines).length > 0);
+
+function openCloze() {
+  stopPlayback();
+  mode.value = 'cloze';
+}
+
+function closeCloze() {
+  stopPlayback();
+  mode.value = 'read';
+}
+
 const createdLabel = computed(() => story.value
   ? new Date(story.value.createdAt).toLocaleDateString(appStore.currentLocale, { day: 'numeric', month: 'long', year: 'numeric' })
   : '');
@@ -133,6 +169,7 @@ const backTo = computed(() => story.value?.dictionaryPath && appStore.isUserRegi
 
 async function load(id: string) {
   stopPlayback();
+  mode.value = 'read';
   isLoading.value = true;
   loadError.value = null;
   story.value = null;
@@ -182,8 +219,9 @@ async function speakLine(index: number, token: number): Promise<boolean> {
   return ok && token === playToken;
 }
 
-async function playLine(index: number) {
-  if (speakingIndex.value === index && !isPlayingAll.value) {
+/** A second press on the playing line stops it — unless `fromStart`, which always restarts. */
+async function playLine(index: number, fromStart = false) {
+  if (!fromStart && speakingIndex.value === index && !isPlayingAll.value) {
     stopPlayback();
     return;
   }

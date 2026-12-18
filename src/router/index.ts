@@ -176,6 +176,14 @@ const routes: Array<RouteRecordRaw> = [
     beforeEnter: [checkDictionaryContext]
   },
   {
+    path: '/listening-quiz/:dictionaryPath',
+    name: 'listeningQuiz',
+    component: () => import('@/views/ListeningQuizView.vue'),
+    props: true,
+    meta: { requiresAuth: true, requiresDictionaryPathInParams: true },
+    beforeEnter: [checkDictionaryContext]
+  },
+  {
     path: '/conversation/:dictionaryPath',
     name: 'conversation',
     component: () => import('@/views/ConversationView.vue'),
