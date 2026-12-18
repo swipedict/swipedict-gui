@@ -21,6 +21,9 @@
         </div>
 
         <div class="mt-8 pt-4 border-t border-gray-200 dark:border-slate-700">
+            <RouterLink :to="{ name: 'setup' }" class="inline-block mb-3 text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline">
+                {{ $t('setup.rerunLink') }}
+            </RouterLink>
             <VersionInfo />
         </div>
     </div>
@@ -29,6 +32,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { RouterLink } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import VersionInfo from '@/components/VersionInfo.vue';

@@ -14,6 +14,9 @@ let tokenClient: google.accounts.oauth2.TokenClient | null = null;
 let accessToken: string | null = null;
 let gisLoaded = false;
 let gisLoadPromise: Promise<void> | null = null;
+/** Rejects the sign-in in flight when Google reports the popup closed or blocked. Without it
+ *  that sign-in would wait forever and every button behind it would stay disabled. */
+let failPendingSignIn: ((error: Error) => void) | null = null;
 
 // A simple flag to know if the feature is enabled.
 export const isGoogleDriveEnabled = !!CLIENT_ID;
@@ -43,11 +46,25 @@ async function initTokenClient() {
             client_id: CLIENT_ID,
             scope: DRIVE_API_SCOPES,
             callback: (tokenResponse) => { accessToken = tokenResponse?.access_token ?? null; },
+            error_callback: (error) => {
+                failPendingSignIn?.(new Error(error.message || error.type || 'Google sign-in was not completed.'));
+                failPendingSignIn = null;
+            },
         });
     } catch (error) {
         console.error("Error initializing Google token client:", error);
         throw error;
     }
+}
+
+/**
+ * Loads Google's sign-in script ahead of time. The sign-in popup must open while the browser
+ * still counts the user's click as fresh; loading the script inside that click can take long
+ * enough for the popup to be blocked. Opens nothing itself.
+ */
+export async function prepareGoogleSignIn(): Promise<void> {
+    if (!isGoogleDriveEnabled) return;
+    try { await initTokenClient(); } catch { /* the click will retry and report it */ }
 }
 
 async function signIn(): Promise<void> {
@@ -57,7 +74,9 @@ async function signIn(): Promise<void> {
     return new Promise(async (resolve, reject) => {
         try { await initTokenClient(); } catch (e) { return reject(e); }
         accessToken = null;
+        failPendingSignIn = reject;
         tokenClient!.callback = (tokenResponse) => {
+            failPendingSignIn = null;
             if (tokenResponse && tokenResponse.access_token) {
                 accessToken = tokenResponse.access_token;
                 resolve();

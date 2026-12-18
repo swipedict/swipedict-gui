@@ -52,6 +52,7 @@ const routes: Array<RouteRecordRaw> = [
     }
   },
   { path: '/register', name: 'register', component: () => import('@/views/RegisterView.vue'), meta: { guestOnly: true } },
+  { path: '/setup', name: 'setup', component: () => import('@/views/SetupView.vue'), meta: { requiresAuth: true } },
   { path: '/profile', name: 'profile', component: () => import('@/views/UserProfileView.vue'), meta: { requiresAuth: true } },
   { path: '/settings', name: 'settings', component: () => import('@/views/UserSettingsView.vue'), meta: { requiresAuth: true } },
   { path: '/dictionaries', name: 'dictionarySelection', component: () => import('@/views/DictionarySelectionView.vue') },

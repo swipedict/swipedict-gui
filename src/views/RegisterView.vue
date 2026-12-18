@@ -127,12 +127,9 @@ async function handleRegistration() {
   try {
     await appStore.registerUser(inputName.value, localeToRegister, false);
 
+    // The setup asks about Google Drive and the AI key, then continues to the redirect.
     const redirectPath = route.query.redirect as string | undefined;
-    if (redirectPath) {
-         router.replace(redirectPath);
-    } else {
-        router.replace({ name: 'welcome' });
-    }
+    router.replace({ name: 'setup', query: redirectPath ? { redirect: redirectPath } : {} });
   } catch (error: any) {
     saveError.value = error.message || "An unknown error occurred.";
   } finally {
