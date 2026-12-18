@@ -101,7 +101,8 @@
     "registerLogin": "Registrieren / Anmelden",
     "quickLookup": "Schnell nachschlagen",
     "checkDrive": "Google Drive auf Änderungen prüfen",
-    "driveUpToDate": "Aktuell mit Google Drive."
+    "driveUpToDate": "Aktuell mit Google Drive.",
+    "driveCheckFailed": "Google Drive konnte nicht geprüft werden (Anmeldung abgebrochen oder offline)."
   },
   "register": {
     "title": "Willkommen!",
@@ -228,7 +229,17 @@
     "deviceNamePlaceholder": "z. B. Galaxy Pad",
     "deviceNameSaved": "Gerätename gespeichert.",
     "storyByMailLabel": "Geschichten per Mail",
-    "storyByMailDescription": "Zeigt in der Lernübersicht einen Knopf, der deine schweren Wörter mit dem Betreff „makeStory“ an das Postfach des Wörterbuchs schickt. Die Antwort enthält die Geschichte mit Audio und einen Link in die App. Funktioniert nur für Absender, die dort freigeschaltet sind."
+    "storyByMailDescription": "Zeigt in der Lernübersicht einen Knopf, der deine schweren Wörter mit dem Betreff „makeStory“ an das Postfach des Wörterbuchs schickt. Die Antwort enthält die Geschichte mit Audio und einen Link in die App. Funktioniert nur für Absender, die dort freigeschaltet sind.",
+    "driveChecking": "Suche auf Google Drive nach einem neueren Stand …",
+    "driveNewer": "Auf Google Drive liegt ein neuerer Stand vom {date}. Laden ersetzt den Stand auf diesem Gerät.",
+    "driveNewerFirstSync": "Auf Google Drive liegt ein SwipeDict-Stand vom {date}, dieses Gerät wurde aber noch nie abgeglichen. Laden ersetzt den Stand auf diesem Gerät.",
+    "driveLoadNow": "Jetzt laden",
+    "driveLoading": "Lade …",
+    "driveKeepLocal": "Nicht laden",
+    "driveCurrent": "Google Drive ist verbunden, dort liegt kein neuerer Stand.",
+    "driveNoBackup": "Google Drive ist verbunden. Noch keine Sicherung vorhanden – sichere mit „Push“ auf der Startseite oder unten mit „In Google Drive sichern“.",
+    "driveCheckFailed": "Google Drive konnte nicht geprüft werden: {error}",
+    "driveCheckAgain": "Erneut prüfen"
   },
   "dictionarySelection": {
     "title": "Wähle ein Wörterbuch",
@@ -886,7 +897,7 @@
     "optionLocal": "Nur auf diesem Gerät",
     "optionLocalText": "Kein Google-Konto nötig. Wird der Browserspeicher gelöscht, ist auch der Fortschritt weg.",
     "waitingForGoogle": "Warte auf Google … bitte im Anmeldefenster bestätigen.",
-    "backupFound": "Auf deinem Google Drive liegt schon ein SwipeDict-Fortschritt. Möchtest du ihn auf dieses Gerät laden?",
+    "backupFound": "Auf deinem Google Drive liegt schon ein SwipeDict-Stand vom {date}. Möchtest du ihn auf dieses Gerät laden?",
     "backupFoundLoad": "Ja, laden",
     "backupFoundSkip": "Nein, hier neu anfangen",
     "syncEnabled": "Google Drive ist verbunden. Sichern kannst du jederzeit auf der Startseite mit „Push“.",

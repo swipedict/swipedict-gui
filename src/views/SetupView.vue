@@ -18,7 +18,7 @@
 
         <!-- A backup turned up after connecting: offer it before anything gets overwritten. -->
         <div v-if="syncState === 'backupFound'" class="glass-card p-4 space-y-3">
-          <p class="text-sm text-slate-700 dark:text-slate-200">{{ $t('setup.backupFound') }}</p>
+          <p class="text-sm text-slate-700 dark:text-slate-200">{{ $t('setup.backupFound', { date: remoteDate }) }}</p>
           <div class="flex flex-wrap gap-2">
             <button class="btn-primary" :disabled="busy" @click="restoreFromDrive">{{ $t('setup.backupFoundLoad') }}</button>
             <button class="btn-secondary" :disabled="busy" @click="next">{{ $t('setup.backupFoundSkip') }}</button>
@@ -135,12 +135,12 @@ import PageWrapper from '@/components/layout/PageWrapper.vue';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useSyncStore } from '@/stores/syncStore';
-import { isGoogleDriveEnabled, prepareGoogleSignIn, fetchRemoteBackupTimestamp } from '@/services/googleDriveService';
+import { isGoogleDriveEnabled, prepareGoogleSignIn } from '@/services/googleDriveService';
 import { validateOpenAiKey } from '@/services/ai/openAiValidation';
 
 type Step = 'sync' | 'ai';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const appStore = useAppStore();
@@ -170,6 +170,10 @@ const busy = ref(false);
 const syncError = ref<string | null>(null);
 
 onMounted(() => { if (isGoogleDriveEnabled) void prepareGoogleSignIn(); });
+
+const remoteDate = computed(() => syncStore.remoteModifiedTime
+    ? new Date(syncStore.remoteModifiedTime).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' })
+    : '');
 
 const restoredText = computed(() => syncStore.remoteDeviceName
     ? t('setup.restoredFrom', { device: syncStore.remoteDeviceName })
@@ -208,9 +212,10 @@ async function enableSync() {
     busy.value = true;
     syncError.value = null;
     try {
-        const remote = await fetchRemoteBackupTimestamp();
+        // Newer than this device's last sync; on a new device (no stamp yet) any backup is.
+        const remote = await syncStore.compareWithRemote();
         await settingsStore.updateSetting('enableCloudSync', true);
-        syncState.value = remote === 'no_backup' ? 'enabled' : 'backupFound';
+        syncState.value = remote === 'newer' ? 'backupFound' : 'enabled';
     } catch (error: any) {
         syncError.value = t('setup.connectFailed', { error: error?.message ?? String(error) });
     } finally {

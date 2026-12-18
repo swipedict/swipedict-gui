@@ -162,8 +162,11 @@ const isSyncCheckAvailable = computed(() =>
 async function checkDrive() {
     if (syncStore.isSyncing) return;
     const wasNewer = syncStore.remoteHasNewerData;
-    await syncStore.checkRemoteForNewerData();
-    if (!syncStore.remoteHasNewerData && !wasNewer) {
+    const outcome = await syncStore.checkRemoteForNewerData();
+    if (outcome === 'failed') {
+        // Sign-in cancelled or Drive unreachable: "up to date" would be a false all-clear.
+        emitter.emit('show-notification', { message: t('topBar.driveCheckFailed'), type: 'error', duration: 4000 });
+    } else if ((outcome === 'current' || outcome === 'no_backup') && !wasNewer) {
         emitter.emit('show-notification', { message: t('topBar.driveUpToDate'), type: 'success', duration: 2000 });
     }
 }

@@ -20,6 +20,8 @@ export const useSyncStore = defineStore('sync', () => {
     /** Name the remote backup was pushed under. Undefined for backups written before device
      *  names existed, so every consumer needs an unnamed fallback. */
     const remoteDeviceName = ref<string | undefined>(undefined);
+    /** Drive's modifiedTime of the backup, from the last comparison; null when there is none. */
+    const remoteModifiedTime = ref<string | null>(null);
 
     function resetImportState() {
         importStatus.inProgress = false; importStatus.completed = false; importStatus.error = false;
@@ -56,33 +58,48 @@ export const useSyncStore = defineStore('sync', () => {
     }
 
     /**
-     * Startup probe for the two-device case: device A pushes, device B needs to find out.
-     *
-     * Costs one Drive metadata request — deliberately not fetchRemoteVersionOnly, which would
-     * download the entire backup zip on every launch. Only when the stamp actually moved do we
-     * pay for the full version check, so the common "nothing changed" path stays cheap.
-     *
-     * Never surfaces an error. It runs unprompted at launch, so a failure here (offline, expired
-     * grant, popup-blocked token request) must stay silent and leave the manual refresh button as
-     * the fallback — an error toast on every cold start would be worse than the missing check.
+     * Is the backup in Drive newer than what this device last pulled or pushed? One metadata
+     * request — deliberately not fetchRemoteVersionOnly, which downloads the whole backup zip.
+     * Signs in first if needed, so call it from a click when no token is held yet.
+     * Throws when Drive cannot be reached or sign-in is cancelled.
      */
-    async function checkRemoteForNewerData() {
+    async function compareWithRemote(): Promise<'newer' | 'current' | 'no_backup'> {
+        const settingsStore = useSettingsStore();
+        const remoteStamp = await fetchRemoteBackupTimestamp();
+        if (remoteStamp === 'no_backup') {
+            remoteModifiedTime.value = null;
+            return 'no_backup';
+        }
+        remoteModifiedTime.value = remoteStamp;
+        // No stored stamp: this device has never synced (a new device, or sync just switched
+        // on). Then any backup is newer than what is here.
+        const lastSeen = settingsStore.settings.lastSeenRemoteTimestamp;
+        const isNewer = !lastSeen || new Date(remoteStamp).getTime() > new Date(lastSeen).getTime();
+        if (!isNewer) return 'current';
+        remoteHasNewerData.value = true;
+        return 'newer';
+    }
+
+    /**
+     * Startup probe for the two-device case: device A pushes, device B needs to find out. Also
+     * behind the refresh button in the top bar, which reports the returned outcome.
+     *
+     * Only when the stamp actually moved do we pay for the full version check (it names the
+     * device), so the common "nothing changed" path stays one metadata request.
+     *
+     * Never surfaces an error itself. At launch a failure (offline, expired grant, the sign-in
+     * popup blocked because no click started it) must stay silent — an error toast on every cold
+     * start would be worse than the missing check. 'failed' lets a button say so instead.
+     */
+    async function checkRemoteForNewerData(): Promise<'newer' | 'current' | 'no_backup' | 'failed' | 'skipped'> {
         const appStore = useAppStore();
         const settingsStore = useSettingsStore();
-        if (!isGoogleDriveEnabled || !appStore.isUserRegistered || !settingsStore.settings.enableCloudSync) return;
-        if (isSyncing.value) return;
+        if (!isGoogleDriveEnabled || !appStore.isUserRegistered || !settingsStore.settings.enableCloudSync) return 'skipped';
+        if (isSyncing.value) return 'skipped';
 
         try {
-            const remoteStamp = await fetchRemoteBackupTimestamp();
-            if (remoteStamp === 'no_backup') return;
-
-            const lastSeen = settingsStore.settings.lastSeenRemoteTimestamp;
-            // No stored stamp means this device has never synced against the existing backup —
-            // that is device B's first launch, exactly the case worth flagging.
-            const isNewer = !lastSeen || new Date(remoteStamp).getTime() > new Date(lastSeen).getTime();
-            if (!isNewer) return;
-
-            remoteHasNewerData.value = true;
+            const outcome = await compareWithRemote();
+            if (outcome !== 'newer') return outcome;
             // Fills remoteDeviceName, so the toast can name the device that pushed instead of
             // saying "another device" — the whole point of stamping the name into the backup.
             await checkRemoteSyncVersion();
@@ -93,8 +110,10 @@ export const useSyncStore = defineStore('sync', () => {
                 type: 'info',
                 duration: 6000
             });
+            return 'newer';
         } catch (error: any) {
-            console.warn('Sync: startup remote check failed, falling back to manual refresh.', error);
+            console.warn('Sync: remote check failed, falling back to manual refresh.', error);
+            return 'failed';
         }
     }
 
@@ -220,11 +239,12 @@ export const useSyncStore = defineStore('sync', () => {
         remoteSyncVersion.value = null;
         remoteHasNewerData.value = false;
         remoteDeviceName.value = undefined;
+        remoteModifiedTime.value = null;
     }
 
     return {
-        isSyncing, importStatus, remoteSyncVersion, remoteHasNewerData, remoteDeviceName,
-        checkRemoteSyncVersion, checkRemoteForNewerData, pushChangesToCloud, pullChangesFromCloud,
+        isSyncing, importStatus, remoteSyncVersion, remoteHasNewerData, remoteDeviceName, remoteModifiedTime,
+        compareWithRemote, checkRemoteSyncVersion, checkRemoteForNewerData, pushChangesToCloud, pullChangesFromCloud,
         resetImportState, reinitializeStoresAfterImport, $reset
     };
 });

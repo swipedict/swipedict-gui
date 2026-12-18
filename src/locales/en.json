@@ -101,7 +101,8 @@
     "registerLogin": "Register / Login",
     "quickLookup": "Quick lookup",
     "checkDrive": "Check Google Drive for changes",
-    "driveUpToDate": "Up to date with Google Drive."
+    "driveUpToDate": "Up to date with Google Drive.",
+    "driveCheckFailed": "Could not check Google Drive (sign-in cancelled or offline)."
   },
   "register": {
     "title": "Welcome!",
@@ -228,7 +229,17 @@
     "deviceNamePlaceholder": "e.g. Galaxy Pad",
     "deviceNameSaved": "Device name saved.",
     "storyByMailLabel": "Stories by mail",
-    "storyByMailDescription": "Shows a button on the learning summary that sends your hard words to the dictionary's mailbox with the subject \"makeStory\". The reply contains the story with audio and a link into the app. Works only for senders that mailbox allows."
+    "storyByMailDescription": "Shows a button on the learning summary that sends your hard words to the dictionary's mailbox with the subject \"makeStory\". The reply contains the story with audio and a link into the app. Works only for senders that mailbox allows.",
+    "driveChecking": "Looking for a newer state on Google Drive …",
+    "driveNewer": "Google Drive holds a newer state from {date}. Loading it replaces what is on this device.",
+    "driveNewerFirstSync": "Google Drive holds a SwipeDict state from {date}, but this device has never synced. Loading it replaces what is on this device.",
+    "driveLoadNow": "Load now",
+    "driveLoading": "Loading …",
+    "driveKeepLocal": "Don’t load",
+    "driveCurrent": "Google Drive is connected and holds nothing newer.",
+    "driveNoBackup": "Google Drive is connected. No backup yet – back up with “Push” on the home page or with “Save to Google Drive” below.",
+    "driveCheckFailed": "Could not check Google Drive: {error}",
+    "driveCheckAgain": "Check again"
   },
   "about": {
     "title": "About SwipeDict & Legal",
@@ -886,7 +897,7 @@
     "optionLocal": "Only on this device",
     "optionLocalText": "No Google account needed. If the browser storage is cleared, your progress is gone too.",
     "waitingForGoogle": "Waiting for Google … please confirm in the sign-in window.",
-    "backupFound": "Your Google Drive already holds SwipeDict progress. Load it onto this device?",
+    "backupFound": "Your Google Drive already holds a SwipeDict state from {date}. Load it onto this device?",
     "backupFoundLoad": "Yes, load it",
     "backupFoundSkip": "No, start fresh here",
     "syncEnabled": "Google Drive is connected. You can back up any time from the home page with “Push”.",
