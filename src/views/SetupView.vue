@@ -12,7 +12,7 @@
         <p class="text-xs text-slate-500 dark:text-slate-400">{{ $t('setup.changeLater') }}</p>
       </header>
 
-      <!-- Step 1: Google Drive. Several devices, or a fresh start on a second one. -->
+      <!-- Step 1: Google sync, yes or no. Yes connects and looks for a newer state right away. -->
       <section v-if="step === 'sync'" class="space-y-3">
         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{{ $t('setup.syncIntro') }}</p>
 
@@ -34,15 +34,8 @@
         </div>
 
         <template v-else>
-          <button class="setup-option glass-card" :disabled="busy" @pointerdown="prepareGoogleSignIn" @click="restoreFromDrive">
-            <CloudArrowDownIcon class="setup-option-icon" />
-            <span>
-              <span class="setup-option-title">{{ $t('setup.optionRestore') }}</span>
-              <span class="setup-option-text">{{ $t('setup.optionRestoreText') }}</span>
-            </span>
-          </button>
           <button class="setup-option glass-card" :disabled="busy" @pointerdown="prepareGoogleSignIn" @click="enableSync">
-            <CloudArrowUpIcon class="setup-option-icon" />
+            <CloudIcon class="setup-option-icon" />
             <span>
               <span class="setup-option-title">{{ $t('setup.optionSync') }}</span>
               <span class="setup-option-text">{{ $t('setup.optionSyncText') }}</span>
@@ -130,7 +123,7 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, useRoute } from 'vue-router';
-import { CloudArrowDownIcon, CloudArrowUpIcon, DevicePhoneMobileIcon, SparklesIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
+import { CloudIcon, DevicePhoneMobileIcon, SparklesIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
