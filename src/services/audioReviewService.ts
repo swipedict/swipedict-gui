@@ -7,16 +7,16 @@
  * fire-and-forget player in `useAudioPlayer` cannot say, which is why this keeps its own
  * element rather than reusing it.
  *
- * Audio sources, in order: the dictionary's own recording where one exists (headwords only —
- * 8500 of them, and a real voice beats any synthesis), then OpenAI speech when a key is stored,
- * then the browser's built-in voice. The last of those is free but frequently absent for
- * Romanian, which is what makes the middle one worth paying for.
+ * Audio sources, in order: the dictionary's own recording where one exists (a real voice beats
+ * any synthesis), then the browser's built-in voice. OpenAI speech used to sit in between for
+ * users with a key; its model (tts-1) shuts down on 2027-01-06 and its replacement has no speech
+ * endpoint, so it was removed on 2026-12-18. Android and Windows (Microsoft Andrei) both ship a
+ * Romanian voice; where none is installed the line is read with the nearest one.
  */
 
 import { MEDIA_BASE_URL } from '@/config';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { fetchWordDetail } from './wordDetailService';
-import { getSpokenAudio } from './ai/openAiTts';
 import { speakTextAsync, cancelSpeech } from './tts';
 import { getLanguageCode } from '@/utils/languageUtils';
 import type { Example } from '@/types';
@@ -102,7 +102,7 @@ export async function buildWordAudio(
 
 export interface ClipPlayer {
     /** Plays one clip. Resolves false when a stop or a newer play superseded it. */
-    play(clip: Clip, apiKey?: string): Promise<boolean>;
+    play(clip: Clip): Promise<boolean>;
     /** Silences whatever is sounding and invalidates any play still in flight. */
     stop(): void;
 }
@@ -155,7 +155,7 @@ export function createClipPlayer(): ClipPlayer {
         });
     }
 
-    async function play(clip: Clip, apiKey?: string): Promise<boolean> {
+    async function play(clip: Clip): Promise<boolean> {
         stop();
         const mine = token;
         const superseded = () => mine !== token;
@@ -167,18 +167,6 @@ export function createClipPlayer(): ClipPlayer {
             } catch {
                 if (superseded()) return false;
                 // Fall through: a missing recording is common enough to be routine.
-            }
-        }
-
-        if (apiKey) {
-            try {
-                const blob = await getSpokenAudio(apiKey, clip.text);
-                if (superseded()) return false;
-                await playElement(URL.createObjectURL(blob), true);
-                return !superseded();
-            } catch (e: any) {
-                if (superseded()) return false;
-                console.warn(`AudioReview: OpenAI speech failed, using the browser voice:`, e?.message);
             }
         }
 

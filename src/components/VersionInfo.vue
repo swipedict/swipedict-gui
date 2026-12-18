@@ -1,10 +1,17 @@
 <template>
   <div class="text-xs text-gray-600 dark:text-slate-400 space-y-2">
-    <!-- App Version -->
+    <!-- App version: the code running here, not cicd.json on the server, which may be newer. -->
     <div>
       <h3 class="font-semibold text-gray-700 dark:text-slate-200">{{ $t('versionInfo.appVersion') }}</h3>
-      <p v-if="!isLoadingAppInfo && appInfo.version" class="font-mono">{{ appInfo.version }}</p>
-      <p v-else class="italic">{{ $t('general.loading') }}</p>
+      <p class="font-mono">{{ RUNNING_VERSION }}</p>
+      <p v-if="serverVersion && serverVersion !== RUNNING_VERSION" class="mt-1 text-amber-700 dark:text-amber-300">
+        {{ $t('versionInfo.serverNewer', { version: serverVersion }) }}
+        <button @click="reload" :disabled="isReloading" class="ml-1 px-2 py-0.5 rounded bg-amber-500 text-white font-semibold hover:bg-amber-600 disabled:opacity-50">{{ $t('versionInfo.updateNow') }}</button>
+      </p>
+      <p class="mt-1.5">
+        <button @click="reload" :disabled="isReloading" class="underline hover:text-gray-800 dark:hover:text-slate-200 disabled:opacity-50">{{ $t('versionInfo.reloadApp') }}</button>
+        <span class="text-gray-500 dark:text-slate-500"> – {{ $t('versionInfo.reloadAppHint') }}</span>
+      </p>
     </div>
     
     <!-- Dictionary Versions -->
@@ -28,34 +35,21 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/appStore';
 import { formatUnixTimestamp } from '@/utils/dateUtils';
+import { RUNNING_VERSION, fetchServerVersion, reloadFreshApp } from '@/services/appUpdate';
 
-const { t } = useI18n();
 const appStore = useAppStore();
-const appInfo = ref({ version: '' });
-const isLoadingAppInfo = ref(true);
+const serverVersion = ref<string | null>(null);
+const isReloading = ref(false);
 
-async function fetchAppInfo() {
-    isLoadingAppInfo.value = true;
-    try {
-        const response = await fetch('/cicd.json?t=' + Date.now()); 
-        if (response.ok) {
-            const config = await response.json();
-            appInfo.value = { version: config.appVersion || 'N/A' };
-        } else {
-            appInfo.value = { version: 'N/A' };
-        }
-    } catch (error) {
-        appInfo.value = { version: 'N/A' };
-    } finally {
-        isLoadingAppInfo.value = false;
-    }
+function reload() {
+    isReloading.value = true;
+    void reloadFreshApp();
 }
 
-onMounted(() => {
-    fetchAppInfo();
+onMounted(async () => {
+    serverVersion.value = await fetchServerVersion();
     if (!appStore.globalIndexLoaded) {
         appStore.loadGlobalIndex();
     }

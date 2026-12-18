@@ -20,9 +20,9 @@
                 <!-- Header -->
                 <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-surface-800">
                     <h2 id="filter-drawer-title" class="text-lg font-semibold text-gray-700 dark:text-slate-200">
-                        Filter Wörterbuch
+                        {{ $t('filterDrawer.title') }}
                     </h2>
-                    <button @click="closeDrawer" class="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 rounded-full hover:bg-gray-200 dark:hover:bg-surface-700" aria-label="Filter schließen">
+                    <button @click="closeDrawer" class="p-1 text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 rounded-full hover:bg-gray-200 dark:hover:bg-surface-700" :aria-label="$t('filterDrawer.close')">
                         <XMarkIcon class="h-6 w-6" />
                     </button>
                 </div>
@@ -83,14 +83,14 @@
                         type="button"
                         class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-slate-200 bg-white dark:bg-surface-700 border border-gray-300 dark:border-slate-600 rounded-md shadow-sm hover:bg-gray-50 dark:hover:bg-surface-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
-                        Filter zurücksetzen
+                        {{ $t('filterDrawer.reset') }}
                     </button>
                     <button
                         @click="applyAndClose"
                         type="button"
                         class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                     >
-                        Anwenden
+                        {{ $t('general.apply') }}
                     </button>
                 </div>
             </div>

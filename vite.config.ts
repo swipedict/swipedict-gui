@@ -5,12 +5,16 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { generateBuildInfo } from './scripts/pre-build.js'
 
-// Custom Vite plugin to generate build info
+// Custom Vite plugin to generate build info. Once per build (and per dev-server start): it
+// writes public/cicd.json and bakes the same version into the bundle as __APP_VERSION__, so a
+// running copy can tell when the server ships a newer one. (It used to run in buildStart, not
+// awaited, after the pre-build script had already written a different id.)
 const generateBuildInfoPlugin = () => {
   return {
     name: 'generate-build-info',
-    buildStart() {
-      generateBuildInfo();
+    async config() {
+      const info = await generateBuildInfo();
+      return { define: { __APP_VERSION__: JSON.stringify(info?.appVersion ?? 'dev') } };
     },
     handleHotUpdate({ file, server }) {
       if (file.endsWith('package.json')) {
@@ -39,6 +43,8 @@ export default defineConfig(({ mode }) => ({
     // --- PWA CONFIGURATION ---
     VitePWA({
       registerType: 'autoUpdate',
+      // Registered from src/services/appUpdate.ts, which also checks for updates on resume.
+      injectRegister: false,
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
         name: 'SwipeDict',

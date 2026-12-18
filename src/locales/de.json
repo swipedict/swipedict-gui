@@ -22,7 +22,8 @@
     "search": "Suchen",
     "edit": "Bearbeiten",
     "confirm": "Bestätigen",
-    "indexLoadError": "Index konnte nicht geladen werden: {error}"
+    "indexLoadError": "Index konnte nicht geladen werden: {error}",
+    "createAccount": "Profil anlegen"
   },
   "languages": {
     "de": "Deutsch",
@@ -30,7 +31,7 @@
   },
   "app": {
     "loadingApp": "Lade App...",
-    "cookieConsentText": "Wir verwenden notwendige lokale Speichertechniken (localStorage, IndexedDB) für Ihren Fortschritt und Einstellungen.",
+    "cookieConsentText": "Wir verwenden notwendige lokale Speichertechniken (localStorage, IndexedDB) für deinen Fortschritt und deine Einstellungen.",
     "cookieConsentLink": "Mehr erfahren (Datenschutz & Impressum)",
     "cookieConsentAccept": "Verstanden!",
     "notificationErrorLoading": "Fehler beim Laden der Seite. Server nicht erreichbar? Bitte Seite neu laden.",
@@ -46,7 +47,7 @@
     "notificationAnkiExportFailed": "Anki Export fehlgeschlagen: {error}",
     "notificationGenericError": "Fehler: {error}",
     "notificationNoChanges": "Keine Änderungen zum Senden vorhanden.",
-    "notificationFeedbackSuccess": "Vielen Dank für Ihren Vorschlag!",
+    "notificationFeedbackSuccess": "Vielen Dank für deinen Vorschlag!",
     "notificationFeedbackError": "Fehler beim Senden des Feedbacks: {error}",
     "notificationBackupPrepared": "Backup-Download gestartet.",
     "notificationBackupError": "Fehler beim Erstellen des Backups: {error}",
@@ -54,7 +55,14 @@
     "notificationImportError": "Fehler beim Import: {error}",
     "notificationImportValidationError": "Fehler bei der Backup-Validierung: {error}",
     "notificationApiKeySaved": "{provider} API-Schlüssel gespeichert.",
-    "notificationApiKeyRemoved": "{provider} API-Schlüssel entfernt."
+    "notificationApiKeyRemoved": "{provider} API-Schlüssel entfernt.",
+    "registerToSaveProgress": "Bitte leg ein Profil an, um deinen Fortschritt zu speichern.",
+    "dictionaryContextMissing": "Kein Wörterbuch gewählt.",
+    "dictionaryInvalid": "Ungültiges Wörterbuch: {dictionary}",
+    "dictionaryNotFound": "Wörterbuch „{dictionary}“ nicht gefunden.",
+    "pageLoadError": "Fehler beim Laden der Seite. Server nicht erreichbar? Bitte Seite neu laden.",
+    "navigationError": "Navigationsfehler: {error}",
+    "feedbackSendError": "Fehler beim Senden des Feedbacks: {error}"
   },
   "sync": {
     "title": "Cloud Sync",
@@ -78,8 +86,8 @@
     "pullTooltip": "Neuestes Backup aus der Cloud laden. Lokale Daten werden überschrieben.",
     "pushTooltip": "Lokale Änderungen in die Cloud hochladen. Erstellt eine neue Version.",
     "noLocalChanges": "Keine lokalen Änderungen zum Hochladen vorhanden.",
-    "overwriteWarning": "WARNUNG: Das Cloud-Backup (v{remoteVersion}) ist neuer als Ihr lokaler Stand (v{localVersion}). Ein \"Push\" wird die neueren Daten in der Cloud überschreiben. Sind Sie sicher?",
-    "discardWarning": "WARNUNG: Sie haben ungespeicherte lokale Änderungen. Ein \"Pull\" wird diese Änderungen verwerfen und mit dem Stand aus der Cloud überschreiben. Sind Sie sicher?",
+    "overwriteWarning": "WARNUNG: Das Cloud-Backup (v{remoteVersion}) ist neuer als dein lokaler Stand (v{localVersion}). Ein \"Push\" überschreibt die neueren Daten in der Cloud. Bist du sicher?",
+    "discardWarning": "WARNUNG: Du hast ungespeicherte lokale Änderungen. Ein \"Pull\" verwirft sie und überschreibt sie mit dem Stand aus der Cloud. Bist du sicher?",
     "errorCheckStatus": "Fehler beim Prüfen des Cloud-Status: {error}",
     "uploading": "Lade Backup in die Cloud hoch...",
     "pushSuccess": "Lokale Änderungen erfolgreich in die Cloud hochgeladen!",
@@ -102,7 +110,9 @@
     "quickLookup": "Schnell nachschlagen",
     "checkDrive": "Google Drive auf Änderungen prüfen",
     "driveUpToDate": "Aktuell mit Google Drive.",
-    "driveCheckFailed": "Google Drive konnte nicht geprüft werden (Anmeldung abgebrochen oder offline)."
+    "driveCheckFailed": "Google Drive konnte nicht geprüft werden (Anmeldung abgebrochen oder offline).",
+    "lightMode": "Zum hellen Modus wechseln",
+    "darkMode": "Zum dunklen Modus wechseln"
   },
   "register": {
     "title": "Willkommen!",
@@ -116,7 +126,10 @@
     "syncLabel": "Ja, ich möchte den Cloud-Sync mit meinem Google Drive Konto nutzen (kein Zugriff auf andere Dateien).",
     "buttonText": "Loslegen!",
     "errorMinLength": "Bitte gib einen gültigen Namen ein (mindestens 2 Zeichen).",
-    "errorSaving": "Fehler beim Speichern:"
+    "errorSaving": "Fehler beim Speichern:",
+    "errorTerms": "Bitte bestätige zuerst den Hinweis.",
+    "errorLanguage": "Ungültige Sprache gewählt.",
+    "errorUnknown": "Ein unbekannter Fehler ist aufgetreten."
   },
   "welcome": {
     "title": "Willkommen zurück, {name}!",
@@ -127,7 +140,9 @@
     "studyButton": "Lernen",
     "browseButton": "Nachschlagen",
     "userNotFound": "Benutzer nicht gefunden. Bitte registrieren.",
-    "registerLink": "Zur Registrierung"
+    "registerLink": "Zur Registrierung",
+    "subtitle": "Bereit für neue Wörter?",
+    "guestText": "Leg kostenlos ein Profil an, um deinen Fortschritt zu speichern und zwischen Geräten abzugleichen."
   },
   "userProfile": {
     "title": "Mein Profil",
@@ -147,7 +162,8 @@
     "dangerZone": "Gefahrenzone",
     "saveToDevice": "Auf Gerät speichern",
     "backupToGoogleDrive": "In Google Drive sichern",
-    "backupToGoogleDriveInProgress": "Sichere in Google Drive..."
+    "backupToGoogleDriveInProgress": "Sichere in Google Drive...",
+    "noDictionarySelected": "Kein Wörterbuch ausgewählt."
   },
   "userSettings": {
     "title": "App-Einstellungen",
@@ -171,7 +187,7 @@
       "target": "Nur Zielsprache"
     },
     "detailViewDefaultVisibilityLabel": "Standard-Anzeige in Detailansicht",
-    "detailViewDefaultVisibilityDescription": "Legt fest, welche Texte (z.B. in Beispielen) standardmäßig sichtbar sind, wenn Sie ein Wort im Detail ansehen.",
+    "detailViewDefaultVisibilityDescription": "Legt fest, welche Texte (z.B. in Beispielen) standardmäßig sichtbar sind, wenn du ein Wort im Detail ansiehst.",
     "revealOnTapLabel": "Karte durch Tippen aufdecken",
     "revealOnSwipeLabel": "Karte durch Wischen aufdecken",
     "revealOnTapDescription_on": "AN = Beim Tippen einer Karte wird die (evtl. verborgene) andere Sprache aufgedeckt.",
@@ -204,9 +220,9 @@
       "target": "Nur Ziel"
     },
     "aiProviderLabel": "AI-Anbieter",
-    "aiProviderDescription": "Wählen Sie einen Anbieter für die AI-Funktionen: Bildgenerierung, AI-Nachschlagen und das Gespräch. Sie benötigen einen eigenen API-Schlüssel.",
-    "apiKeyLabel": "{provider} API Key",
-    "apiKeyPlaceholder": "Ihr {provider} API-Schlüssel",
+    "aiProviderDescription": "Wähle einen Anbieter für die KI-Funktionen: Bildgenerierung, KI-Nachschlagen und das Gespräch. Du brauchst dafür einen eigenen API-Schlüssel.",
+    "apiKeyLabel": "{provider}-API-Schlüssel",
+    "apiKeyPlaceholder": "Dein {provider}-API-Schlüssel",
     "apiKeyChecking": "Prüfe…",
     "apiKeyTest": "Testen",
     "apiKeyTesting": "Teste…",
@@ -217,7 +233,7 @@
     "apiKeyInvalid": "Schlüssel wurde abgelehnt und nicht gespeichert: {error}",
     "apiKeyUnknownStored": "Konnte nicht geprüft werden — Schlüssel trotzdem gespeichert, da noch keiner hinterlegt war. ({error})",
     "apiKeyUnknownKept": "Konnte nicht geprüft werden — der bisherige Schlüssel bleibt erhalten und wurde nicht überschrieben. ({error})",
-    "keyStoredLocally": "Ihr Schlüssel wird nur lokal in Ihrem Browser gespeichert.",
+    "keyStoredLocally": "Dein Schlüssel wird nur lokal in deinem Browser gespeichert.",
     "settingsSaved": "Einstellungen gespeichert.",
     "settingsSaveError": "Fehler beim Speichern: {error}",
     "cloudSyncLabel": "Cloud-Sync (Google Drive)",
@@ -239,7 +255,11 @@
     "driveCurrent": "Google Drive ist verbunden, dort liegt kein neuerer Stand.",
     "driveNoBackup": "Google Drive ist verbunden. Noch keine Sicherung vorhanden – sichere mit „Push“ auf der Startseite oder unten mit „In Google Drive sichern“.",
     "driveCheckFailed": "Google Drive konnte nicht geprüft werden: {error}",
-    "driveCheckAgain": "Erneut prüfen"
+    "driveCheckAgain": "Erneut prüfen",
+    "toggleDarkMode": "Dunkelmodus umschalten",
+    "darkModeLabel": "Dunkelmodus",
+    "darkModeOn": "Dunkelmodus ist an",
+    "darkModeOff": "Heller Modus ist an"
   },
   "dictionarySelection": {
     "title": "Wähle ein Wörterbuch",
@@ -279,7 +299,7 @@
     "loadingIndexAndSrs": "Lade Index & SRS Status...",
     "errorLoadingDictionary": "Fehler beim Laden des Wörterbuchs",
     "srsFastReview": {
-      "title": "SRS Fast Review",
+      "title": "SRS-Wiederholung",
       "loadingStatus": "Lade Status...",
       "cardsDue": "Fällige Karten",
       "noneDue": "Keine Karten fällig!",
@@ -335,11 +355,12 @@
       "tooltip": "Ansicht umschalten (Alle / Nur Quelle / Nur Ziel)"
     },
     "noWordsForFilter": "Keine Wörter für aktuelle Filter gefunden.",
-    "registerToUseFilters": "Bitte registrieren Sie sich, um Filter zu verwenden.",
+    "registerToUseFilters": "Bitte leg ein Profil an, um Filter zu verwenden.",
     "registerToProgress": "Erstelle ein Konto, um deinen Fortschritt zu speichern, Wörter zu lernen und Notizen hinzuzufügen!",
     "errorLoadingDict": "Fehler beim Laden des Wörterbuchs",
     "tryAgain": "Erneut versuchen",
-    "changeDictionary": "Wörterbuch wechseln"
+    "changeDictionary": "Wörterbuch wechseln",
+    "noWordsInDict": "Keine Wörter in diesem Wörterbuch."
   },
   "detailView": {
     "loadingDetails": "Lade Wortdetails...",
@@ -377,7 +398,7 @@
       "notificationNoneRecorded": "Keine neue Aufnahme zum Speichern vorhanden."
     },
     "textNote": {
-      "placeholder": "Geben Sie hier Ihre persönliche Notiz, Eselsbrücke oder alternative Übersetzung ein...",
+      "placeholder": "Gib hier deine persönliche Notiz, Eselsbrücke oder alternative Übersetzung ein …",
       "saveButton": "Notiz speichern",
       "clearButton": "Notiz löschen",
       "noChanges": "Keine Änderungen zum Speichern vorhanden."
@@ -414,10 +435,11 @@
     "etymologyLabel": "Etymologie ({lang}):",
     "noteLabel": "Notiz:",
     "errorGeneric": "Fehler: {error}",
-    "versionInfo": "Wb-Version: {wb} | Inhalt-Version: {content}"
+    "versionInfo": "Wb-Version: {wb} | Inhalt-Version: {content}",
+    "dictionaryNotLoaded": "Wörterbuch nicht geladen …"
   },
   "srsFastReview": {
-    "title": "SRS Fast Review",
+    "title": "SRS-Wiederholung",
     "remainingCardsOfInitial": "{count} verbleibend (von {initialCount})",
     "newCardsInSession": "{count} neu",
     "loadingDueCards": "Lade fällige Karten...",
@@ -428,7 +450,8 @@
     "toLearningSummary": "Zur Lernübersicht",
     "leechDetected": "\"{word}\" willst du einfach nicht behalten — öffne es und füge eine Zeichnung, ein Bild oder eine Aufnahme hinzu.",
     "repeatSoon": "\"{word}\" wird bald wiederholt.",
-    "rateError": "Fehler beim Bewerten: {error}"
+    "rateError": "Fehler beim Bewerten: {error}",
+    "keyboardHint": "Tasten: Leertaste deckt auf, dann „gut“ · ⌫ „nochmal“ · 1–4 bewerten · P anhören · O Details"
   },
   "learningSummary": {
     "pageTitle": "Lernfortschritt",
@@ -469,8 +492,8 @@
     "nextReview": "Nächste Wiederholung:",
     "interval": "Intervall:",
     "intervalUnit": "{count} Tag | {count} Tage",
-    "easeFactor": "Ease Factor:",
-    "lapses": "Lapses:",
+    "easeFactor": "Leichtigkeitsfaktor:",
+    "lapses": "Fehlversuche:",
     "lastReview": "Letzte Wiederholung:",
     "resetSrs": "SRS Zurücksetzen für dieses Wort",
     "resetSrsConfirm": "Möchtest du den SRS-Lernfortschritt für dieses Wort wirklich zurücksetzen? Es wird wieder als 'neu' behandelt.",
@@ -483,8 +506,8 @@
   "externalSearch": {
     "title": "Suche: {term}",
     "openInNewTab": "In neuem Tab öffnen",
-    "iframeFallback": "Ihr Browser unterstützt keine iframes, oder die Zielseite blockiert die Einbettung.",
-    "iframeFallbackLink": "Bitte klicken Sie hier, um die Suche in einem neuen Tab zu öffnen."
+    "iframeFallback": "Dein Browser unterstützt keine iframes, oder die Zielseite blockiert die Einbettung.",
+    "iframeFallbackLink": "Bitte klick hier, um die Suche in einem neuen Tab zu öffnen."
   },
   "about": {
     "title": "Über SwipeDict & Rechtliches",
@@ -514,7 +537,7 @@
     "privacyDataText4": "Wenn Sie den lokalen Browserspeicher (Cache, Cookies, Websitedaten) löschen, werden alle Ihre in der App gespeicherten Daten entfernt. <span class=\"text-red-600 font-medium\">(Achtung: Dies ist nicht rückgängig zu machen!)</span>",
     "privacyCookies": "Cookies",
     "privacyCookiesText": "Diese App verwendet ein einziges, technisch notwendiges Cookie mit dem Namen `swipedict_consent_given`. Dieses Cookie dient ausschließlich dem Zweck, Ihre Zustimmung zum Datenschutzhinweis zu speichern, damit dieser nicht bei jedem Besuch erneut angezeigt wird. Es werden keine Tracking- oder Analyse-Cookies von Drittanbietern verwendet.",
-    "privacyGoogleDrive": "Google Drive Backup (Optional)",
+    "privacyGoogleDrive": "Google-Drive-Backup (optional)",
     "privacyGoogleDriveText": "Wenn Sie die optionale Backup-Funktion für Google Drive nutzen, authentifizieren Sie sich direkt bei Google über ein OAuth2-Fenster. SwipeDict erhält lediglich ein temporäres Zugriffsrecht, um eine einzige Backup-Datei in einem speziellen, versteckten Anwendungsordner in Ihrem Google Drive zu speichern und zu lesen. Dieser Ordner ist nur für SwipeDict sichtbar und erscheint nicht in Ihrer normalen Drive-Ordnerstruktur. Wir haben zu keinem Zeitpunkt Zugriff auf andere Dateien oder Ordner in Ihrem Google Drive. Ihr Passwort wird niemals an uns übermittelt. Die Google-Anmeldeskripte dafür lädt SwipeDict erst, wenn Sie diese Funktion verwenden. Schriftarten liefert SwipeDict von seinem eigenen Server aus. Ohne Backup verbindet sich die App also nicht mit Google, außer Sie öffnen selbst eine Google-Suche.",
     "privacyFeedback": "Feedback-Funktion (Optional)",
     "privacyFeedbackText": "Wenn Sie uns über die App Feedback, Korrekturen oder Wortvorschläge senden, werden die von Ihnen eingegebenen Daten zusammen mit Ihrem Benutznamen per E-Mail an uns übermittelt, um Ihren Vorschlag bearbeiten und zuordnen zu können.",
@@ -530,35 +553,37 @@
     "githubLink": "mschwehl auf GitHub"
   },
   "ai": {
-    "generateWithAi": "Generate with AI",
+    "generateWithAi": "Mit KI erzeugen",
     "prompt": "Prompt:",
-    "provider": "Provider:",
-    "model": "Model:",
+    "provider": "Anbieter:",
+    "model": "Modell:",
     "orientation": "Orientation (optional):",
     "landscape": "Landscape (16:9)",
     "square": "Square (1:1)",
-    "orientationNote": "Orientation is only available for DALL-E 3.",
+    "orientationNote": "Die Ausrichtung gibt es nur bei DALL-E 3.",
     "generating": "Generating...",
     "generateImage": "Generate Image",
     "error": "AI Error: {error}"
   },
   "audioPractice": {
-    "clearSavedAudio": "Delete Saved Recording",
+    "clearSavedAudio": "Gespeicherte Aufnahme löschen",
     "saveRecording": "Save Recording",
-    "noNewRecording": "No new recording to save."
+    "noNewRecording": "Keine neue Aufnahme zum Speichern.",
+    "loadError": "Fehler beim Abrufen der Aufnahme: {error}"
   },
   "audioRecorder": {
-    "stop": "Stop",
-    "record": "Record",
-    "play": "Play",
-    "clear": "Clear",
+    "stop": "Stopp",
+    "record": "Aufnehmen",
+    "play": "Abspielen",
+    "clear": "Löschen",
     "recording": "Recording...",
-    "available": "Recording available",
-    "permissionNeeded": "Microphone permission needed",
-    "permissionDenied": "Microphone permission denied",
+    "available": "Aufnahme vorhanden",
+    "permissionNeeded": "Mikrofonzugriff nötig",
+    "permissionDenied": "Mikrofonzugriff verweigert",
     "ready": "Ready to record",
-    "requestAccess": "Request microphone access",
-    "loadingAudio": "Loading saved audio..."
+    "requestAccess": "Mikrofonzugriff erlauben",
+    "loadingAudio": "Gespeicherte Aufnahme wird geladen …",
+    "tooShort": "Die Aufnahme war zu kurz."
   },
   "cardOverlays": {
     "showDetails": "Show Details",
@@ -569,7 +594,7 @@
     "noHintAvailable": "Kein Hinweis verfügbar."
   },
   "drawingModal": {
-    "noDrawing": "No drawing saved for this word."
+    "noDrawing": "Für dieses Wort ist keine Zeichnung gespeichert."
   },
   "filterDrawer": {
     "title": "Wörterbuch filtern",
@@ -580,77 +605,84 @@
     "reset": "Filter zurücksetzen"
   },
   "handwritingCanvas": {
-    "activate": "Activate",
-    "touchDisabledTooltip": "Touch input disabled (Pen/Mouse Only)",
-    "touchEnabledTooltip": "Enable Touch Input",
-    "eraser": "Eraser",
+    "activate": "Aktivieren",
+    "touchDisabledTooltip": "Touch-Eingabe aus (nur Stift/Maus)",
+    "touchEnabledTooltip": "Touch-Eingabe einschalten",
+    "eraser": "Radierer",
     "clearCanvas": "Clear Canvas",
-    "color": "Color:",
-    "stylusMouseOnly": "Pen/Mouse Only"
+    "color": "Farbe:",
+    "stylusMouseOnly": "Nur Stift/Maus",
+    "toggleTouch": "Touch-Eingabe umschalten",
+    "toggleEraser": "Radierer umschalten"
   },
   "imageEditor": {
-    "title": "Crop & Adjust Image",
+    "title": "Bild zuschneiden & anpassen",
     "rotate": "Rotate 90°"
   },
   "srs": {
-    "again": "Again",
-    "hard": "Hard",
-    "good": "Good",
-    "easy": "Easy"
+    "again": "Nochmal",
+    "hard": "Schwer",
+    "good": "Gut",
+    "easy": "Leicht"
   },
   "feedbackEditor": {
-    "title": "Propose Correction for: {term}",
+    "title": "Korrektur vorschlagen für: {term}",
     "sourceLang": "Source: {lang}",
     "targetLang": "Target: {lang}",
-    "headword": "Headword",
-    "pronunciation": "Pronunciation",
+    "headword": "Stichwort",
+    "pronunciation": "Aussprache",
     "definiteForm": "Definite Form",
-    "metadata": "Metadata",
+    "metadata": "Metadaten",
     "pos": "Part of Speech",
-    "selectEmpty": "-- (leave empty) --",
+    "selectEmpty": "-- (leer lassen) --",
     "tags": "Tags",
-    "selectTag": "-- Select Tag --",
+    "selectTag": "-- Tag wählen --",
     "removeTag": "Remove Tag",
-    "addTag": "+ Add Tag",
-    "senses": "Senses",
-    "gloss": "Gloss / Short Description",
+    "addTag": "+ Tag hinzufügen",
+    "senses": "Bedeutungen",
+    "gloss": "Kurzbeschreibung",
     "explanationSource": "Explanation (Source)",
     "explanationTarget": "Explanation (Target)",
     "removeSense": "Remove Sense",
-    "addSense": "+ Add Sense",
-    "examples": "Examples",
+    "addSense": "+ Bedeutung hinzufügen",
+    "examples": "Beispiele",
     "examplePlaceholder": "Example {index} ({lang})",
     "removeExample": "Remove Example",
-    "addExample": "+ Add Example",
+    "addExample": "+ Beispiel hinzufügen",
     "relatedWords": "Related Words",
-    "addRelated": "+ Add Related Word",
-    "antonyms": "Antonyms",
-    "addAntonym": "+ Add Antonym",
+    "addRelated": "+ Verwandtes Wort hinzufügen",
+    "antonyms": "Gegenwörter",
+    "addAntonym": "+ Gegenwort hinzufügen",
     "notesAndConfirmation": "Notes & Confirmation",
     "notesLabel": "Notes (optional)",
-    "notesPlaceholder": "Additional information about your correction...",
-    "contributionCheckbox": "I confirm that this correction is my own work, does not infringe on any copyrighted sources, and is donated to the project for free use.",
+    "notesPlaceholder": "Weitere Hinweise zu deiner Korrektur …",
+    "contributionCheckbox": "Ich bestätige, dass diese Korrektur von mir stammt, keine urheberrechtlich geschützten Quellen verletzt und dem Projekt zur freien Nutzung überlassen wird.",
     "removeItem": "Remove Item"
   },
   "proposeWordModal": {
-    "title": "Propose New Word for: {dict}",
+    "title": "Neues Wort vorschlagen für: {dict}",
     "sourceWord": "Source Word",
-    "sourcePlaceholder": "e.g., the house",
+    "sourcePlaceholder": "z. B. das Haus",
     "targetWord": "Target Word",
     "targetPlaceholder": "e.g., la casa"
   },
   "textPair": {
-    "reveal": "Reveal"
+    "reveal": "Aufdecken"
   },
   "versionInfo": {
-    "appVersion": "App Version",
-    "installedDicts": "Installed Dictionary Versions",
-    "dataAsOf": "Data as of:",
-    "noDictsLoaded": "No dictionaries loaded."
+    "appVersion": "App-Version",
+    "installedDicts": "Installierte Wörterbuch-Versionen",
+    "dataAsOf": "Daten vom",
+    "noDictsLoaded": "Keine Wörterbücher geladen.",
+    "serverNewer": "Neue Version {version} verfügbar.",
+    "updateNow": "Jetzt aktualisieren",
+    "reloadApp": "App neu laden",
+    "reloadAppHint": "leert nur den Programm-Cache; Lernfortschritt und Einstellungen bleiben."
   },
   "srsCard": {
     "questionMissing": "Frage fehlt",
-    "answerMissing": "Antwort fehlt oder ungültige Fragekonfiguration."
+    "answerMissing": "Antwort fehlt oder ungültige Fragekonfiguration.",
+    "noHint": "Kein Hinweis vorhanden."
   },
   "customMedia": {
     "mediaSaved": "Medien gespeichert.",
@@ -670,7 +702,8 @@
     "userNotLoaded": "Benutzerinformation nicht geladen.",
     "gatherFailed": "Daten konnten nicht gesammelt werden.",
     "noKeepWords": "Keine 'Keep' Wörter zum Exportieren gefunden.",
-    "downloadFailed": "Download fehlgeschlagen. Fehler: {error}"
+    "downloadFailed": "Download fehlgeschlagen. Fehler: {error}",
+    "failed": "Anki-Export fehlgeschlagen: {error}"
   },
   "backup": {
     "createError": "Fehler beim Erstellen des Backups: {error}",
@@ -687,7 +720,8 @@
     "detailsMedia": "Medien: {count} neu hinzugefügt (existierende wurden nicht überschrieben).",
     "importDone": "Import abgeschlossen!",
     "importError": "Fehler beim Import: {error}",
-    "incompatibleVersion": "Inkompatible Backup-Version. Erwartet eine der folgenden: {expected}. Gefunden: {found}."
+    "incompatibleVersion": "Inkompatible Backup-Version. Erwartet eine der folgenden: {expected}. Gefunden: {found}.",
+    "prepared": "Sicherung vorbereitet."
   },
   "audioDownload": {
     "downloadStart": "Starte Audio-Download für {dict}...",
@@ -754,7 +788,6 @@
     "pause": "❚❚ Pause",
     "skipped": "{count} übersprungen",
     "skipHint": "Tastatur: Leertaste = Start/Pause, ← → = Wort zurück/vor, ↑ = nochmal, ↓ = überspringen. „Überspringen\" nimmt das Wort für diese Sitzung ganz aus der Liste, „Vor\" behält es.",
-    "noKeyHint": "Ohne OpenAI-Schlüssel spricht die Browser-Stimme — für Rumänisch oft nicht installiert.",
     "role": {
       "headword": "Wort",
       "translation": "Übersetzung",
@@ -850,7 +883,7 @@
   },
   "controller": {
     "zeemoteLabel": "Zeemote",
-    "zeemoteDescription": "Steuere SwipeDict mit einem Zeemote-Controller über Bluetooth. Er drückt dieselben Tasten wie die Tastaturkürzel, funktioniert also in Wortliste, Erkunden und Hörmodus.",
+    "zeemoteDescription": "Steuere SwipeDict mit einem Zeemote-Controller über Bluetooth. Er drückt dieselben Tasten wie die Tastaturkürzel, funktioniert also in Wortliste, Erkunden, Wiederholung und Hörmodus.",
     "unsupported": "Dieser Browser kann keine Bluetooth-Seriell-Verbindung öffnen (Web Serial). Das geht in Chrome am PC ab Version 117 und in neueren Chrome-Versionen für Android.",
     "connect": "Zeemote verbinden",
     "disconnect": "Trennen",
@@ -864,12 +897,12 @@
       "unsupported": "Nicht unterstützt"
     },
     "mapStick": "Pfeiltasten: Karte wechseln (hält man ihn, wiederholt er)",
-    "mapA": "Enter: Wort behalten",
-    "mapB": "Entf: Wort ignorieren",
+    "mapA": "Enter: Wort behalten (Wiederholung: aufdecken, dann „gut“)",
+    "mapB": "Entf: Wort ignorieren (Wiederholung: aufdecken, dann „nochmal“)",
     "mapC": "P: Aussprache abspielen",
     "mapD": "O: Details öffnen",
     "gamepadLabel": "Gamepad",
-    "gamepadDescription": "Jeder Controller, den dein Gerät per Bluetooth oder USB kennt (Xbox, PlayStation, 8BitDo …), ganz ohne Treiber. Er drückt dieselben Tasten wie die Tastaturkürzel, funktioniert also in Wortliste, Erkunden und Hörmodus.",
+    "gamepadDescription": "Jeder Controller, den dein Gerät per Bluetooth oder USB kennt (Xbox, PlayStation, 8BitDo …), ganz ohne Treiber. Er drückt dieselben Tasten wie die Tastaturkürzel, funktioniert also in Wortliste, Erkunden, Wiederholung und Hörmodus.",
     "gamepadUnsupported": "Dieser Browser kennt keine Gamepads.",
     "gamepadConnected": "Erkannt: {name}",
     "gamepadNone": "Kein Gamepad erkannt",
@@ -918,5 +951,14 @@
     "done": "Fertig",
     "skipAndDone": "Ohne KI weiter",
     "rerunLink": "Einrichtung erneut durchlaufen (Google Drive, KI-Schlüssel)"
+  },
+  "audio": {
+    "playbackError": "Fehler bei der Wiedergabe: {error}",
+    "noAudioOrTts": "Keine Aufnahme und keine Browserstimme für „{lang}“ verfügbar.",
+    "cacheCleared": "Audio-Cache geleert.",
+    "cacheClearError": "Fehler beim Leeren des Audio-Caches: {error}",
+    "prefetchRunning": "Das Vorladen läuft bereits.",
+    "dictionaryMetaMissing": "Wörterbuch-Daten für „{dictionary}“ nicht gefunden.",
+    "nothingToPrefetch": "Keine Audio-Dateien zum Vorladen gefunden."
   }
 }

@@ -16,7 +16,7 @@
  *     stick → arrow keys (repeating while held)     A → Enter (keep)    B → Delete (ignore)
  *     C → p (play)                                  D → o (open details)
  *
- * Views without keyboard support (SRS review) therefore have no controller support either.
+ * In the SRS review the same keys reveal and rate a card (see SRSFastReviewView).
  */
 import { ref } from 'vue';
 import emitter from './emitter';

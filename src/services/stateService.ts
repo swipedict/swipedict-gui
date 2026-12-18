@@ -111,7 +111,7 @@ export async function exportFullState(): Promise<{ success: boolean; message: st
         // Return the data for the caller to handle (e.g., download or upload to Drive)
         return { 
             success: true, 
-            message: "Backup data prepared successfully.",
+            message: i18n.global.t('backup.prepared'),
             data: { zipBlob, filename } 
         };
 

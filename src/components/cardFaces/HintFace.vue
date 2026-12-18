@@ -2,7 +2,7 @@
   <div class="card-content-face card-hint-face bg-gray-50">
     <p v-if="props.isLoadingHint" class="text-gray-500 text-sm">Lade Hinweis...</p>
     <img v-else-if="props.hintUrl" :src="props.hintUrl" :alt="hintAltText" />
-    <p v-else class="text-gray-400 italic text-sm">Kein Hinweis vorhanden.</p>
+    <p v-else class="text-gray-400 italic text-sm">{{ $t('srsCard.noHint') }}</p>
   </div>
 </template>
 

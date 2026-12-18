@@ -35,7 +35,7 @@
                         'px-3 py-1 rounded transition-colors duration-150 flex items-center gap-1',
                         isTouchDisabled ? 'bg-blue-200 text-blue-800 ring-1 ring-blue-400' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
                      ]"
-                     aria-label="Toggle Touch Input"
+                     :aria-label="$t('handwritingCanvas.toggleTouch')"
                      :title="isTouchDisabled ? $t('handwritingCanvas.touchEnabledTooltip') : $t('handwritingCanvas.touchDisabledTooltip')">
                  <svg v-if="isTouchDisabled" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"> <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" /><path fill-rule="evenodd" d="M2 10a8 8 0 1116 0 8 8 0 01-16 0zm10.293-4.293a1 1 0 00-1.414 0l-9 9a1 1 0 000 1.414l9 9a1 1 0 001.414-1.414L3.414 11H16a1 1 0 100-2H3.414l8.879-8.879a1 1 0 000-1.414z" clip-rule="evenodd" /> </svg>
                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"> <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" /><path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" /> </svg>
@@ -70,7 +70,7 @@
                               'px-3 py-1 rounded transition-colors duration-150 flex items-center gap-1',
                               selectedTool === 'eraser' ? 'bg-red-500 text-white ring-2 ring-red-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
                           ]"
-                          aria-label="Toggle Eraser"
+                          :aria-label="$t('handwritingCanvas.toggleEraser')"
                           :title="$t('handwritingCanvas.eraser')"
                           >
                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.338 3.019a4.5 4.5 0 015.145-1.043 4.49 4.49 0 013.06 3.06 4.5 4.5 0 01-1.043 5.145m-2.829-1.427l1.427 2.829a1.5 1.5 0 01-2.12 2.12l-2.83-1.426a1.5 1.5 0 01-2.122-2.121l1.427-2.83c.22-.438.514-.824.857-1.167l.008-.008a4.487 4.487 0 00-.23-.106 4.503 4.503 0 01-4.25-2.286 4.5 4.5 0 014.25-6.714 4.5 4.5 0 014.25 2.286c0 .437-.066.867-.19 1.273l.007.007a4.486 4.486 0 00-.002 3.94zm-.78 4.041a1.5 1.5 0 10-2.122-2.121 1.5 1.5 0 002.122 2.121zM6.857 9.809a.75.75 0 01.429-.429L10.5 8.121a.75.75 0 011.06 1.06l-1.258 3.221c.206.13.398.278.578.44l3.672-1.43a.75.75 0 11.665 1.7l-3.672 1.43c.162.18.314.372.44.578l3.221-1.258a.75.75 0 011.061 1.06l-1.257 3.22c-.13.206-.278.399-.44.578l1.43 3.672a.75.75 0 11-1.7 0l-1.43-3.672c-.18.162-.372.314-.578.44l1.258 3.221a.75.75 0 01-1.06 1.06l-3.22-1.257a.75.75 0 01-.43-.43l-3.22-1.258a.75.75 0 010-1.06l3.22-1.258zM12 10.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/></svg>

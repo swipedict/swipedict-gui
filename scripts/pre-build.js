@@ -65,6 +65,7 @@ async function generateBuildInfo() {
         fs.writeFileSync(outputPath, JSON.stringify(cicdData, null, 2));
 
         console.log(`✅ Generated cicd.json with version ${appVersion}`);
+        return cicdData;
         
     } catch (error) {
         console.error('❌ Error during pre-build script:', error);

@@ -31,6 +31,7 @@
                 {{ $t('srsFastReview.remainingCardsOfInitial', { count: displayedCardsSrs.length, initialCount: initialCardCount }) }}
                 <span v-if="newCardsShownInSession > 0"> | {{ $t('srsFastReview.newCardsInSession', { count: newCardsShownInSession }) }}</span>
                 </p>
+                <p class="hidden sm:block text-[11px] text-slate-400 dark:text-slate-500 text-center mt-0.5">{{ $t('srsFastReview.keyboardHint') }}</p>
             </div>
         </template>
         <template #empty-actions>
@@ -49,7 +50,7 @@
 
 
 <script setup lang="ts">
-import { ref, computed, onMounted, reactive, nextTick, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, reactive, nextTick, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import GenericWordListView from '@/components/GenericWordListView.vue';
@@ -326,6 +327,56 @@ async function loadSessionData() {
     } catch (error: any) { loadError.value = error.message || t("general.error");
     } finally { isLoadingInitialData.value = false; }
 }
+
+// --- Keyboard and controllers ---
+// Before the card is revealed, Enter/Space and Delete both reveal it; after, Enter/Space rates
+// "good" and Delete "again", so a controller's A and B buttons review a whole session. 1–4 give
+// the full scale. Arrows, Home/End and Escape stay with the list (choose a card, clear).
+const REVEAL_FACES = new Set<string>([FaceType.SRS_QUESTION, FaceType.HINT_DRAWING, FaceType.HINT_IMAGE]);
+const RATING_KEYS: Record<string, SrsRating> = { '1': 'again', '2': 'hard', '3': 'good', '4': 'easy' };
+const SRS_KEYS = new Set([' ', 'Enter', 'Backspace', 'Delete', 'p', 'o', ...Object.keys(RATING_KEYS)]);
+
+function handleSrsKeydown(e: KeyboardEvent) {
+    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+    const target = e.target as HTMLElement | null;
+    if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+    if (document.querySelector('[role="dialog"]')) return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (!SRS_KEYS.has(key)) return;
+
+    const list = genericListRef.value;
+    const wordId: string | null = list?.ensureKeyboardFocus() ?? null;
+    const item = wordId ? allDueSrsItems.value.find(i => i.srsInfo.wordId === wordId) : undefined;
+    const cardRef = wordId ? list.getManagedCardRef(wordId) : null;
+    if (!wordId || !item || !cardRef) return;
+    // Captured ahead of the list, which would otherwise run its own swipe mapping on these keys.
+    e.preventDefault();
+
+    const revealed = !REVEAL_FACES.has(cardRef.getCurrentFaceType());
+    if (key === 'p') {
+        playSoundForItem(item.wordEntry, 'target', revealed ? 'srs-answer' : 'srs-question');
+    } else if (key === 'o') {
+        router.push({ name: 'detail', params: { dictionaryPath: item.srsInfo.dictionaryPath, wordId } });
+    } else if (!revealed) {
+        if (key in RATING_KEYS) return; // rate only what has been seen
+        // What a tap on the question does: flip, and say the answer.
+        cardRef.commandFaceChange(FaceType.SRS_ANSWER, 'face-flip-3d');
+        playSoundForItem(item.wordEntry, 'target', 'srs-answer');
+    } else {
+        const rating = RATING_KEYS[key] ?? (key === ' ' || key === 'Enter' ? 'good' : 'again');
+        list.focusSuccessorOf(wordId);
+        void handleRateSrsCard(item.srsInfo, rating);
+    }
+}
+
+// Kept alive between visits: listen only while on screen, or a hidden review would rate cards.
+let listeningForKeys = false;
+function startKeys() { if (!listeningForKeys) { document.addEventListener('keydown', handleSrsKeydown, true); listeningForKeys = true; } }
+function stopKeys() { if (listeningForKeys) { document.removeEventListener('keydown', handleSrsKeydown, true); listeningForKeys = false; } }
+onMounted(startKeys);
+onActivated(startKeys);
+onDeactivated(stopKeys);
+onUnmounted(stopKeys);
 
 function goBack() { if (currentDictionaryPath.value) router.push({ name: 'topicSelection', params: { dictionaryPath: currentDictionaryPath.value } }); else router.push({ name: 'welcome' }); }
 

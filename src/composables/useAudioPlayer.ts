@@ -68,7 +68,7 @@ const onAudioError = (event: Event | string) => {
     }
 
     if (errorMessage && !errorMessage.includes('aborted')) {
-        emitter.emit('show-notification', { message: `Audio playback error: ${errorMessage}`, type: 'error' });
+        emitter.emit('show-notification', { message: i18n.global.t('audio.playbackError', { error: errorMessage }), type: 'error' });
     }
     cleanupCurrentAudio(false);
 };
@@ -111,7 +111,7 @@ function attemptTTSFallbackForActiveContext(): boolean {
         cleanupCurrentAudio(false);
         speakText(payload.textToSpeak!, bcp47Code);
     } else {
-        emitter.emit('show-notification', { message: `No audio or TTS for ${payload.langCode} available.`, type: 'error', duration: 2000 });
+        emitter.emit('show-notification', { message: i18n.global.t('audio.noAudioOrTts', { lang: payload.langCode }), type: 'error', duration: 2000 });
         cleanupCurrentAudio(false);
     }
     return true;
@@ -267,23 +267,23 @@ export async function clearAudioCache(): Promise<void> {
     try {
         await caches.delete(AUDIO_CACHE_NAME);
         console.log(`AudioPlayer: Cache "${AUDIO_CACHE_NAME}" deleted successfully.`);
-        emitter.emit('show-notification', { message: "Audio-Cache geleert.", type: 'success' });
+        emitter.emit('show-notification', { message: i18n.global.t('audio.cacheCleared'), type: 'success' });
     } catch (error: any) {
         console.error(`AudioPlayer: Failed to delete cache "${AUDIO_CACHE_NAME}":`, error);
-        emitter.emit('show-notification', { message: `Fehler beim Leeren des Audio-Caches: ${error.message}`, type: 'error' });
+        emitter.emit('show-notification', { message: i18n.global.t('audio.cacheClearError', { error: error.message }), type: 'error' });
     }
 }
 
 export async function prefetchTargetAudio(dictionaryPath: string): Promise<void> {
     if (isPrefetching.value) {
-        emitter.emit('show-notification', { message: "Prefetch läuft bereits.", type: 'error' });
+        emitter.emit('show-notification', { message: i18n.global.t('audio.prefetchRunning'), type: 'error' });
         return;
     }
     const appStore = useAppStore();
     const dictionaryStore = useDictionaryStore();
     const dictMeta = appStore.availableDictionaries.find(d => d.path === dictionaryPath);
     if (!dictMeta || !dictMeta.dictId) {
-        emitter.emit('show-notification', { message: `Wörterbuch-Metadaten für "${dictionaryPath}" nicht gefunden.`, type: 'error' });
+        emitter.emit('show-notification', { message: i18n.global.t('audio.dictionaryMetaMissing', { dictionary: dictionaryPath }), type: 'error' });
         return;
     }
 
@@ -308,7 +308,7 @@ export async function prefetchTargetAudio(dictionaryPath: string): Promise<void>
 
         prefetchTotal.value = audioUrlsToFetch.length;
         if (audioUrlsToFetch.length === 0) {
-            emitter.emit('show-notification', { message: "Keine Audio-Dateien zum Vorladen gefunden.", type: 'success' });
+            emitter.emit('show-notification', { message: i18n.global.t('audio.nothingToPrefetch'), type: 'success' });
             return;
         }
 

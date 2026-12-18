@@ -272,6 +272,6 @@ export async function exportDataForAnki(): Promise<{ success: boolean; message: 
         return { success: true, message: successMessage };
     } catch (error: any) {
         console.error("Anki Export: Process failed:", error);
-        return { success: false, message: `Anki Export fehlgeschlagen: ${error.message}` };
+        return { success: false, message: i18n.global.t('ankiExport.failed', { error: error.message }) };
     }
 }

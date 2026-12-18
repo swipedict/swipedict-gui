@@ -9,6 +9,7 @@ import { useSettingsStore } from './stores/settingsStore'
 import App from './App.vue'
 import router from './router'
 import i18n, { setLocale, DEFAULT_LOCALE, SUPPORT_LOCALES } from './i18n'
+import { startAppUpdates } from './services/appUpdate'
 
 // --- APP INITIALIZATION ---
 
@@ -76,6 +77,7 @@ async function initializeApp() {
     app.use(i18n);
 
     app.mount('#app');
+    startAppUpdates();
 }
 
 initializeApp();

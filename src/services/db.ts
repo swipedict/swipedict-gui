@@ -12,7 +12,8 @@ export interface CachedDictionaryIndex {
     fetchedAt: number;
 }
 
-/** One synthesised speech clip. Keyed by model, voice and text — see `ai/openAiTts.ts`. */
+/** One synthesised speech clip, from the removed OpenAI speech cache (ai/openAiTts.ts, dropped
+ *  2026-12-18). The table stays so existing databases keep opening; nothing writes it any more. */
 export interface TtsCacheEntry {
     id: string;
     audio: Blob;

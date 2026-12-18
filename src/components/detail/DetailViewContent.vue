@@ -204,7 +204,7 @@ function goBack() {
 
 async function updateWordState(newState: UserState) {
     if (dictionaryStore.currentDictionaryPath !== props.dictionaryPath) {
-        emitter.emit('show-notification', { message: "Wörterbuch nicht geladen...", type: 'error' }); return;
+        emitter.emit('show-notification', { message: t('detailView.dictionaryNotLoaded'), type: 'error' }); return;
     }
     if (isSavingState.value || newState === currentWordState.value) return;
     isSavingState.value = true;

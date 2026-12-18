@@ -1,4 +1,8 @@
 /// <reference types="vite/client" />
+/// <reference types="vite-plugin-pwa/client" />
+
+/** The build this bundle came from (set by vite.config.ts, same id as public/cicd.json). */
+declare const __APP_VERSION__: string;
 
 declare module '*.vue' {
   import type { DefineComponent } from 'vue'

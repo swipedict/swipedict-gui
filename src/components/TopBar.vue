@@ -102,7 +102,7 @@
           ></span>
         </button>
 
-        <button @click="toggleDarkMode" class="btn-icon" :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+        <button @click="toggleDarkMode" class="btn-icon" :title="isDark ? $t('topBar.lightMode') : $t('topBar.darkMode')">
           <SunIcon  v-if="isDark"  class="h-5 w-5" />
           <MoonIcon v-else         class="h-5 w-5" />
         </button>

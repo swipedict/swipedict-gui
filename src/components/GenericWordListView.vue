@@ -310,6 +310,17 @@ defineExpose({
   scrollToTop,
   focusFirstCard,
   getManagedCardRef: (id: string) => managedCardRefs[id],
+  /** For views with keys of their own (SRS review): the highlighted card, highlighting the first if none is. */
+  ensureKeyboardFocus: (): string | null => {
+    if (!keyboardFocusedId.value) moveKeyboardFocus(0);
+    return keyboardFocusedId.value;
+  },
+  /** Hands the highlight to the next card (or the previous at the end) before this one leaves the list. */
+  focusSuccessorOf: (id: string) => {
+    const ids = navigableIds();
+    const i = ids.indexOf(id);
+    keyboardFocusedId.value = ids[i + 1] ?? ids[i - 1] ?? null;
+  },
   forceScrollAttempt: () => infiniteScrollRef.value?.forceScrollAttempt(),
 });
 </script>

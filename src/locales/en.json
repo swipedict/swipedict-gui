@@ -22,7 +22,8 @@
     "search": "Search",
     "edit": "Edit",
     "confirm": "Confirm",
-    "indexLoadError": "Could not load index: {error}"
+    "indexLoadError": "Could not load index: {error}",
+    "createAccount": "Create a profile"
   },
   "languages": {
     "de": "German",
@@ -54,7 +55,14 @@
     "notificationImportError": "Error during import: {error}",
     "notificationImportValidationError": "Backup validation error: {error}",
     "notificationApiKeySaved": "{provider} API key saved.",
-    "notificationApiKeyRemoved": "{provider} API key removed."
+    "notificationApiKeyRemoved": "{provider} API key removed.",
+    "registerToSaveProgress": "Please create a profile to save your progress.",
+    "dictionaryContextMissing": "No dictionary selected.",
+    "dictionaryInvalid": "Invalid dictionary: {dictionary}",
+    "dictionaryNotFound": "Dictionary “{dictionary}” not found.",
+    "pageLoadError": "The page could not be loaded. Is the server reachable? Please reload.",
+    "navigationError": "Navigation error: {error}",
+    "feedbackSendError": "Could not send the feedback: {error}"
   },
   "sync": {
     "title": "Cloud Sync",
@@ -102,7 +110,9 @@
     "quickLookup": "Quick lookup",
     "checkDrive": "Check Google Drive for changes",
     "driveUpToDate": "Up to date with Google Drive.",
-    "driveCheckFailed": "Could not check Google Drive (sign-in cancelled or offline)."
+    "driveCheckFailed": "Could not check Google Drive (sign-in cancelled or offline).",
+    "lightMode": "Switch to light mode",
+    "darkMode": "Switch to dark mode"
   },
   "register": {
     "title": "Welcome!",
@@ -116,7 +126,10 @@
     "syncLabel": "Yes, I would like to sync to my Google drive (no access to other files).",
     "buttonText": "Let's Start!",
     "errorMinLength": "Please enter a valid name (at least 2 characters).",
-    "errorSaving": "Error saving:"
+    "errorSaving": "Error saving:",
+    "errorTerms": "Please accept the notice to continue.",
+    "errorLanguage": "Invalid language selected.",
+    "errorUnknown": "An unknown error occurred."
   },
   "welcome": {
     "title": "Welcome back, {name}!",
@@ -127,7 +140,9 @@
     "studyButton": "Study",
     "browseButton": "Browse",
     "userNotFound": "User not found. Please register.",
-    "registerLink": "Go to registration"
+    "registerLink": "Go to registration",
+    "subtitle": "Ready to expand your vocabulary?",
+    "guestText": "Create a free account to start tracking your progress and syncing your data across devices."
   },
   "userProfile": {
     "title": "My Profile",
@@ -147,7 +162,8 @@
     "dangerZone": "Danger Zone",
     "saveToDevice": "Save to Device",
     "backupToGoogleDrive": "Save to Google Drive",
-    "backupToGoogleDriveInProgress": "Saving to Drive..."
+    "backupToGoogleDriveInProgress": "Saving to Drive...",
+    "noDictionarySelected": "No dictionary selected."
   },
   "userSettings": {
     "title": "App Settings",
@@ -239,7 +255,11 @@
     "driveCurrent": "Google Drive is connected and holds nothing newer.",
     "driveNoBackup": "Google Drive is connected. No backup yet – back up with “Push” on the home page or with “Save to Google Drive” below.",
     "driveCheckFailed": "Could not check Google Drive: {error}",
-    "driveCheckAgain": "Check again"
+    "driveCheckAgain": "Check again",
+    "toggleDarkMode": "Toggle dark mode",
+    "darkModeLabel": "Dark mode",
+    "darkModeOn": "Dark mode is on",
+    "darkModeOff": "Light mode is on"
   },
   "about": {
     "title": "About SwipeDict & Legal",
@@ -295,7 +315,8 @@
     "permissionDenied": "Microphone permission denied",
     "ready": "Ready to record",
     "requestAccess": "Request microphone access",
-    "loadingAudio": "Loading saved audio..."
+    "loadingAudio": "Loading saved audio...",
+    "tooShort": "The recording was too short."
   },
   "cardOverlays": {
     "showDetails": "Show Details",
@@ -323,7 +344,9 @@
     "eraser": "Eraser",
     "clearCanvas": "Clear Canvas",
     "color": "Color:",
-    "stylusMouseOnly": "Pen/Mouse Only"
+    "stylusMouseOnly": "Pen/Mouse Only",
+    "toggleTouch": "Toggle touch input",
+    "toggleEraser": "Toggle eraser"
   },
   "imageEditor": {
     "title": "Crop & Adjust Image",
@@ -383,7 +406,11 @@
     "appVersion": "App Version",
     "installedDicts": "Installed Dictionary Versions",
     "dataAsOf": "Data as of:",
-    "noDictsLoaded": "No dictionaries loaded."
+    "noDictsLoaded": "No dictionaries loaded.",
+    "serverNewer": "New version {version} available.",
+    "updateNow": "Update now",
+    "reloadApp": "Reload app",
+    "reloadAppHint": "clears only the program cache; progress and settings stay."
   },
   "dictionarySelection": {
     "title": "Choose a Dictionary",
@@ -483,7 +510,8 @@
     "registerToProgress": "Create an account to save your progress, learn words and add notes!",
     "errorLoadingDict": "Error loading dictionary",
     "tryAgain": "Try again",
-    "changeDictionary": "Change Dictionary"
+    "changeDictionary": "Change Dictionary",
+    "noWordsInDict": "No words in this dictionary."
   },
   "detailView": {
     "loadingDetails": "Loading word details...",
@@ -558,7 +586,8 @@
     "etymologyLabel": "Etymology ({lang}):",
     "noteLabel": "Note:",
     "errorGeneric": "Error: {error}",
-    "versionInfo": "Dict Version: {wb} | Content Version: {content}"
+    "versionInfo": "Dict Version: {wb} | Content Version: {content}",
+    "dictionaryNotLoaded": "Dictionary not loaded …"
   },
   "srsFastReview": {
     "title": "SRS Fast Review",
@@ -572,7 +601,8 @@
     "toLearningSummary": "To Learning Summary",
     "leechDetected": "\"{word}\" keeps slipping — open it and add a drawing, image or recording to anchor it.",
     "repeatSoon": "\"{word}\" will come up again shortly.",
-    "rateError": "Rating failed: {error}"
+    "rateError": "Rating failed: {error}",
+    "keyboardHint": "Keys: Space reveals, then “good” · ⌫ “again” · 1–4 rate · P listen · O details"
   },
   "learningSummary": {
     "pageTitle": "Learning Progress",
@@ -646,11 +676,13 @@
   "audioPractice": {
     "clearSavedAudio": "Delete Saved Recording",
     "saveRecording": "Save Recording",
-    "noNewRecording": "No new recording to save."
+    "noNewRecording": "No new recording to save.",
+    "loadError": "Could not load the recording: {error}"
   },
   "srsCard": {
     "questionMissing": "Question missing",
-    "answerMissing": "Answer missing or invalid question configuration."
+    "answerMissing": "Answer missing or invalid question configuration.",
+    "noHint": "No hint available."
   },
   "customMedia": {
     "mediaSaved": "Media saved.",
@@ -670,7 +702,8 @@
     "userNotLoaded": "User information not loaded.",
     "gatherFailed": "Could not gather export data.",
     "noKeepWords": "No 'Keep' words found to export.",
-    "downloadFailed": "Download failed. Error: {error}"
+    "downloadFailed": "Download failed. Error: {error}",
+    "failed": "Anki export failed: {error}"
   },
   "backup": {
     "createError": "Error creating backup: {error}",
@@ -687,7 +720,8 @@
     "detailsMedia": "Media: {count} added (existing entries were not overwritten).",
     "importDone": "Import complete!",
     "importError": "Import error: {error}",
-    "incompatibleVersion": "Incompatible backup version. Expected one of: {expected}. Found: {found}."
+    "incompatibleVersion": "Incompatible backup version. Expected one of: {expected}. Found: {found}.",
+    "prepared": "Backup data prepared."
   },
   "audioDownload": {
     "downloadStart": "Starting audio download for {dict}...",
@@ -754,7 +788,6 @@
     "pause": "❚❚ Pause",
     "skipped": "{count} skipped",
     "skipHint": "Keyboard: Space = play/pause, ← → = previous/next word, ↑ = again, ↓ = skip. \"Skip\" drops the word from this session entirely, \"Next\" keeps it.",
-    "noKeyHint": "Without an OpenAI key the browser voice is used — often missing for Romanian.",
     "role": {
       "headword": "Word",
       "translation": "Translation",
@@ -850,7 +883,7 @@
   },
   "controller": {
     "zeemoteLabel": "Zeemote",
-    "zeemoteDescription": "Control SwipeDict with a Zeemote controller over Bluetooth. It presses the same keys as the keyboard shortcuts, so it works in the word list, explore mode and audio review.",
+    "zeemoteDescription": "Control SwipeDict with a Zeemote controller over Bluetooth. It presses the same keys as the keyboard shortcuts, so it works in the word list, explore mode, review and audio review.",
     "unsupported": "This browser cannot open a Bluetooth serial connection (Web Serial). Desktop Chrome 117 and later can, and so can recent Chrome versions for Android.",
     "connect": "Connect Zeemote",
     "disconnect": "Disconnect",
@@ -864,12 +897,12 @@
       "unsupported": "Not supported"
     },
     "mapStick": "Arrow keys: move between cards (repeats while held)",
-    "mapA": "Enter: keep the word",
-    "mapB": "Delete: ignore the word",
+    "mapA": "Enter: keep the word (review: reveal, then “good”)",
+    "mapB": "Delete: ignore the word (review: reveal, then “again”)",
     "mapC": "P: play the pronunciation",
     "mapD": "O: open details",
     "gamepadLabel": "Gamepad",
-    "gamepadDescription": "Any controller your device knows via Bluetooth or USB (Xbox, PlayStation, 8BitDo …), no driver needed. It presses the same keys as the keyboard shortcuts, so it works in the word list, explore and listening mode.",
+    "gamepadDescription": "Any controller your device knows via Bluetooth or USB (Xbox, PlayStation, 8BitDo …), no driver needed. It presses the same keys as the keyboard shortcuts, so it works in the word list, explore, review and listening mode.",
     "gamepadUnsupported": "This browser does not support gamepads.",
     "gamepadConnected": "Detected: {name}",
     "gamepadNone": "No gamepad detected",
@@ -918,5 +951,14 @@
     "done": "Done",
     "skipAndDone": "Continue without AI",
     "rerunLink": "Run the setup again (Google Drive, AI key)"
+  },
+  "audio": {
+    "playbackError": "Audio playback error: {error}",
+    "noAudioOrTts": "No recording or browser voice available for “{lang}”.",
+    "cacheCleared": "Audio cache cleared.",
+    "cacheClearError": "Could not clear the audio cache: {error}",
+    "prefetchRunning": "Prefetching is already running.",
+    "dictionaryMetaMissing": "Dictionary data for “{dictionary}” not found.",
+    "nothingToPrefetch": "No audio files to prefetch."
   }
 }

@@ -15,7 +15,7 @@
         <h1 class="text-xl sm:text-2xl font-heading font-bold text-slate-800 dark:text-white tracking-tight">
             {{ $t('welcome.title', { name: appStore.userName }) }}
         </h1>
-        <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">Ready to expand your vocabulary?</p>
+        <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">{{ $t('welcome.subtitle') }}</p>
       </section>
 
       <!-- 2. Quick Actions Grid -->
@@ -109,7 +109,7 @@
         </div>
         <div class="space-y-3 max-w-xs mx-auto">
             <h2 class="text-2xl font-bold text-slate-900 dark:text-white">{{ $t('welcome.userNotFound') }}</h2>
-            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">Create a free account to start tracking your progress and syncing your data across devices.</p>
+            <p class="text-slate-500 dark:text-slate-400 leading-relaxed">{{ $t('welcome.guestText') }}</p>
         </div>
          <RouterLink :to="{ name: 'register' }" class="btn-primary w-full max-w-xs justify-center flex items-center shadow-primary-500/30 text-lg">
             {{ $t('welcome.registerLink') }}

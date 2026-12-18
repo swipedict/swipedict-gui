@@ -1,6 +1,7 @@
 import { useAppStore } from '@/stores/appStore';
 import { API_ENDPOINT } from '@/config';
 import emitter from '@/services/emitter';
+import i18n from '@/i18n';
 
 export type FeedbackType = 'correction' | 'proposal';
 
@@ -86,12 +87,12 @@ export async function submitFeedback(payload: FeedbackPayload): Promise<{ succes
             throw new Error(result.message || 'Server returned an error.');
         }
         
-        emitter.emit('show-notification', { message: 'Vielen Dank für Ihren Vorschlag!', type: 'success' });
+        emitter.emit('show-notification', { message: i18n.global.t('app.notificationFeedbackSuccess'), type: 'success' });
         return { success: true, message: result.message };
 
     } catch (error: any) {
         console.error("FeedbackService Error:", error);
-        emitter.emit('show-notification', { message: `Fehler beim Senden des Feedbacks: ${error.message}`, type: 'error' });
+        emitter.emit('show-notification', { message: i18n.global.t('app.feedbackSendError', { error: error.message }), type: 'error' });
         return { success: false, message: error.message };
     }
 }

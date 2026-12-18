@@ -113,12 +113,12 @@ async function handleRegistration() {
     showError.value = true; return;
   }
   if (!eulaAccepted.value) {
-    saveError.value = "You must accept the terms to continue.";
+    saveError.value = t('register.errorTerms');
     return;
   }
   const localeToRegister = appStore.currentLocale;
   if (!localeToRegister || !SUPPORT_LOCALES.includes(localeToRegister)) {
-      saveError.value = "Invalid language selected.";
+      saveError.value = t('register.errorLanguage');
       return;
   }
   showError.value = false;
@@ -131,7 +131,7 @@ async function handleRegistration() {
     const redirectPath = route.query.redirect as string | undefined;
     router.replace({ name: 'setup', query: redirectPath ? { redirect: redirectPath } : {} });
   } catch (error: any) {
-    saveError.value = error.message || "An unknown error occurred.";
+    saveError.value = error.message || t('register.errorUnknown');
   } finally {
     isSaving.value = false;
   }

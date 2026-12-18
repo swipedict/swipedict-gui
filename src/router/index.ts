@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw, type RouteLocationNormalized } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
 import emitter from '@/services/emitter';
+import i18n from '@/i18n';
 
 function checkDictionaryContext(to: RouteLocationNormalized): boolean | { name: string } {
     const appStore = useAppStore();
@@ -9,7 +10,7 @@ function checkDictionaryContext(to: RouteLocationNormalized): boolean | { name: 
     if (!dictPath) {
         if (to.matched.some(record => record.meta?.requiresDictionaryPathInParams && !record.props && record.name !== 'root' && record.name !== 'notFound' && record.name !== 'dictionaryBrowserBase')) {
              console.warn(`Router Guard (checkDictionaryContext): Route ${String(to.name)} expects dictionaryPath, but it's missing. Redirecting to selection.`);
-             emitter.emit('show-notification', { message: "Wörterbuch-Kontext fehlt.", type: 'error', duration: 3000 });
+             emitter.emit('show-notification', { message: i18n.global.t('app.dictionaryContextMissing'), type: 'error', duration: 3000 });
              return { name: 'dictionarySelection' };
         }
         return true;
@@ -17,7 +18,7 @@ function checkDictionaryContext(to: RouteLocationNormalized): boolean | { name: 
 
     if (!appStore.availableDictionaries.some(d => d.path === dictPath)) {
         console.warn(`Router Guard (checkDictionaryContext): Invalid dictionary path "${dictPath}". Redirecting to selection.`);
-        emitter.emit('show-notification', { message: `Ungültiges Wörterbuch: ${dictPath}`, type: 'error', duration: 3000 });
+        emitter.emit('show-notification', { message: i18n.global.t('app.dictionaryInvalid', { dictionary: dictPath }), type: 'error', duration: 3000 });
         return { name: 'dictionarySelection' };
     }
 
@@ -46,7 +47,7 @@ const routes: Array<RouteRecordRaw> = [
             appStore.selectDictionary(dictPath);
             return { name: 'dictionaryBrowser', params: { dictionaryPath: dictPath }, replace: true };
         } else {
-            emitter.emit('show-notification', { message: `Wörterbuch '${dictPath}' nicht gefunden.`, type: 'error' });
+            emitter.emit('show-notification', { message: i18n.global.t('app.dictionaryNotFound', { dictionary: dictPath }), type: 'error' });
             return { name: 'dictionarySelection', replace: true };
         }
     }
@@ -255,9 +256,9 @@ router.beforeEach(async (to) => {
 router.onError((error, to, from) => {
     console.error("Vue Router - Global Error Handler:", error, { to, from });
     if (error.message.includes('Failed to fetch dynamically imported module') || error.message.includes('Unable to preload CSS')) {
-        emitter.emit('show-notification', { message: "Fehler beim Laden der Seite. Server nicht erreichbar? Bitte Seite neu laden.", type: 'error', duration: 10000 });
+        emitter.emit('show-notification', { message: i18n.global.t('app.pageLoadError'), type: 'error', duration: 10000 });
     } else {
-        emitter.emit('show-notification', { message: `Navigationsfehler: ${error.message}`, type: 'error', duration: 7000 });
+        emitter.emit('show-notification', { message: i18n.global.t('app.navigationError', { error: error.message }), type: 'error', duration: 7000 });
     }
 });
 

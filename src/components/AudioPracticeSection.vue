@@ -59,7 +59,7 @@
       }
     } catch (error: any) {
       console.error(`Error getting audio data URL for ${languageLabel}:`, error);
-      emitter.emit('show-notification', { message: `Fehler beim Abrufen der Aufnahme: ${error.message}`, type: 'error' });
+      emitter.emit('show-notification', { message: t('audioPractice.loadError', { error: error.message }), type: 'error' });
     }
   }
   </script>

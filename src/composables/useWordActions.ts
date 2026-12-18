@@ -5,6 +5,7 @@ import { playSoundForItem } from '@/composables/useWordAudio';
 import { WordListActions } from '@/types/cardConstants';
 import type { CardActionEventPayload } from '@/types/interactiveCard';
 import emitter from '@/services/emitter';
+import i18n from '@/i18n';
 
 /**
  * A composable that provides a centralized handler for all card actions from list views.
@@ -31,7 +32,7 @@ export function useWordActions() {
     const wordItem = dictionaryStore.masterList.find(w => w.id === wordId);
 
     if (!appStore.isUserRegistered) {
-      emitter.emit('show-notification', { message: 'Bitte registrieren Sie sich, um Ihren Fortschritt zu speichern.', type: 'error' });
+      emitter.emit('show-notification', { message: i18n.global.t('app.registerToSaveProgress'), type: 'error' });
       router.push({ name: 'register', query: { redirect: router.currentRoute.value.fullPath } });
       return;
     }

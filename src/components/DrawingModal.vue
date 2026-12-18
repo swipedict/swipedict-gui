@@ -12,7 +12,7 @@
           <!-- Header -->
           <div class="p-3 border-b bg-gray-50 flex justify-between items-center">
              <h2 :id="`modal-title-${uid}`" class="text-lg font-semibold text-gray-700">
-                 {{ $t('detailView.sections.handwriting', { word: wordHeadword }) }}
+                 {{ $t('detailView.sections.practiceWriting', { word: wordHeadword }) }}
               </h2>
             <button @click="closeModal" class="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-full" :aria-label="$t('general.close')">
               <XMarkIcon class="h-5 w-5" />
@@ -26,7 +26,7 @@
               {{ $t('general.loading') }}
             </div>
             <div v-else-if="drawingDataUrl" class="w-full h-full flex justify-center items-center">
-               <img :src="drawingDataUrl" :alt="$t('detailView.sections.handwriting', { word: '' })" class="max-w-full max-h-full object-contain" />
+               <img :src="drawingDataUrl" :alt="$t('detailView.sections.practiceWriting', { word: '' })" class="max-w-full max-h-full object-contain" />
             </div>
             <div v-else class="text-gray-400 italic text-center p-6">
               {{ $t('drawingModal.noDrawing') }}

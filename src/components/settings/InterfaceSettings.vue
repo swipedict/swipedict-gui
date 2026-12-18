@@ -20,14 +20,14 @@
                <span class="setting-label-main flex items-center gap-2">
                    <MoonIcon v-if="isDark" class="h-4 w-4" />
                    <SunIcon v-else class="h-4 w-4" />
-                   Dark Mode
+                   {{ $t('userSettings.darkModeLabel') }}
                </span>
                <div class="setting-description">
-                   {{ isDark ? 'Dark mode is active' : 'Light mode is active' }}
+                   {{ isDark ? $t('userSettings.darkModeOn') : $t('userSettings.darkModeOff') }}
                </div>
              </label>
              <button id="darkModeToggle" @click="toggleDarkMode" role="switch" :aria-checked="isDark" :class="isDark ? 'bg-indigo-600' : 'bg-gray-300'" class="toggle-switch" >
-                 <span class="sr-only">Toggle Dark Mode</span>
+                 <span class="sr-only">{{ $t('userSettings.toggleDarkMode') }}</span>
                  <span aria-hidden="true" :class="isDark ? 'translate-x-5' : 'translate-x-0'" class="toggle-knob"></span>
              </button>
          </div>

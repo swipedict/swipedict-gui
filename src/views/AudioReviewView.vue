@@ -56,8 +56,6 @@
         </p>
       </div>
 
-      <p v-if="!apiKey" class="text-xs text-center text-amber-600 dark:text-amber-400">{{ $t('audioReview.noKeyHint') }}</p>
-
       <!-- Laid out as a d-pad so the arrow keys map onto it without thinking. -->
       <div class="grid grid-cols-3 grid-rows-3 gap-2.5 max-w-md mx-auto">
         <button @click="again" class="col-start-2 row-start-1 py-4 rounded-xl text-white font-bold shadow transition bg-slate-600 hover:bg-slate-700">
@@ -97,7 +95,6 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { useAppStore } from '@/stores/appStore';
 import { db } from '@/services/db';
 import { isStrugglingCard } from '@/services/srsService';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
@@ -108,7 +105,6 @@ import PageHeader from '@/components/layout/PageHeader.vue';
 
 const props = defineProps<{ dictionaryPath: string }>();
 
-const appStore = useAppStore();
 const { ensureIndexLoaded } = useDictionaryIndexReady();
 
 /** Breathing room between clips — without it the word runs into its own translation. */
@@ -124,7 +120,6 @@ const isRunning = ref(false);
 const isFinished = ref(false);
 const skippedCount = ref(0);
 
-const apiKey = computed(() => appStore.apiKeys?.openai);
 const clipCount = computed(() => currentItem.value?.clips.length ?? 0);
 
 const player = createClipPlayer();
@@ -176,7 +171,7 @@ async function runFrom(index: number) {
             if (token !== runToken) return;
             clipIndex.value = i;
             currentClip.value = clips[i];
-            if (!await player.play(clips[i], apiKey.value)) return;
+            if (!await player.play(clips[i])) return;
             await sleep(GAP_MS);
         }
         index++;
