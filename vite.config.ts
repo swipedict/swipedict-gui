@@ -73,6 +73,11 @@ export default defineConfig(({ mode }) => ({
         ]
       },
       workbox: {
+        // A new release must take over at once, or appUpdate.ts never sees it "activated" and
+        // never reloads. The plugin sets these two itself for autoUpdate, but only while
+        // injectRegister is "auto"; with false they have to be spelled out.
+        skipWaiting: true,
+        clientsClaim: true,
         // Cache these assets for offline use
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
         // Don't cache the API requests via service worker (we handle that with IndexedDB)
