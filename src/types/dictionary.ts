@@ -14,7 +14,7 @@ export interface IndexEntry {
         headword: string;
         pronunciation?: string;
         genus?: GrammaticalGenus;
-        /** Root-relative audio path. In practice only the target side is voiced. */
+        /** Root-relative audio path. Set where the pair package has its own recordings (ms-de-ro). */
         audioUrl?: string;
     };
     target: {

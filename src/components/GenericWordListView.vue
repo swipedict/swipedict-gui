@@ -191,7 +191,7 @@ function scrollToTop() {
 }
 
 // --- KEYBOARD / HID CONTROLLER NAVIGATION -----------------------------------
-// A Bluetooth remote or a Zeemote behind a keyboard adapter shows up as a plain
+// A Bluetooth remote shows up as a plain
 // keyboard, so driving the list with keys is all that is needed to support one.
 // Arrows and PageUp/PageDown move a roving highlight; Enter/Space and
 // Backspace/Delete fire the same actions the right/left swipes do, resolved from

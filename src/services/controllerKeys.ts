@@ -1,5 +1,5 @@
 /**
- * Controllers (Zeemote, gamepads) drive the app by pressing the keys its keyboard shortcuts
+ * Game controllers (gamepadService.ts) drive the app by pressing the keys its keyboard shortcuts
  * already understand, so every view with shortcuts works from a controller without its own code.
  */
 

@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     detailViewDefaultVisibility: 'all',
     enableCloudSync: false,
     storyByMail: false,
+    audioReviewPause: 2,
 };
 
 export const useSettingsStore = defineStore('settings', () => {

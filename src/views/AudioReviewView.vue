@@ -21,7 +21,7 @@
       </button>
     </div>
 
-    <div v-else class="space-y-5">
+    <div v-else class="space-y-5" @click="releaseFocusAfterPointer">
       <!-- Progress through the session. -->
       <div>
         <div class="flex justify-between items-baseline text-xs text-gray-500 dark:text-slate-400 mb-1.5">
@@ -68,12 +68,17 @@
           <kbd class="block mt-0.5 text-[10px] font-normal opacity-70">←</kbd>
         </button>
 
+        <!-- While stepping by key this is "next line"; there is nothing to pause. -->
         <button
-          @click="togglePlay"
+          @click="primaryAction"
           class="col-start-2 row-start-2 py-4 rounded-xl text-white font-bold shadow transition"
-          :class="isRunning ? 'bg-rose-600 hover:bg-rose-700' : 'bg-green-600 hover:bg-green-700'"
+          :class="[
+            isRunning && !stepsByKey ? 'bg-rose-600 hover:bg-rose-700' : 'bg-green-600 hover:bg-green-700',
+            { 'ring-4 ring-green-300 dark:ring-green-400/60': isWaitingForKey },
+          ]"
         >
-          <span class="block text-lg">{{ isRunning ? '❚❚' : '▶' }}</span>
+          <span v-if="isRunning && stepsByKey" class="block text-sm leading-7">{{ $t('audioReview.continue') }}</span>
+          <span v-else class="block text-lg">{{ isRunning ? '❚❚' : '▶' }}</span>
           <kbd class="block mt-0.5 text-[10px] font-normal opacity-70">Space</kbd>
         </button>
 
@@ -88,13 +93,35 @@
         </button>
       </div>
 
+      <!-- Buttons, not a select: a focused select would swallow the Space that means "go on". -->
+      <div class="max-w-md mx-auto text-center">
+        <p id="pause-label" class="text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1.5">{{ $t('audioReview.pauseLabel') }}</p>
+        <div class="flex flex-wrap justify-center gap-1.5" role="group" aria-labelledby="pause-label">
+          <button
+            v-for="option in PAUSE_OPTIONS"
+            :key="option"
+            type="button"
+            @click="setPause(option)"
+            :aria-pressed="pause === option"
+            class="px-3 py-1.5 rounded-full border text-xs font-semibold transition"
+            :class="pause === option
+              ? 'bg-indigo-600 border-indigo-600 text-white'
+              : 'border-slate-300 dark:border-slate-600 text-gray-700 dark:text-slate-300 hover:border-indigo-400'"
+          >{{ pauseText(option) }}</button>
+        </div>
+        <p v-if="stepsByKey" class="mt-1.5 text-xs text-gray-500 dark:text-slate-400">{{ $t('audioReview.pauseKeyHint') }}</p>
+      </div>
+
       <p class="text-xs text-center text-gray-500 dark:text-slate-400 max-w-md mx-auto">{{ $t('audioReview.skipHint') }}</p>
     </div>
   </PageWrapper>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useSettingsStore } from '@/stores/settingsStore';
+import type { AudioReviewPause } from '@/types';
 import { db } from '@/services/db';
 import { isStrugglingCard } from '@/services/srsService';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
@@ -107,8 +134,23 @@ const props = defineProps<{ dictionaryPath: string }>();
 
 const { ensureIndexLoaded } = useDictionaryIndexReady();
 
-/** Breathing room between clips — without it the word runs into its own translation. */
-const GAP_MS = 550;
+const { t } = useI18n();
+const settingsStore = useSettingsStore();
+
+/** Silence after each line. Even the shortest keeps a word from running into its translation. */
+const PAUSE_OPTIONS: AudioReviewPause[] = [0.5, 2, 4, 8, 'key'];
+const pause = computed(() => settingsStore.settings.audioReviewPause);
+const stepsByKey = computed(() => pause.value === 'key');
+
+function setPause(option: AudioReviewPause) {
+    // Not updateSetting: its "settings saved" toast would pop up mid-session.
+    settingsStore.updateSettings({ audioReviewPause: option });
+}
+
+function pauseText(option: AudioReviewPause): string {
+    if (option === 'key') return t('audioReview.pauseKey');
+    return option < 1 ? t('audioReview.pauseShort') : t('audioReview.pauseSeconds', { seconds: option });
+}
 
 const isLoading = ref(true);
 const queue = ref<string[]>([]);
@@ -128,13 +170,51 @@ let runToken = 0;
 
 function halt() {
     runToken++;
+    clearTimeout(gapTimer);
+    armGap = null;
+    goOn = null;
+    isWaitingForKey.value = false;
     player.stop();
     isRunning.value = false;
 }
 
-function sleep(ms: number) {
-    return new Promise<void>(resolve => setTimeout(resolve, ms));
+/** Ends the line or the gap in progress. Null when there is nothing to end. */
+let goOn: (() => void) | null = null;
+/** (Re)starts the gap in progress with the current setting; null outside a gap. */
+let armGap: (() => void) | null = null;
+let gapTimer = 0;
+const isWaitingForKey = ref(false);
+
+/** Plays one line. Resolves true if the learner went on before it was over. */
+function playLine(clip: Clip): Promise<boolean> {
+    return new Promise(resolve => {
+        goOn = () => { player.stop(); resolve(true); };
+        player.play(clip).then(() => resolve(false));
+    });
 }
+
+/** The silence after a line: a timer, or open-ended until a key press calls goOn. */
+function gap(): Promise<void> {
+    return new Promise(resolve => {
+        const finish = () => {
+            clearTimeout(gapTimer);
+            armGap = null;
+            goOn = null;
+            isWaitingForKey.value = false;
+            resolve();
+        };
+        goOn = finish;
+        armGap = () => {
+            clearTimeout(gapTimer);
+            isWaitingForKey.value = pause.value === 'key';
+            if (pause.value !== 'key') gapTimer = window.setTimeout(finish, pause.value * 1000);
+        };
+        armGap();
+    });
+}
+
+// Changing the pause during one applies to it, so leaving "wait for a key" does not leave it stuck.
+watch(pause, () => armGap?.());
 
 /**
  * Reads the queue aloud from `index` onwards until it runs out or a control interrupts.
@@ -171,8 +251,12 @@ async function runFrom(index: number) {
             if (token !== runToken) return;
             clipIndex.value = i;
             currentClip.value = clips[i];
-            if (!await player.play(clips[i])) return;
-            await sleep(GAP_MS);
+            const wentOn = await playLine(clips[i]);
+            if (token !== runToken) return;
+            goOn = null;
+            const isLastLine = i === clips.length - 1 && index === queue.value.length - 1;
+            // Going on early already says "ready for the next line", so no gap on top.
+            if (!wentOn && !isLastLine) await gap();
         }
         index++;
     }
@@ -208,6 +292,19 @@ function togglePlay() {
     else runFrom(cursor.value);
 }
 
+/** A button clicked with the mouse keeps the focus, and Enter would then press it again instead
+ *  of going on. Clicks made from the keyboard have detail 0 and keep their focus. */
+function releaseFocusAfterPointer(event: MouseEvent) {
+    if (event.detail > 0) (document.activeElement as HTMLElement | null)?.blur();
+}
+
+/** The big middle button, Space, Enter and a controller's A: next line when stepping by key,
+ *  otherwise play/pause. */
+function primaryAction() {
+    if (isRunning.value && stepsByKey.value) goOn?.();
+    else togglePlay();
+}
+
 function restart() {
     isFinished.value = false;
     runFrom(0);
@@ -226,10 +323,14 @@ function onKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
     if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
     if (isLoading.value || isFinished.value || queue.value.length === 0) return;
+    // A real Enter on a focused button or link presses that. A controller's Enter cannot (it is
+    // synthetic), so there it always means the main action.
+    if (event.key === 'Enter' && event.isTrusted && target?.closest('a, button')) return;
 
     const action: Record<string, () => void> = {
-        ' ': togglePlay,
-        Spacebar: togglePlay,
+        ' ': primaryAction,
+        Spacebar: primaryAction,
+        Enter: primaryAction,
         ArrowLeft: previous,
         ArrowRight: next,
         ArrowUp: again,
@@ -239,14 +340,16 @@ function onKeydown(event: KeyboardEvent) {
         s: skip,
         S: skip,
         // p plays in the word lists too, so a controller's play button works on both pages.
-        p: togglePlay,
-        P: togglePlay,
+        p: primaryAction,
+        P: primaryAction,
     };
 
     const handler = action[event.key];
     if (!handler) return;
     // Space scrolls the page and the arrows move focus; both would fight the session.
     event.preventDefault();
+    // Holding the key down must not race through the lines or flicker between play and pause.
+    if (event.repeat && handler === primaryAction) return;
     handler();
 }
 

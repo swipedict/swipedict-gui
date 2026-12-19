@@ -794,7 +794,13 @@
       "translation": "Übersetzung",
       "example": "Beispiel",
       "exampleTranslation": "Beispiel (Übersetzung)"
-    }
+    },
+    "continue": "Weiter",
+    "pauseLabel": "Pause nach jeder Zeile",
+    "pauseShort": "Kurz",
+    "pauseSeconds": "{seconds} s",
+    "pauseKey": "Auf Taste warten",
+    "pauseKeyHint": "Leertaste, Enter, „Weiter“ oder die untere Taste am Gamepad (Xbox A) geht zur nächsten Zeile."
   },
   "conversation": {
     "pageTitle": "Sprechen üben",
@@ -892,20 +898,6 @@
     "clozeKeysHint": "Tastatur: 1–4 = Antwort, ↑ ↓ und Enter = auswählen, P = Satz anhören, Entf = weiß ich nicht."
   },
   "controller": {
-    "zeemoteLabel": "Zeemote",
-    "zeemoteDescription": "Steuere SwipeDict mit einem Zeemote-Controller über Bluetooth. Er drückt dieselben Tasten wie die Tastaturkürzel, funktioniert also in Wortliste, Erkunden, Wiederholung und Hörmodus.",
-    "unsupported": "Dieser Browser kann keine Bluetooth-Seriell-Verbindung öffnen (Web Serial). Das geht in Chrome am PC ab Version 117 und in neueren Chrome-Versionen für Android.",
-    "connect": "Zeemote verbinden",
-    "disconnect": "Trennen",
-    "pairHint": "Den Zeemote vorher in den Bluetooth-Einstellungen des Geräts koppeln und einschalten. Danach verbindet sich die App beim Start von selbst.",
-    "error": "Verbindung fehlgeschlagen: {error}",
-    "connectedToast": "Zeemote verbunden",
-    "status": {
-      "connected": "Verbunden",
-      "connecting": "Verbinde …",
-      "disconnected": "Nicht verbunden",
-      "unsupported": "Nicht unterstützt"
-    },
     "mapStick": "Pfeiltasten: Karte wechseln (hält man ihn, wiederholt er)",
     "mapA": "Enter: Wort behalten (Wiederholung: aufdecken, dann „gut“)",
     "mapB": "Entf: Wort ignorieren (Wiederholung: aufdecken, dann „nochmal“)",

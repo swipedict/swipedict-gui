@@ -79,7 +79,7 @@ export async function buildWordAudio(
         clips.push({ role: 'headword', text: entry.target.headword, lang: targetLang, audioUrl: entry.target.audioUrl });
     }
     if (entry.source?.headword) {
-        clips.push({ role: 'translation', text: entry.source.headword, lang: sourceLang });
+        clips.push({ role: 'translation', text: entry.source.headword, lang: sourceLang, audioUrl: entry.source.audioUrl });
     }
 
     try {

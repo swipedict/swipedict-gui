@@ -794,7 +794,13 @@
       "translation": "Translation",
       "example": "Example",
       "exampleTranslation": "Example (translation)"
-    }
+    },
+    "continue": "Go on",
+    "pauseLabel": "Pause after each line",
+    "pauseShort": "Short",
+    "pauseSeconds": "{seconds} s",
+    "pauseKey": "Wait for a key",
+    "pauseKeyHint": "Space, Enter, “Go on” or the bottom gamepad button (Xbox A) moves to the next line."
   },
   "conversation": {
     "pageTitle": "Speaking practice",
@@ -892,20 +898,6 @@
     "clozeKeysHint": "Keyboard: 1–4 = answer, ↑ ↓ and Enter = select, P = play sentence, Del = don't know."
   },
   "controller": {
-    "zeemoteLabel": "Zeemote",
-    "zeemoteDescription": "Control SwipeDict with a Zeemote controller over Bluetooth. It presses the same keys as the keyboard shortcuts, so it works in the word list, explore mode, review and audio review.",
-    "unsupported": "This browser cannot open a Bluetooth serial connection (Web Serial). Desktop Chrome 117 and later can, and so can recent Chrome versions for Android.",
-    "connect": "Connect Zeemote",
-    "disconnect": "Disconnect",
-    "pairHint": "Pair and switch on the Zeemote in the device's Bluetooth settings first. After that the app reconnects by itself on start.",
-    "error": "Connection failed: {error}",
-    "connectedToast": "Zeemote connected",
-    "status": {
-      "connected": "Connected",
-      "connecting": "Connecting …",
-      "disconnected": "Not connected",
-      "unsupported": "Not supported"
-    },
     "mapStick": "Arrow keys: move between cards (repeats while held)",
     "mapA": "Enter: keep the word (review: reveal, then “good”)",
     "mapB": "Delete: ignore the word (review: reveal, then “again”)",
