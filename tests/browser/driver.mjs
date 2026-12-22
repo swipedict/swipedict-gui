@@ -1,6 +1,7 @@
 /** A Chrome tab with a fresh profile, driven over the DevTools protocol, plus a simulated gamepad. */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -147,7 +148,9 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
       await send('Browser.close').catch(() => {});
       await Promise.race([exited, sleep(3000)]);
       chrome.kill();
-      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      // Windows may hold files of a Chrome that has just ended. A leftover folder is no failed check.
+      await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+        .catch(error => console.warn(`Temporary profile not deleted: ${error.message}`));
     },
   };
 
