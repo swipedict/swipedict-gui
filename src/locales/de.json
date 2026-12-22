@@ -522,12 +522,6 @@
     "generateImage": "Generate Image",
     "error": "AI Error: {error}"
   },
-  "audioPractice": {
-    "clearSavedAudio": "Gespeicherte Aufnahme löschen",
-    "saveRecording": "Save Recording",
-    "noNewRecording": "Keine neue Aufnahme zum Speichern.",
-    "loadError": "Fehler beim Abrufen der Aufnahme: {error}"
-  },
   "audioRecorder": {
     "stop": "Stopp",
     "record": "Aufnehmen",
@@ -549,9 +543,6 @@
     "ignoreWord": "Ignore Word",
     "keepWord": "Keep Word",
     "noHintAvailable": "Kein Hinweis verfügbar."
-  },
-  "drawingModal": {
-    "noDrawing": "Für dieses Wort ist keine Zeichnung gespeichert."
   },
   "filterDrawer": {
     "title": "Wörterbuch filtern",

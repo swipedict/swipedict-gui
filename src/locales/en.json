@@ -305,9 +305,6 @@
     "keepWord": "Keep Word",
     "noHintAvailable": "No hint available."
   },
-  "drawingModal": {
-    "noDrawing": "No drawing saved for this word."
-  },
   "filterDrawer": {
     "title": "Filter Dictionary",
     "close": "Close Filters",
@@ -629,12 +626,6 @@
     "generating": "Generating...",
     "generateImage": "Generate Image",
     "error": "AI Error: {error}"
-  },
-  "audioPractice": {
-    "clearSavedAudio": "Delete Saved Recording",
-    "saveRecording": "Save Recording",
-    "noNewRecording": "No new recording to save.",
-    "loadError": "Could not load the recording: {error}"
   },
   "srsCard": {
     "questionMissing": "Question missing",
