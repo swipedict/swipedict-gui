@@ -8,7 +8,7 @@
       </div>
       <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
         <button @click="restart" class="px-5 py-2.5 bg-violet-600 text-white rounded-lg shadow hover:bg-violet-700 text-sm font-semibold">
-          {{ $t('story.clozeAgain') }} <kbd class="ml-1 text-[10px] font-normal opacity-70">Enter</kbd>
+          {{ $t('story.clozeAgain') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" />
         </button>
         <button
           @click="emit('close')"
@@ -56,7 +56,7 @@
             class="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300 hover:text-violet-900 dark:hover:text-violet-100"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
-            {{ $t('story.clozeListen') }} <kbd class="text-[10px] font-normal opacity-70">P</kbd>
+            {{ $t('story.clozeListen') }} <KeyHint pad="x" keyboard="P" class="ml-0.5" />
           </button>
           <button
             type="button"
@@ -85,13 +85,13 @@
           type="button"
           @click="giveUp"
           class="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white"
-        >{{ $t('quiz.dontKnow') }}</button>
+        >{{ $t('quiz.dontKnow') }} <KeyHint pad="b" class="ml-1" /></button>
         <button
           v-else
           type="button"
           @click="next"
           class="px-6 py-2.5 bg-violet-600 text-white rounded-lg shadow hover:bg-violet-700 text-sm font-semibold"
-        >{{ $t('quiz.next') }} <kbd class="ml-1 text-[10px] font-normal opacity-70">Enter</kbd></button>
+        >{{ $t('quiz.next') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" /></button>
       </div>
 
       <p class="text-xs text-center text-gray-500 dark:text-slate-400 hidden sm:block">{{ $t('story.clozeKeysHint') }}</p>
@@ -102,6 +102,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import QuizOptions from '@/components/quiz/QuizOptions.vue';
+import KeyHint from '@/components/KeyHint.vue';
 import { useQuizKeys } from '@/composables/useQuizKeys';
 import { buildClozeQuestions, type ClozeQuestion } from '@/services/quiz/storyCloze';
 import { stripMarkers } from '@/services/ai/practiceTextUtils';

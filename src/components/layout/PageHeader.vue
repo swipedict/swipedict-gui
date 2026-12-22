@@ -23,6 +23,7 @@
         >
           <ChevronLeftIcon class="h-4 w-4" />
           <span>{{ backLabel }}</span>
+          <KeyHint pad="l" />
         </RouterLink>
         <button
           v-else
@@ -32,6 +33,7 @@
         >
           <ChevronLeftIcon class="h-4 w-4" />
           <span>{{ backLabel }}</span>
+          <KeyHint pad="l" />
         </button>
       </template>
       <div v-else style="min-width: 2.5rem;"></div>
@@ -52,6 +54,7 @@
 <script setup lang="ts">
 import { ChevronLeftIcon } from '@heroicons/vue/24/outline';
 import { RouterLink } from 'vue-router';
+import KeyHint from '@/components/KeyHint.vue';
 import type { RouteLocationRaw } from 'vue-router';
 
 const { backLabel = 'Zurück', hideBack = false } = defineProps<{

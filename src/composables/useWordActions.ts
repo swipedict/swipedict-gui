@@ -28,7 +28,7 @@ export function useWordActions() {
     getCardRef: (id: string) => any,
     onStateChange?: (wordId: string, newState: 'KEEP' | 'IGNORED') => void
   ) => {
-    const { action, wordId, interactionType } = payload;
+    const { action, wordId } = payload;
     const wordItem = dictionaryStore.masterList.find(w => w.id === wordId);
 
     if (!appStore.isUserRegistered) {

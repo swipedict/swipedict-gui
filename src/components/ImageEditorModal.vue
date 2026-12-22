@@ -50,7 +50,6 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { Cropper } from 'vue-advanced-cropper';
 import { ArrowPathIcon, CheckIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import 'vue-advanced-cropper/dist/style.css';
@@ -65,7 +64,6 @@ const emit = defineEmits<{
   (e: 'cancel'): void;
 }>();
 
-const { t } = useI18n();
 const cropperRef = ref<InstanceType<typeof Cropper> | null>(null);
 const rotation = ref(0);
 

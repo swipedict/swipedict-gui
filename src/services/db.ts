@@ -184,8 +184,6 @@ export async function getCachedDictionaryIndex(path: string): Promise<CachedDict
 export async function cacheDictionaryIndex(path: string, content: DictionaryIndexContent): Promise<void> {
     await db.cachedIndexes.put({ path, content, fetchedAt: Date.now() });
 }
-export async function getDictionaryIndexTimestamp(dictionaryPath: string): Promise<CachedDictionaryIndexTimestamp | undefined> { return await db.dictionaryIndexTimestamps.get(dictionaryPath); }
-export async function cacheDictionaryIndexTimestamp(dictionaryPath: string, serverLastUpdateTimestamp: number): Promise<void> { await db.dictionaryIndexTimestamps.put({ dictionaryPath, lastKnownServerUpdate: serverLastUpdateTimestamp }); }
 
 // --- User Progress ---
 
@@ -212,7 +210,6 @@ export async function saveMediaForWord(dictionaryPath: string, wordId: string, m
         await db.wordMedia.delete(wordId);
     }
 }
-export async function getAllMediaForDictionary(dictionaryPath: string): Promise<WordMediaData[]> { return await db.wordMedia.where('dictionaryPath').equals(dictionaryPath).toArray(); }
 
 // --- Spaced Repetition System (SRS) ---
 

@@ -1,0 +1,166 @@
+/** A Chrome tab with a fresh profile, driven over the DevTools protocol, plus a simulated gamepad. */
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
+const CHROME = [
+  process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium',
+].find(path => path && existsSync(path));
+
+/** Runs in the page before the app: replaces the real gamepads by one the checks control. */
+function fakeGamepad() {
+  const pads = [null, null, null, null];
+  let standard = false;
+  const STANDARD = { a: 0, b: 1, x: 2, y: 3, l: 4, r: 5, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+  // An 8BitDo pad on desktop: hardware numbers, d-pad as a hat on axis 9 (see controllerLayout.ts).
+  const RAW = { a: 0, b: 1, x: 3, y: 4, l: 6, r: 7, select: 10, start: 11 };
+  const HAT = { up: -1, right: -3 / 7, down: 1 / 7, left: 5 / 7 };
+  const HAT_RELEASED = 9 / 7;
+  navigator.getGamepads = () => pads;
+  const announce = (type, gamepad) => window.dispatchEvent(Object.assign(new Event(type), { gamepad }));
+  window.__pad = {
+    connect(id, mapping, standardOrder) {
+      standard = standardOrder;
+      pads[0] = {
+        id, mapping, index: 0, connected: true, timestamp: 0,
+        buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
+        axes: standard ? [0, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 0, 0, 0, HAT_RELEASED],
+      };
+      announce('gamepadconnected', pads[0]);
+    },
+    disconnect() {
+      const pad = pads[0];
+      pad.connected = false;
+      pads[0] = null;
+      announce('gamepaddisconnected', pad);
+    },
+    hold(name, down) {
+      const pad = pads[0];
+      if (!standard && name in HAT) pad.axes[9] = down ? HAT[name] : HAT_RELEASED;
+      else pad.buttons[(standard ? STANDARD : RAW)[name]] = { pressed: down, touched: down, value: Number(down) };
+    },
+  };
+}
+
+/** Opens the app on its welcome page with a newly registered German user. */
+export async function openApp(origin, { width = 390, height = 800, android = true } = {}) {
+  if (!CHROME) throw new Error('Chrome not found, set CHROME_PATH.');
+  const profile = mkdtempSync(join(tmpdir(), 'swipedict-test-'));
+  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--lang=de', 'about:blank'], { stdio: 'ignore' });
+  const exited = new Promise(resolve => chrome.once('exit', resolve));
+
+  async function waitFor(probe, what, ms = 15_000) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const value = await probe();
+      if (value) return value;
+      await sleep(50);
+    }
+    throw new Error(`Timed out waiting for ${what}`);
+  }
+  const portFile = join(profile, 'DevToolsActivePort');
+  const port = await waitFor(() => existsSync(portFile) && readFileSync(portFile, 'utf8').split('\n')[0], 'Chrome');
+  const target = await waitFor(async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'), 'a tab');
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise(resolve => { socket.onopen = resolve; });
+
+  let lastId = 0;
+  const pending = new Map();
+  const errors = [];
+  socket.onmessage = ({ data }) => {
+    const { id, result, error, method, params } = JSON.parse(data);
+    if (id) {
+      const { resolve, reject } = pending.get(id);
+      pending.delete(id);
+      if (error) reject(new Error(error.message)); else resolve(result);
+    } else if (method === 'Runtime.exceptionThrown') {
+      errors.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
+    } else if (method === 'Runtime.consoleAPICalled' && params.type === 'error') {
+      errors.push(params.args.map(arg => arg.value ?? arg.description).join(' ').slice(0, 300));
+    }
+  };
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    pending.set(++lastId, { resolve, reject });
+    socket.send(JSON.stringify({ id: lastId, method, params }));
+  });
+  await Promise.all([send('Page.enable'), send('Runtime.enable')]);
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  if (android) await send('Emulation.setUserAgentOverride', { userAgent: ANDROID });
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: android });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${fakeGamepad})()` });
+
+  /** Runs a function (or expression) in the page and returns its result. */
+  async function run(code, ...args) {
+    const expression = typeof code === 'function' ? `(${code})(...${JSON.stringify(args)})` : code;
+    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    return result.value;
+  }
+  // A page that is just being replaced throws; that only means "not yet".
+  const until = (code, what = code, ...args) => waitFor(() => run(code, ...args).catch(() => false), what);
+  const path = () => run('location.pathname');
+
+  const page = {
+    errors, run, until, path,
+    text: () => run(() => document.querySelector('.app-main-content')?.innerText ?? ''),
+    async go(to) {
+      await send('Page.navigate', { url: origin + to });
+      await until(() => document.readyState === 'complete' && !!document.querySelector('.app-main-content')?.innerText.trim(), to);
+      await sleep(600); // data, transitions
+    },
+    clickText: text => until(wanted => {
+      const button = [...document.querySelectorAll('button, a')].find(el => el.innerText.includes(wanted));
+      button?.click();
+      return !!button;
+    }, `a button "${text}"`, text),
+    async connectPad(id = '8BitDo Micro gamepad (Vendor: 2dc8 Product: 9020)', mapping = '') {
+      await run((...pad) => window.__pad.connect(...pad), id, mapping, android || mapping === 'standard');
+      await sleep(150);
+    },
+    disconnectPad: async () => { await run('__pad.disconnect()'); await sleep(150); },
+    hold: async (button, down) => { await run((...args) => window.__pad.hold(...args), button, down); await sleep(80); },
+    /** One press; `settle` is the time the app gets to react. */
+    async press(button, { ms = 60, settle = 250 } = {}) {
+      await page.hold(button, true);
+      await sleep(ms);
+      await page.hold(button, false);
+      await sleep(settle);
+    },
+    async pressUntilPath(button, wanted) {
+      await page.press(button, { settle: 0 });
+      await waitFor(async () => (await path().catch(() => '')).startsWith(wanted), `${wanted} after ${button}`, 5000).catch(() => {});
+      await sleep(600);
+      return path();
+    },
+    /** What the gamepad has highlighted: a word card, or a link or button. */
+    highlighted: () => run(() => (document.querySelector('li.word-list-item.kbd-focused h2, li.word-list-item.kbd-focused p') ?? document.querySelector('[data-pad-focus]'))?.innerText.trim().split('\n')[0] ?? ''),
+    async screenshot(name) {
+      const file = join(tmpdir(), `swipedict-${name}.png`);
+      writeFileSync(file, Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+      return file;
+    },
+    async close() {
+      await send('Browser.close').catch(() => {});
+      await Promise.race([exited, sleep(3000)]);
+      chrome.kill();
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    },
+  };
+
+  await page.go('/register');
+  await page.clickText('Verstanden');
+  await run(() => {
+    const name = document.querySelector('#username');
+    name.value = 'Test';
+    name.dispatchEvent(new Event('input'));
+    document.querySelector('#eula-checkbox').click();
+  });
+  await page.clickText('Loslegen');
+  await until(() => location.pathname === '/setup', 'the setup');
+  await page.go('/welcome');
+  return page;
+}

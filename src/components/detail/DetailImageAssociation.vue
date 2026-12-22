@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, useTemplateRef } from 'vue';
+import { ref, computed, watch, useTemplateRef, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/appStore';
 import { useCustomMediaStore } from '@/stores/customMediaStore';
@@ -111,10 +111,15 @@ function handleImageInput(imageObject: Blob | File | null) {
 }
 
 function handlePasteImage(event: ClipboardEvent) {
-    const items = event.clipboardData?.items; if (!items) return;
-    for (const item of items) { if (item.type.indexOf('image') !== -1) { const blob = item.getAsFile(); if (blob) { handleImageInput(blob); event.preventDefault(); return; } } }
-    imageError.value = t('detailView.image.errorNoClipboard');
+    // Pasted text belongs to whatever field it was pasted into.
+    const image = Array.from(event.clipboardData?.files ?? []).find(file => file.type.startsWith('image/'));
+    if (!image) return;
+    event.preventDefault();
+    handleImageInput(image);
 }
+// On the document: the drop zone never holds the focus, a click on it opens the file dialog.
+onMounted(() => document.addEventListener('paste', handlePasteImage));
+onUnmounted(() => document.removeEventListener('paste', handlePasteImage));
 
 function handleDropImage(event: DragEvent) {
     imageError.value = null; event.preventDefault();

@@ -13,6 +13,7 @@
         :aria-label="$t('cardOverlays.showDetails')"
       >
         <BookOpenIcon class="w-5 h-5 sm:w-6 sm:h-6" />
+        <KeyHint pad="r" class="card-pad-hint" />
       </div>
     </div>
 
@@ -48,6 +49,7 @@
     <div v-if="showActionButtons" class="absolute top-1.5 right-1.5 z-20 flex flex-col items-center gap-2 pointer-events-auto">
         <div v-if="showDetailsIcon" class="p-1.5 rounded-full text-gray-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-all duration-150 cursor-pointer" :title="$t('cardOverlays.showDetails')" @click.stop.prevent="handleBookIconClick" @mousedown.stop @touchstart.stop role="button" :aria-label="$t('cardOverlays.showDetails')">
             <BookOpenIcon class="w-5 h-5 sm:w-6 sm:h-6" />
+            <KeyHint pad="r" class="card-pad-hint" />
         </div>
         <div v-if="hasUserDrawing" class="p-1.5 rounded-full text-gray-500 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-all duration-150 cursor-pointer" :title="$t('cardOverlays.showDrawing')" @click.stop.prevent="handlePencilIconClick" @mousedown.stop @touchstart.stop role="button" :aria-label="$t('cardOverlays.showDrawing')">
             <PencilSquareIcon class="w-5 h-5 sm:w-6 sm:h-6" />
@@ -68,6 +70,7 @@
       class="absolute bottom-1.5 left-1.5 p-1.5 rounded-full text-gray-600 dark:text-slate-300 bg-gray-100 dark:bg-white/10 hover:bg-red-100 dark:hover:bg-red-900/50 hover:text-red-700 dark:hover:text-red-300 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-red-400 transition-all duration-150 cursor-pointer z-20 pointer-events-auto"
     >
       <XCircleIcon class="w-6 h-6" />
+      <KeyHint pad="b" class="card-pad-hint" />
     </button>
     
     <button
@@ -79,15 +82,16 @@
       class="absolute bottom-1.5 right-1.5 p-1.5 rounded-full text-gray-600 dark:text-slate-300 bg-gray-100 dark:bg-white/10 hover:bg-green-100 dark:hover:bg-green-900/50 hover:text-green-700 dark:hover:text-green-300 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-green-400 transition-all duration-150 cursor-pointer z-20 pointer-events-auto"
     >
       <CheckCircleIcon class="w-6 h-6" />
+      <KeyHint pad="a" class="card-pad-hint" />
     </button>
   </div>
 </template>
 
 <script setup lang="ts">
 import { inject } from 'vue';
-import { useI18n } from 'vue-i18n';
 import type { ComputedRef } from 'vue';
 import { BookOpenIcon, PencilSquareIcon, PhotoIcon, XCircleIcon, CheckCircleIcon } from '@heroicons/vue/24/solid';
+import KeyHint from '@/components/KeyHint.vue';
 import type { WordEntryWithMedia } from '@/types'; 
 import { WordItemInjectionKey, IsInSrsInjectionKey } from '@/types/interactiveCard';
 
@@ -98,7 +102,6 @@ const { showDetailsIcon = true, hasUserDrawing = false, hasUserImage = false, sh
   showActionButtons?: boolean;
 }>();
 
-const { t } = useI18n();
 
 const wordItem = inject<ComputedRef<WordEntryWithMedia>>(WordItemInjectionKey);
 const isInSrs = inject<ComputedRef<boolean>>(IsInSrsInjectionKey);

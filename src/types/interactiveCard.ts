@@ -1,5 +1,5 @@
 import type { FaceTypeKey } from './cardConstants';
-import type { WordEntry, SrsData, UserState } from '@/types';
+import type { WordEntry, SrsData } from '@/types';
 import type { InjectionKey, ComputedRef } from 'vue';
 
 export type CardInteractionType = 'tap' | 'swipe-left' | 'swipe-right' | 'long-press' | 'context-menu'; // Added new types

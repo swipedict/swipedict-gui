@@ -1,5 +1,4 @@
 {
-  "appName": "SwipeDict",
   "general": {
     "loading": "Laden...",
     "error": "Fehler",
@@ -8,7 +7,6 @@
     "back": "Zurück",
     "choose": "Wählen",
     "all": "Alle",
-    "welcome": "Willkommen",
     "or": "oder",
     "onlySuffix": "nur",
     "tryAgain": "Erneut versuchen",
@@ -18,9 +16,6 @@
     "submitting": "Sende...",
     "delete": "Löschen",
     "close": "Schließen",
-    "done": "Fertig",
-    "search": "Suchen",
-    "edit": "Bearbeiten",
     "confirm": "Bestätigen",
     "indexLoadError": "Index konnte nicht geladen werden: {error}",
     "createAccount": "Profil anlegen"
@@ -34,8 +29,6 @@
     "cookieConsentText": "Wir verwenden notwendige lokale Speichertechniken (localStorage, IndexedDB) für deinen Fortschritt und deine Einstellungen.",
     "cookieConsentLink": "Mehr erfahren (Datenschutz & Impressum)",
     "cookieConsentAccept": "Verstanden!",
-    "notificationErrorLoading": "Fehler beim Laden der Seite. Server nicht erreichbar? Bitte Seite neu laden.",
-    "notificationNavError": "Navigationsfehler: {error}",
     "notificationSettingsSaved": "Einstellungen gespeichert.",
     "notificationWelcome": "Willkommen, {name}!",
     "notificationProfileUpdated": "Profil aktualisiert.",
@@ -43,17 +36,11 @@
     "notificationRegistrationFailed": "Registrierung fehlgeschlagen: {error}",
     "notificationResetFailed": "Fehler beim Zurücksetzen: {error}",
     "notificationResetSuccess": "Alle lokalen Daten zurückgesetzt.",
-    "notificationAnkiExportSuccess": "Anki Export gestartet: {filename}",
-    "notificationAnkiExportFailed": "Anki Export fehlgeschlagen: {error}",
     "notificationGenericError": "Fehler: {error}",
     "notificationNoChanges": "Keine Änderungen zum Senden vorhanden.",
     "notificationFeedbackSuccess": "Vielen Dank für deinen Vorschlag!",
-    "notificationFeedbackError": "Fehler beim Senden des Feedbacks: {error}",
     "notificationBackupPrepared": "Backup-Download gestartet.",
     "notificationBackupError": "Fehler beim Erstellen des Backups: {error}",
-    "notificationImportSuccess": "Import abgeschlossen!",
-    "notificationImportError": "Fehler beim Import: {error}",
-    "notificationImportValidationError": "Fehler bei der Backup-Validierung: {error}",
     "notificationApiKeySaved": "{provider} API-Schlüssel gespeichert.",
     "notificationApiKeyRemoved": "{provider} API-Schlüssel entfernt.",
     "registerToSaveProgress": "Bitte leg ein Profil an, um deinen Fortschritt zu speichern.",
@@ -104,7 +91,6 @@
     "toHomepage": "Zur Startseite",
     "searchDictionary": "Wörterbuch durchsuchen: {dict}",
     "selectDictionary": "Wörterbuch wählen",
-    "appVersion": "App Version",
     "userProfile": "{name}'s Profil | Profil",
     "registerLogin": "Registrieren / Anmelden",
     "quickLookup": "Schnell nachschlagen",
@@ -123,7 +109,6 @@
     "languageLabel": "Bevorzugte Sprache der Benutzeroberfläche",
     "eulaLabel": "Mir ist klar, dass SwipeDict ein kostenloses Hobbyprojekt ohne Gewähr ist und die teils KI-erstellten Inhalte Fehler enthalten können ({link}).",
     "eulaLinkText": "Hinweise & Datenschutz",
-    "syncLabel": "Ja, ich möchte den Cloud-Sync mit meinem Google Drive Konto nutzen (kein Zugriff auf andere Dateien).",
     "buttonText": "Loslegen!",
     "errorMinLength": "Bitte gib einen gültigen Namen ein (mindestens 2 Zeichen).",
     "errorSaving": "Fehler beim Speichern:",
@@ -136,7 +121,6 @@
     "profileButton": "Profil & Daten",
     "aboutAndLegal": "Über & Rechtliches",
     "myDictionaries": "Meine Wörterbücher",
-    "selectDictionaryButton": "Wörterbuch wählen",
     "studyButton": "Lernen",
     "browseButton": "Nachschlagen",
     "userNotFound": "Benutzer nicht gefunden. Bitte registrieren.",
@@ -178,7 +162,6 @@
       "sync": "Synchronisierung",
       "controller": "Controller"
     },
-    "listDisplayTitle": "Anzeige in Wortliste",
     "initialListDisplayLabel": "Erstanzeige in Liste",
     "initialListDisplayDescription": "Legt fest, welche Sprache(n) initial auf der Wortkarte sichtbar sind.",
     "initialListDisplayOptions": {
@@ -200,13 +183,9 @@
     "preferUserAudioDescription_off": "AUS = Es wird immer versucht, die offizielle Aussprache (OGG/TTS) abzuspielen (Standard).",
     "disableTTSDescription_on": "AN = Wenn OGG-Audio fehlt/fehlschlägt, wird *kein* Text-to-Speech versucht.",
     "disableTTSDescription_off": "AUS = TTS wird als Fallback verwendet (Standard).",
-    "audioTitle": "Audio Wiedergabe",
     "playSoundLabel": "Bei Tap (Liste): Audio abspielen",
-    "playSoundDescription": "AN = Beim Tippen einer Karte in der Liste wird die Zielsprache vorgelesen (Eigene Aufnahme/OGG/TTS).<br> AUS = Kein Audio beim Tippen.",
     "preferUserAudioLabel": "Eigene Aufnahme bevorzugen (Übersichtsliste)",
-    "preferUserAudioDescription": "AN = Beim Tippen einer Karte in der Liste wird deine Aufnahme (Audio-Notiz) abgespielt, falls vorhanden (vor OGG/TTS).<br> AUS = Es wird immer versucht, die offizielle Aussprache (OGG/TTS) abzuspielen (Standard).",
     "disableTTSLabel": "TTS-Fallback deaktivieren",
-    "disableTTSDescription": "AN = Wenn OGG-Audio fehlt/fehlschlägt, wird *kein* Text-to-Speech versucht.<br> AUS = TTS wird als Fallback verwendet (Standard).",
     "languageSelectLabel": "Sprache der Benutzeroberfläche",
     "languageSelectDescription": "Ändert die Sprache der App-Menüs und Beschriftungen.",
     "srsSettingsTitle": "SRS Einstellungen",
@@ -271,9 +250,6 @@
     "applyUpdatesConfirm": "Möchtest du {count} Wörterbuch-Update(s) anwenden? Die lokale Liste wird überschrieben.",
     "noUpdatesFound": "Keine neuen Updates gefunden.",
     "errorCheckingUpdates": "Fehler beim Prüfen auf Updates: {error}",
-    "prefetchAudioTitle": "Audio für Zielsprache herunterladen (offline verfügbar machen)",
-    "prefetchButtonLabel": "Audio laden",
-    "prefetchInProgress": "Lade Audio für {dictName}...",
     "prefetchCancel": "Abbrechen",
     "authorPrefix": "von",
     "currentVersionTitle": "Aktuelle Version",
@@ -293,26 +269,21 @@
     "title": "Lernen",
     "subtitle": "Wähle eine Kartengruppe zum Üben",
     "studyByFilter": "oder nach Kategorie lernen:",
-    "dictionaryPrefix": "Wörterbuch",
     "backToDictionariesTitle": "Zurück zur Wörterbuchauswahl",
     "changeDictionary": "Wörterbuch wechseln",
     "loadingIndexAndSrs": "Lade Index & SRS Status...",
     "errorLoadingDictionary": "Fehler beim Laden des Wörterbuchs",
     "srsFastReview": {
       "title": "SRS-Wiederholung",
-      "loadingStatus": "Lade Status...",
       "cardsDue": "Fällige Karten",
       "noneDue": "Keine Karten fällig!",
-      "wellDone": "Sehr gut!",
       "checking": "Prüfe..."
     },
     "learningSummary": {
-      "title": "Zur Lernübersicht",
       "linkText": "Lernübersicht",
       "description": "Statistiken & Diagramme"
     },
     "allWords": "Alle Wörter",
-    "wordCount": "{count} Wort | {count} Wörter",
     "allWordsNew": "{count} neue Wörter",
     "noWordsOrTopicsFound": "Keine Wörter oder Themen im Index für '{dict}' gefunden.",
     "tryAgain": "Erneut versuchen",
@@ -330,14 +301,6 @@
   "dictionaryList": {
     "searchPlaceholder": "Suche in {source}/{target}...",
     "proposeWord": "Wort vorschlagen",
-    "showFilters": "Filter anzeigen",
-    "hideFilters": "Filter verbergen",
-    "filters": "Filter",
-    "activeFilters": "Aktive Filter:",
-    "reset": "Zurücksetzen",
-    "results": "{count} Ergebnis | {count} Ergebnisse",
-    "displayed": "({rendered} angezeigt)",
-    "loadingSrs": "(Lade SRS...)",
     "status": {
       "NONE": "Neu",
       "KEEP": "Behalten",
@@ -350,8 +313,6 @@
     },
     "displayMode": {
       "all": "Beide",
-      "source": "Quelle",
-      "target": "Ziel",
       "tooltip": "Ansicht umschalten (Alle / Nur Quelle / Nur Ziel)"
     },
     "noWordsForFilter": "Keine Wörter für aktuelle Filter gefunden.",
@@ -410,7 +371,6 @@
       "clearButton": "Bild löschen",
       "errorNotImage": "Nur Bilddateien sind erlaubt.",
       "errorReading": "Fehler beim Lesen der Bilddatei.",
-      "errorNoClipboard": "Kein Bild in der Zwischenablage gefunden.",
       "errorDrop": "Fehler beim Datei-Drop."
     },
     "handwriting": {
@@ -435,14 +395,12 @@
     "etymologyLabel": "Etymologie ({lang}):",
     "noteLabel": "Notiz:",
     "errorGeneric": "Fehler: {error}",
-    "versionInfo": "Wb-Version: {wb} | Inhalt-Version: {content}",
     "dictionaryNotLoaded": "Wörterbuch nicht geladen …"
   },
   "srsFastReview": {
     "title": "SRS-Wiederholung",
     "remainingCardsOfInitial": "{count} verbleibend (von {initialCount})",
     "newCardsInSession": "{count} neu",
-    "loadingDueCards": "Lade fällige Karten...",
     "errorLoadingSession": "Fehler beim Laden der SRS-Sitzung: {error}",
     "allSessionCardsDone": "Alle Karten für diese Sitzung abgeschlossen! Gut gemacht!",
     "noCardsDueOrNew": "Keine Karten zurzeit fällig oder für heute neu geplant.",
@@ -505,8 +463,6 @@
     "backToDetail": "Zurück zur Wortdetailansicht"
   },
   "externalSearch": {
-    "title": "Suche: {term}",
-    "openInNewTab": "In neuem Tab öffnen",
     "iframeFallback": "Dein Browser unterstützt keine iframes, oder die Zielseite blockiert die Einbettung.",
     "iframeFallbackLink": "Bitte klick hier, um die Suche in einem neuen Tab zu öffnen."
   },
@@ -724,13 +680,6 @@
     "incompatibleVersion": "Inkompatible Backup-Version. Erwartet eine der folgenden: {expected}. Gefunden: {found}.",
     "prepared": "Sicherung vorbereitet."
   },
-  "audioDownload": {
-    "downloadStart": "Starte Audio-Download für {dict}...",
-    "downloadDoneWithErrors": "Audio-Download abgeschlossen. {errors} Zielsprachen-Audio(s) fehlten/nicht geladen.",
-    "downloadDone": "Audio-Download der Zielsprachen-Audio für {dict} abgeschlossen.",
-    "downloadAborted": "Audio-Download abgebrochen.",
-    "downloadFailed": "Audio-Download fehlgeschlagen: {error}"
-  },
   "lookup": {
     "title": "Schnell nachschlagen",
     "placeholder": "Rumänisches oder deutsches Wort eingeben…",
@@ -785,8 +734,6 @@
     "again": "↻ Nochmal",
     "next": "Vor ▶",
     "skip": "Überspringen",
-    "play": "▶ Abspielen",
-    "pause": "❚❚ Pause",
     "skipped": "{count} übersprungen",
     "skipHint": "Tastatur: Leertaste = Start/Pause, ← → = Wort zurück/vor, ↑ = nochmal, ↓ = überspringen. „Überspringen\" nimmt das Wort für diese Sitzung ganz aus der Liste, „Vor\" behält es.",
     "role": {
@@ -800,7 +747,7 @@
     "pauseShort": "Kurz",
     "pauseSeconds": "{seconds} s",
     "pauseKey": "Auf Taste warten",
-    "pauseKeyHint": "Leertaste, Enter, „Weiter“ oder die untere Taste am Gamepad (Xbox A) geht zur nächsten Zeile."
+    "pauseKeyHint": "Leertaste, Enter, „Weiter“ oder A am Gamepad (PlayStation: ✕) geht zur nächsten Zeile."
   },
   "conversation": {
     "pageTitle": "Sprechen üben",
@@ -898,26 +845,48 @@
     "clozeKeysHint": "Tastatur: 1–4 = Antwort, ↑ ↓ und Enter = auswählen, P = Satz anhören, Entf = weiß ich nicht."
   },
   "controller": {
-    "mapStick": "Pfeiltasten: Karte wechseln (hält man ihn, wiederholt er)",
-    "mapA": "Enter: Wort behalten (Wiederholung: aufdecken, dann „gut“)",
-    "mapB": "Entf: Wort ignorieren (Wiederholung: aufdecken, dann „nochmal“)",
-    "mapC": "P: Aussprache abspielen",
-    "mapD": "O: Details öffnen",
     "gamepadLabel": "Gamepad",
-    "gamepadDescription": "Jeder Controller, den dein Gerät per Bluetooth oder USB kennt (Xbox, PlayStation, 8BitDo …), ganz ohne Treiber. Er drückt dieselben Tasten wie die Tastaturkürzel, funktioniert also in Wortliste, Erkunden, Wiederholung und Hörmodus.",
+    "gamepadDescription": "Jeder Controller, den dein Gerät per Bluetooth oder USB kennt (Xbox, PlayStation, 8BitDo …), ganz ohne Treiber. Beim 8BitDo Micro den Schalter auf D stellen.",
     "gamepadUnsupported": "Dieser Browser kennt keine Gamepads.",
     "gamepadConnected": "Erkannt: {name}",
     "gamepadNone": "Kein Gamepad erkannt",
-    "gamepadHint": "Gamepad verbinden und eine Taste drücken – erst dann meldet der Browser es. Dieser erste Druck löst nichts aus.",
-    "padMove": "Steuerkreuz / Stick",
-    "padBottom": "Taste unten (Xbox A, PS ✕)",
-    "padRight": "Taste rechts (Xbox B, PS ○)",
-    "padLeft": "Taste links (Xbox X, PS □)",
-    "padTop": "Taste oben (Xbox Y, PS △)",
-    "padSelect": "Select / Back",
-    "padStart": "Start",
-    "mapSelect": "Esc: schließen, aus den Details zurück",
-    "mapStart": "?: Tastenkürzel anzeigen"
+    "gamepadHint": "Gamepad verbinden und eine Taste drücken – erst dann meldet der Browser es, und oben in der Leiste erscheint ein Symbol. Dieser erste Druck löst nichts aus.",
+    "connectedToast": "{name} erkannt",
+    "topBarTitle": "{name}: Tastenbelegung",
+    "tryOut": "Zum Ausprobieren: Gedrückte Tasten leuchten hier auf. L, Select oder Start schließt.",
+    "letter": {
+      "move": "Steuerkreuz",
+      "a": "A",
+      "b": "B",
+      "x": "X",
+      "y": "Y",
+      "r": "R",
+      "l": "L",
+      "select": "Select",
+      "start": "Start"
+    },
+    "pad": {
+      "move": "Steuerkreuz / Stick",
+      "a": "Taste unten (Xbox A, PS ✕)",
+      "b": "Taste rechts (Xbox B, PS ○)",
+      "x": "Taste links (Xbox X, PS □)",
+      "y": "Taste oben (Xbox Y, PS △)",
+      "r": "Schulter rechts (RB, R1)",
+      "l": "Schulter links (LB, L1)",
+      "select": "Select / Back",
+      "start": "Start"
+    },
+    "action": {
+      "move": "Karte wählen, auf anderen Seiten Knöpfe und Links",
+      "a": "Wort behalten, Auswahl drücken (Wiederholung: aufdecken, dann „gut“)",
+      "b": "Wort ignorieren (Wiederholung: aufdecken, dann „nochmal“)",
+      "x": "Aussprache abspielen",
+      "y": "Details öffnen",
+      "r": "Hinein: Details oder gewählten Link öffnen",
+      "l": "Zurück, eine Seite nach außen",
+      "select": "Schließen, Auswahl aufheben",
+      "start": "Diese Übersicht"
+    }
   },
   "setup": {
     "stepOf": "Schritt {current} von {total}",
@@ -958,10 +927,7 @@
     "playbackError": "Fehler bei der Wiedergabe: {error}",
     "noAudioOrTts": "Keine Aufnahme und keine Browserstimme für „{lang}“ verfügbar.",
     "cacheCleared": "Audio-Cache geleert.",
-    "cacheClearError": "Fehler beim Leeren des Audio-Caches: {error}",
-    "prefetchRunning": "Das Vorladen läuft bereits.",
-    "dictionaryMetaMissing": "Wörterbuch-Daten für „{dictionary}“ nicht gefunden.",
-    "nothingToPrefetch": "Keine Audio-Dateien zum Vorladen gefunden."
+    "cacheClearError": "Fehler beim Leeren des Audio-Caches: {error}"
   },
   "quiz": {
     "progress": "Frage {current} von {total}",

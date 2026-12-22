@@ -44,7 +44,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Example, LearningTip, RelatedAntonym, WordDetail } from '@/types';
-import { useI18n } from 'vue-i18n';
 import TextPairDisplay from './TextPairDisplay.vue';
 
 type InfoItem = Example | LearningTip | RelatedAntonym;
@@ -58,7 +57,6 @@ const { items = [], type, wordId, dictionaryPath, wordDetail = null } = definePr
   wordDetail?: WordDetail | null;
 }>();
 
-const { t } = useI18n();
 
 const typeLabel = computed(() => {
     switch (type) {

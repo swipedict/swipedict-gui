@@ -20,7 +20,6 @@ export const WordListActions = {
   PLAY_SOUND_TARGET: 'PLAY_SOUND_TARGET',
   PLAY_SOUND_SOURCE: 'PLAY_SOUND_SOURCE',
 } as const;
-export type WordListActionKey = typeof WordListActions[keyof typeof WordListActions];
 
 // Standard Action Names for SRS cards
 export const SrsActions = {
@@ -36,4 +35,3 @@ export const SrsActions = {
   PLAY_SOUND_ANSWER_SOURCE: 'PLAY_SOUND_ANSWER_SOURCE',
   RATE_CARD: 'RATE_CARD',
 } as const;
-export type SrsActionKey = typeof SrsActions[keyof typeof SrsActions];

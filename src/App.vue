@@ -3,7 +3,6 @@
     <!-- TopBar is now the header of our grid -->
     <TopBar
       :selected-dictionary="appStore.selectedDictionary"
-      :topic-title="currentTopicTitle"
      />
 
     <!-- Main Content Area is the main part of our grid, and it is the only part that scrolls -->
@@ -34,6 +33,8 @@
        </div>
      </transition>
 
+      <ControllerHelp />
+
       <transition name="slide-up">
          <div
             v-if="showConsentBanner"
@@ -54,13 +55,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
-import { RouterView, useRoute, RouterLink } from 'vue-router';
+import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { RouterView, useRoute, useRouter, RouterLink } from 'vue-router';
 import { hasCookie, setCookie } from '@/utils/cookieUtils';
 import { useI18n } from 'vue-i18n';
 import TopBar from '@/components/TopBar.vue';
+import ControllerHelp from '@/components/ControllerHelp.vue';
 import emitter from '@/services/emitter';
-import { startGamepadSupport } from '@/services/gamepadService';
+import { startGamepadSupport, gamepadName } from '@/services/gamepadService';
 import type { NotificationPayload } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -75,22 +77,27 @@ const settingsStore = useSettingsStore();
 const dictionaryStore = useDictionaryStore();
 const notificationStore = useNotificationStore();
 const route = useRoute();
+const router = useRouter();
 const initialLoadComplete = ref(false);
 
 const showConsentBanner = ref(false);
-
-const currentTopicTitle = computed(() => {
-    const topicId = route.params.topicId as string | undefined;
-    if (!topicId || topicId.toLowerCase() === 'all') {
-        return topicId === 'all' ? t('general.all') : null; 
-    }
-    return topicId;
-});
 
 // Bridge emitter to store for backwards compatibility
 const showNotificationBridge = (payload: NotificationPayload) => {
   notificationStore.show(payload);
 };
+
+/** The gamepad's back button: one page out, but never out of the app. */
+function leavePage() {
+  if (['root', 'welcome', 'register', 'setup'].includes(String(route.name))) return;
+  // vue-router keeps the previous page of this app in history.state; a page opened directly has none.
+  if (router.options.history.state.back) router.back();
+  else router.push({ name: 'welcome' });
+}
+
+watch(gamepadName, (name, before) => {
+  if (name && !before) notificationStore.show({ message: t('controller.connectedToast', { name }), type: 'success', duration: 2500 });
+});
 
 async function performInitialSetup() {
     try {
@@ -130,7 +137,7 @@ onMounted(async () => {
   checkConsent();
   // Listen to legacy emitter events and pipe them to the store
   emitter.on('show-notification', showNotificationBridge);
-  startGamepadSupport();
+  startGamepadSupport(leavePage);
   
   if (route.name !== 'register' || appStore.isUserRegistered) {
     await performInitialSetup();

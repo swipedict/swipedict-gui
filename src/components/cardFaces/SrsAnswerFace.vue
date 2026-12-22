@@ -35,9 +35,9 @@
 
         <!-- Rating Buttons Area -->
         <div class="flex-shrink-0 pt-2 mt-2 border-t border-gray-200 flex justify-around gap-1 sm:gap-2">
-            <button @click="$emit('rate', 'again')" class="srs-button bg-red-100 text-red-700 hover:bg-red-200">{{ $t('srs.again') }}</button>
+            <button @click="$emit('rate', 'again')" class="srs-button bg-red-100 text-red-700 hover:bg-red-200">{{ $t('srs.again') }} <KeyHint pad="b" class="card-pad-hint" /></button>
             <button @click="$emit('rate', 'hard')" class="srs-button bg-orange-100 text-orange-700 hover:bg-orange-200">{{ $t('srs.hard') }}</button>
-            <button @click="$emit('rate', 'good')" class="srs-button bg-green-100 text-green-700 hover:bg-green-200">{{ $t('srs.good') }}</button>
+            <button @click="$emit('rate', 'good')" class="srs-button bg-green-100 text-green-700 hover:bg-green-200">{{ $t('srs.good') }} <KeyHint pad="a" class="card-pad-hint" /></button>
             <button @click="$emit('rate', 'easy')" class="srs-button bg-blue-100 text-blue-700 hover:bg-blue-200">{{ $t('srs.easy') }}</button>
         </div>
     </div>
@@ -45,15 +45,14 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue';
-import { useI18n } from 'vue-i18n';
 import type { ComputedRef } from 'vue';
+import KeyHint from '@/components/KeyHint.vue';
 import type { WordEntryWithMedia, SrsRating } from '@/types';
 import type { BaseFaceComponentProps } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
 
 const props = defineProps<BaseFaceComponentProps>();
 
-const { t } = useI18n();
 const wordItem = inject<ComputedRef<WordEntryWithMedia>>(WordItemInjectionKey);
 if (!wordItem) {
   throw new Error("SrsAnswerFace must be a descendant of a component that provides 'wordItem'");

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
-import { ref, computed, nextTick, watch } from 'vue';
-import type { IndexEntry, WordEntry, UserState, UserProgressMap, DictionaryIndexContent, DictionaryIndexFileMetadata, SrsData, CategorizedTags } from '@/types';
+import { ref, computed, watch } from 'vue';
+import type { IndexEntry, WordEntry, UserState, UserProgressMap, DictionaryIndexContent, DictionaryIndexFileMetadata, CategorizedTags } from '@/types';
 import {
     getProgressForDictionary, saveProgressForDictionary,
     getSrsData, saveSrsData, deleteSrsData, db,
@@ -11,9 +11,6 @@ import emitter from '@/services/emitter';
 import { useAppStore } from './appStore';
 import { BASE_SERVER_URL } from '@/config';
 import { normalizeSearchText } from '@/utils/textUtils'; 
-
-const INITIAL_LOAD_COUNT = 18;
-const LOAD_MORE_BATCH_SIZE = 12;
 
 let currentLoadController: AbortController | null = null;
 
@@ -26,15 +23,9 @@ export const useDictionaryStore = defineStore('dictionary', () => {
     const isLoadingIndex = ref(false);
     const dictionaryError = ref<string | null>(null);
     const userProgress = ref<UserProgressMap>({});
-    const currentTopicId = ref<string | null>(null);
-    const wordListFilterState = ref<UserState>('NONE');
-
     const srsWordIds = ref<Set<string>>(new Set());
     const isLoadingSrsIds = ref(false);
 
-    const renderedWordListCount = ref(INITIAL_LOAD_COUNT);
-    const isLoadingMore = ref(false);
-    
     const availableCategorizedTags = computed((): CategorizedTags => {
         const categories = new Map<string, Set<string>>();
         const simpleTags = new Set<string>();
@@ -76,27 +67,6 @@ export const useDictionaryStore = defineStore('dictionary', () => {
         return Array.from(partsOfSpeech).sort();
     });
 
-    const getWordList = computed<WordEntry[]>(() => {
-        let list = masterList.value;
-        const topicId = currentTopicId.value;
-        const topicIdLower: string = topicId?.toLowerCase() ?? '';
-
-        if (topicId && topicIdLower !== 'all') {
-            if (topicIdLower.startsWith('pos:')) {
-                return list.filter(entry => entry.part_of_speech === topicIdLower.split(':')[1] && entry.metadata.state === wordListFilterState.value);
-            }
-            list = list.filter(entry => entry.tags?.some(tag => tag.toLowerCase() === topicIdLower));
-        }
-        return list.filter(word => word.metadata.state === wordListFilterState.value);
-    });
-    
-    const getRenderedWordList = computed(() => getWordList.value.slice(0, renderedWordListCount.value));
-    const allWordListRendered = computed(() => getWordList.value.length > 0 && renderedWordListCount.value >= getWordList.value.length);
-    
-    const keepCount = computed(() => masterList.value.filter(w => w.metadata.state === 'KEEP').length);
-    const ignoredCount = computed(() => masterList.value.filter(w => w.metadata.state === 'IGNORED').length);
-    const totalWordsInCurrentDict = computed(() => masterList.value.length);
-
     const _processAndSetIndexData = (indexContent: DictionaryIndexContent, path: string) => {
         currentDictionaryMeta.value = indexContent.metadata;
         masterList.value = indexContent.entries.map((entry: IndexEntry) => ({
@@ -104,7 +74,6 @@ export const useDictionaryStore = defineStore('dictionary', () => {
             metadata: { state: userProgress.value[entry.id] || 'NONE', dictionaryPath: path },
             normalizedSearch: `${normalizeSearchText(entry.source.headword)}|${normalizeSearchText(entry.target.headword)}`
         }));
-        resetRenderedCount('wordList');
     };
 
     async function loadSrsWordIdsForCurrentDictionary() {
@@ -152,8 +121,6 @@ export const useDictionaryStore = defineStore('dictionary', () => {
             masterList.value = [];
             userProgress.value = {};
             srsWordIds.value.clear();
-            currentTopicId.value = null;
-            wordListFilterState.value = 'NONE';
         }
         currentDictionaryPath.value = path;
 
@@ -225,37 +192,6 @@ export const useDictionaryStore = defineStore('dictionary', () => {
         return _currentLoadPromise;
     }
 
-    function setTopicFilter(topicId: string | null) {
-        const newTopicId = topicId || 'all';
-        if (currentTopicId.value !== newTopicId) {
-            currentTopicId.value = newTopicId;
-            resetRenderedCount('wordList');
-        }
-    }
-
-    function setWordListFilterState(state: UserState) {
-        if (wordListFilterState.value !== state) {
-            wordListFilterState.value = state;
-            resetRenderedCount('wordList');
-        }
-    }
-
-    function resetRenderedCount(viewType: 'wordList') {
-        isLoadingMore.value = false;
-        if (viewType === 'wordList') {
-            renderedWordListCount.value = INITIAL_LOAD_COUNT;
-        }
-    }
-
-    function loadMoreWords(viewType: 'wordList', batchSize = LOAD_MORE_BATCH_SIZE) {
-        if (isLoadingMore.value || allWordListRendered.value) return;
-        isLoadingMore.value = true;
-        setTimeout(() => {
-            renderedWordListCount.value = Math.min(renderedWordListCount.value + batchSize, getWordList.value.length);
-            isLoadingMore.value = false;
-        }, 50);
-    }
-
     async function updateWordState(payload: { id: string, newState: UserState }) {
         if (!currentDictionaryPath.value) return;
         const { id, newState } = payload;
@@ -296,7 +232,7 @@ export const useDictionaryStore = defineStore('dictionary', () => {
     }
 
     function $reset() { 
-        masterList.value = []; currentDictionaryPath.value = null; currentDictionaryMeta.value = null; isLoadingIndex.value = false; dictionaryError.value = null; userProgress.value = {}; currentTopicId.value = null; wordListFilterState.value = 'NONE'; renderedWordListCount.value = INITIAL_LOAD_COUNT; isLoadingMore.value = false; srsWordIds.value.clear(); isLoadingSrsIds.value = false; 
+        masterList.value = []; currentDictionaryPath.value = null; currentDictionaryMeta.value = null; isLoadingIndex.value = false; dictionaryError.value = null; userProgress.value = {}; srsWordIds.value.clear(); isLoadingSrsIds.value = false; 
     }
     
     watch(() => useAppStore().selectedDictionaryPath, (newPath, oldPath) => {
@@ -308,13 +244,8 @@ export const useDictionaryStore = defineStore('dictionary', () => {
     });
 
     return {
-        masterList, currentDictionaryPath, currentDictionaryMeta, isLoadingIndex, dictionaryError, isLoadingMore, userProgress, 
-        currentTopicId, wordListFilterState, renderedWordListCount,
-        srsWordIds, isLoadingSrsIds,
-        availableCategorizedTags, availablePartsOfSpeech, getWordList, getRenderedWordList, allWordListRendered, keepCount, ignoredCount, totalWordsInCurrentDict,
-        loadDictionaryIndex, updateWordState, getFilenameForWord, $reset,
-        setTopicFilter, setWordListFilterState,
-        loadMoreWords, resetRenderedCount, loadSrsWordIdsForCurrentDictionary,
-        normalizeSearchText 
+        masterList, currentDictionaryPath, currentDictionaryMeta, isLoadingIndex, dictionaryError, userProgress,
+        srsWordIds, isLoadingSrsIds, availableCategorizedTags, availablePartsOfSpeech,
+        loadDictionaryIndex, updateWordState, getFilenameForWord, loadSrsWordIdsForCurrentDictionary, $reset,
     };
 });

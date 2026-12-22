@@ -71,7 +71,6 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, useTemplateRef } from 'vue';
-import type { Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MicrophoneIcon, StopIcon, PlayCircleIcon, TrashIcon } from '@heroicons/vue/20/solid';
 import type { AudioRecorderInstance } from '@/types';

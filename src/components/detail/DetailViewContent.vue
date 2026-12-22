@@ -1,5 +1,5 @@
 <template>
-    <div ref="detailViewRoot" class="w-full overflow-hidden bg-white dark:bg-[#0d0d26] dark:border dark:border-slate-700/60 rounded-lg shadow-lg dark:shadow-none p-3 sm:p-4 md:p-6 relative">
+    <div class="w-full overflow-hidden bg-white dark:bg-[#0d0d26] dark:border dark:border-slate-700/60 rounded-lg shadow-lg dark:shadow-none p-3 sm:p-4 md:p-6 relative">
        <!-- Loading Indicator & Error States -->
        <div v-if="isLoadingPageData" class="absolute inset-0 bg-white/75 dark:bg-[#0d0d26]/80 flex items-center justify-center z-20 rounded-lg">
            <div class="text-center">
@@ -31,6 +31,7 @@
             <button @click="goBack" class="flex-shrink-0 text-blue-600 dark:text-blue-400 hover:underline flex items-center text-sm -ml-2 p-1 rounded-full hover:bg-blue-50 dark:hover:bg-blue-900/30">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5 mr-0.5"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" /></svg>
                 {{ $t('detailView.backButton') }}
+                <KeyHint pad="l" class="ml-1.5" />
             </button>
             <div class="flex-grow"></div>
             <div class="flex items-center justify-end flex-wrap gap-x-3 gap-y-2 min-w-0">
@@ -103,15 +104,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, toRefs, useTemplateRef } from 'vue';
+import { ref, watch, computed, toRefs, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter, RouterLink } from 'vue-router';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
-import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
-import { useCustomMediaStore } from '@/stores/customMediaStore';
 import { useWordDetail } from '@/composables/useWordDetail';
-import type { UserState, WordDetail, WordMediaData, AudioManifestItem } from '@/types';
+import type { UserState, WordDetail, AudioManifestItem } from '@/types';
 import LanguageDetailCard from '@/components/LanguageDetailCard.vue';
 import CollapsibleSection from '@/components/CollapsibleSection.vue';
 import WordInfoSection from '@/components/WordInfoSection.vue';
@@ -123,6 +122,7 @@ import DetailHandwriting from './DetailHandwriting.vue';
 import DetailUserAudio from './DetailUserAudio.vue';
 import DetailUserTextNote from './DetailUserTextNote.vue';
 import DetailImageAssociation from './DetailImageAssociation.vue';
+import KeyHint from '@/components/KeyHint.vue';
 import FeedbackEditorModal from '@/components/FeedbackEditorModal.vue';
 import TextPairDisplay from '@/components/TextPairDisplay.vue';
 import DetailSensesSection from './DetailSensesSection.vue';
@@ -135,10 +135,7 @@ const props = defineProps<{ dictionaryPath: string; wordId: string }>();
 const { t } = useI18n();
 const router = useRouter();
 const dictionaryStore = useDictionaryStore();
-const appStore = useAppStore();
 const settingsStore = useSettingsStore();
-const customMediaStore = useCustomMediaStore();
-const detailViewRoot = useTemplateRef('detailViewRoot');
 
 const { dictionaryPath, wordId } = toRefs(props);
 const { 
@@ -305,6 +302,17 @@ function playEtymologyAudio(languageType: 'source' | 'target') {
         wordId: props.wordId
     });
 }
+
+// P plays the word here as it does in the lists, for keyboards and gamepads.
+function handleKeydown(event: KeyboardEvent) {
+    if (event.key.toLowerCase() !== 'p' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+    if ((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.querySelector('[role="dialog"]')) return;
+    event.preventDefault();
+    playHeadwordAudio('target');
+}
+onMounted(() => document.addEventListener('keydown', handleKeydown));
+onUnmounted(() => document.removeEventListener('keydown', handleKeydown));
 
 function hasContent(arr: any[] | undefined): boolean { return Array.isArray(arr) && arr.length > 0; }
 </script>

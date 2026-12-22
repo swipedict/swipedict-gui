@@ -129,7 +129,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
-import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
 import { 
@@ -143,7 +142,6 @@ import {
 } from '@heroicons/vue/24/outline';
 import SyncStatus from '@/components/SyncStatus.vue';
 
-const { t } = useI18n();
 const appStore = useAppStore();
 
 const isLoading = computed(() => !appStore.checkedInitialUserStatus || !appStore.globalIndexLoaded);

@@ -11,7 +11,6 @@
         <transition name="drawer-slide">
             <div
                 v-if="isOpen"
-                ref="drawerPanel"
                 class="fixed inset-y-0 right-0 z-[2001] w-full max-w-sm bg-white dark:bg-surface-900 shadow-xl flex flex-col"
                 role="dialog"
                 aria-modal="true"
@@ -99,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { watch, reactive, onMounted, onUnmounted, computed, useTemplateRef } from 'vue';
+import { watch, reactive, onMounted, onUnmounted, computed } from 'vue';
 import { XMarkIcon } from '@heroicons/vue/24/outline';
 import { useI18n } from 'vue-i18n';
 import type { UserState, SrsFilterMode, CategorizedTags } from '@/types';
@@ -124,7 +123,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const drawerPanel = useTemplateRef('drawerPanel');
 
 // Temporary filters within the drawer
 const tempFilters = reactive<FilterValues>({

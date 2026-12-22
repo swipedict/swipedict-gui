@@ -1,4 +1,4 @@
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
+import { ref, computed, onUnmounted, nextTick } from 'vue';
 import type { Ref, ComputedRef } from 'vue';
 
 interface SwipeOptions {

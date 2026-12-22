@@ -37,11 +37,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useSettingsStore } from '@/stores/settingsStore';
 import SettingsGroup from './SettingsGroup.vue';
 
-const { t } = useI18n();
 const settingsStore = useSettingsStore();
 
 const playSoundSetting = computed(() => settingsStore.settings?.playSoundOnTap ?? true);

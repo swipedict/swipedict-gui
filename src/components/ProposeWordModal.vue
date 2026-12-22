@@ -70,9 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
-import emitter from '@/services/emitter';
 
 const props = defineProps<{
     show: boolean;
@@ -85,7 +83,6 @@ const emit = defineEmits<{
     (e: 'submit', payload: { sourceText: string; targetText: string; notes: string }): void;
 }>();
 
-const { t } = useI18n();
 
 const sourceText = ref('');
 const targetText = ref('');

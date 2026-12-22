@@ -1,4 +1,4 @@
-import { db, getSrsData, saveSrsData, markCardAsIntroduced } from './db';
+import { getSrsData, saveSrsData, markCardAsIntroduced } from './db';
 import type { SrsData } from '@/types';
 import {
     MIN_EASE_FACTOR,
@@ -6,7 +6,7 @@ import {
     LEARNING_STEPS_MINUTES,
     INITIAL_INTERVAL_DAYS,
     EASY_BONUS,
-    HARD_PENALTY,
+    HARD_INTERVAL_FACTOR,
     LEECH_THRESHOLD,
     STRUGGLING_EASE_THRESHOLD
 } from './srsConstants';
@@ -80,7 +80,6 @@ function calculateNextSrsState(currentData: SrsData, rating: 'again' | 'hard' | 
     }
     // --- Review Phase ---
     else if (newData.state === 'review') {
-        let easeMultiplier = 1.0;
         let easeAdjustment = 0;
 
         if (rating === 'again') {
@@ -104,7 +103,7 @@ function calculateNextSrsState(currentData: SrsData, rating: 'again' | 'hard' | 
             // Calculate next interval based on previous interval, ease, and potentially bonus for easy/penalty for hard
              if (rating === 'hard') {
                  // Next interval is slightly longer than previous, but less than 'good'
-                 newData.interval = Math.max(newData.interval + 1, newData.interval * 1.2); // SM-2 hard interval
+                 newData.interval = Math.max(newData.interval + 1, newData.interval * HARD_INTERVAL_FACTOR);
              } else if (rating === 'good') {
                  newData.interval = Math.max(newData.interval + 1, newData.interval * newData.easeFactor);
              } else { // Easy

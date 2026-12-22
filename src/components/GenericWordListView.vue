@@ -79,7 +79,6 @@
 <script setup lang="ts" generic="T extends WordEntry">
 import { ref, reactive, computed, onMounted, onBeforeUnmount, onActivated, onDeactivated } from 'vue';
 import type { FaceTypeKey } from '@/types';
-import { useI18n } from 'vue-i18n';
 import ManagedWordCard from '@/components/ManagedWordCard.vue';
 import InfiniteScroll from '@/components/InfiniteScroll.vue';
 import CardSkeleton from '@/components/skeletons/CardSkeleton.vue'; // IMPORT SKELETON
@@ -141,7 +140,6 @@ const emit = defineEmits<{
   (e: 'request-hint', payload: CardHintRequestPayload): void;
 }>();
 
-const { t } = useI18n();
 const customMediaStore = useCustomMediaStore();
 const infiniteScrollRef = ref<any>(null) // generic component: InstanceType<> cannot express it;
 const managedCardRefs = reactive<Record<string, InstanceType<typeof ManagedWordCard> | null>>({});
@@ -270,6 +268,8 @@ function handleGlobalKeydown(e: KeyboardEvent) {
   if (isTypingTarget(e.target)) return;
   // Let an open drawer or modal keep the keyboard to itself.
   if (document.querySelector('[role="dialog"]')) return;
+  // Nothing to move through: leave the keys to a gamepad's highlight, which reaches the buttons.
+  if (e.key !== 'Escape' && !navigableEls().length) return;
 
   switch (e.key) {
     case 'ArrowRight': case 'ArrowDown': case 'PageDown': moveKeyboardFocus(1); break;

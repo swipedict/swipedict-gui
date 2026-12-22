@@ -8,7 +8,6 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#6366f1">
     <meta name="msapplication-TileColor" content="#6366f1">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#6366f1">
     <meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#06061a">
@@ -19,16 +18,6 @@
         var t = localStorage.getItem('theme');
         if (t === 'light') document.documentElement.classList.remove('dark');
         // default is dark (class already on <html>)
-      })();
-    </script>
-
-    <!-- GitHub Pages SPA: restore path from redirect query param -->
-    <script>
-      (function(){
-        var p = window.location.search.match(/[?&]p=([^&]*)/);
-        if (p) {
-          window.history.replaceState(null, null, decodeURIComponent(p[1]) + window.location.hash);
-        }
       })();
     </script>
 

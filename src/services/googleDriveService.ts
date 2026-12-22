@@ -1,5 +1,4 @@
-import { exportFullState, importStateFromZip, type ImportProgressCallback } from './stateService';
-import emitter from './emitter';
+import { exportFullState } from './stateService';
 import type { StateExportManifest } from '@/types';
 import JSZip from 'jszip';
 import { clearUnsyncedChanges } from './db';

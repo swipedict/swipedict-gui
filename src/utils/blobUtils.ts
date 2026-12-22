@@ -1,3 +1,24 @@
+/** First bytes of the formats the app stores: pictures, drawings and recordings. */
+const SIGNATURES: ReadonlyArray<[offset: number, bytes: string, mimeType: string]> = [
+    [0, '\x89PNG', 'image/png'],
+    [0, '\xff\xd8\xff', 'image/jpeg'],
+    [0, 'GIF8', 'image/gif'],
+    [8, 'WEBP', 'image/webp'],
+    [8, 'WAVE', 'audio/wav'],
+    [0, 'OggS', 'audio/ogg'],
+    [0, '\x1aE\xdf\xa3', 'audio/webm'],
+    [4, 'ftyp', 'audio/mp4'],
+    [0, 'ID3', 'audio/mpeg'],
+    [0, '\xff\xfb', 'audio/mpeg'],
+    [0, '<svg', 'image/svg+xml'],
+];
+
+/** The type a file's content shows, or null. A zip keeps names but no types. */
+export function detectMimeType(bytes: Uint8Array): string | null {
+    const start = String.fromCharCode(...bytes.subarray(0, 16));
+    return SIGNATURES.find(([offset, signature]) => start.startsWith(signature, offset))?.[2] ?? null;
+}
+
 /**
  * Converts a Data URL string into a Blob object and extracts the file extension.
  *
@@ -21,7 +42,12 @@ export function dataUrlToBlob(dataUrl: string): { blob: Blob; extension: string;
             return null;
         }
 
-        const mimeType = metaMatch[1].toLowerCase(); // Standardize to lowercase
+        const byteCharacters = atob(base64Data);
+        const byteArray = Uint8Array.from(byteCharacters, character => character.charCodeAt(0));
+
+        let mimeType = metaMatch[1].toLowerCase(); // Standardize to lowercase
+        // Media restored from a backup before 2026-12-22 was stored without its type.
+        if (mimeType === 'application/octet-stream') mimeType = detectMimeType(byteArray) ?? mimeType;
         let extension = 'bin';
 
         // Prioritize Opus detection
@@ -60,12 +86,6 @@ export function dataUrlToBlob(dataUrl: string): { blob: Blob; extension: string;
             }
         }
 
-        const byteCharacters = atob(base64Data);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-        }
-        const byteArray = new Uint8Array(byteNumbers);
         const blob = new Blob([byteArray], { type: mimeType });
 
         return { blob, extension, mimeType };

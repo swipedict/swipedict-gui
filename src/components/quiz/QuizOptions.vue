@@ -14,7 +14,7 @@
         :class="isAnswered && i === correctIndex
           ? 'bg-green-600 text-white'
           : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'"
-      >{{ i + 1 }}</kbd>
+      ><PadIcon v-if="gamepadName && !isAnswered && i === highlightIndex" control="a" /><template v-else>{{ i + 1 }}</template></kbd>
       <span :lang="lang">{{ option }}</span>
     </button>
   </div>
@@ -22,6 +22,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import PadIcon from '@/components/PadIcon.vue';
+import { gamepadName } from '@/services/gamepadService';
 
 /**
  * Four answers to pick from, shared by the listening quiz and the story cloze. Numbered, so

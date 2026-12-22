@@ -50,7 +50,7 @@
 
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, reactive, nextTick, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, onActivated, onDeactivated, nextTick, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import GenericWordListView from '@/components/GenericWordListView.vue';
@@ -63,7 +63,7 @@ import { getDueSrsCardsForSession } from '@/services/db';
 import * as srsService from '@/services/srsService';
 import { playSoundForItem } from '@/composables/useWordAudio';
 import type { WordEntry, SrsRating, SrsData } from '@/types';
-import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload, FaceTypeKey } from '@/types/interactiveCard';
+import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload } from '@/types/interactiveCard';
 import emitter from '@/services/emitter';
 
 defineOptions({

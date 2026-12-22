@@ -57,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';

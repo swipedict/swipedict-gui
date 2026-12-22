@@ -32,7 +32,7 @@ import { useSwipeInteraction } from '@/composables/useSwipeInteraction';
 import type { CardFaceConfig, FaceInteractionConfig, InteractionRequestPayload } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
 import { WordListActions, FaceType } from '@/types/cardConstants';
-import type { WordEntryWithMedia, WordMediaData } from '@/types';
+import type { WordEntryWithMedia } from '@/types';
 import CardShellOverlays from './CardShellOverlays.vue';
 import { useCustomMediaStore } from '@/stores/customMediaStore';
 
@@ -139,7 +139,7 @@ const {
     maxRotation: swipeMaxRotation,
     longPressDelay: longPressDelay
   },
-  (event, diffX) => { // onSwipeLeft
+  (_event, diffX) => { // onSwipeLeft
     const action = interactionsForActiveFace?.swipeLeft;
     if (action) {
       emit('interaction-request', {
@@ -151,7 +151,7 @@ const {
       });
     }
   },
-  (event, diffX) => { // onSwipeRight
+  (_event, diffX) => { // onSwipeRight
     const action = interactionsForActiveFace?.swipeRight;
     if (action) {
       emit('interaction-request', {
@@ -163,7 +163,7 @@ const {
       });
     }
   },
-  (event) => { // onClick
+  () => { // onClick
     const action = interactionsForActiveFace?.tap;
     if (action) {
       emit('interaction-request', {
@@ -174,7 +174,7 @@ const {
       });
     }
   },
-  (event) => { // onLongPress
+  () => { // onLongPress
     const action = interactionsForActiveFace?.longPress || interactionsForActiveFace?.tap;
     if (action) {
          emit('interaction-request', {

@@ -85,6 +85,18 @@
           <MagnifyingGlassIcon class="h-5 w-5" />
         </RouterLink>
 
+        <!-- Shows up with the gamepad: the browser reports one after its first button press. -->
+        <button
+          v-if="gamepadName"
+          @click="isControllerHelpOpen = true"
+          class="btn-icon relative"
+          :title="$t('controller.topBarTitle', { name: gamepadName })"
+          :aria-label="$t('controller.topBarTitle', { name: gamepadName })"
+        >
+          <GamepadIcon class="h-5 w-5" />
+          <span class="absolute top-1.5 right-1 block h-2 w-2 rounded-full bg-green-500 ring-2 ring-white dark:ring-[#06061a]" aria-hidden="true"></span>
+        </button>
+
         <!-- Drive check. Hidden unless cloud sync is on, since it would otherwise do nothing.
              The dot marks a remote change waiting; it clears once you pull or push. -->
         <button
@@ -131,6 +143,8 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 import { UserIcon, SunIcon, MoonIcon, MagnifyingGlassIcon, ArrowPathIcon } from '@heroicons/vue/24/outline';
+import GamepadIcon from '@/components/GamepadIcon.vue';
+import { gamepadName, isControllerHelpOpen } from '@/services/gamepadService';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useSyncStore } from '@/stores/syncStore';
@@ -139,9 +153,8 @@ import emitter from '@/services/emitter';
 import type { DictionaryMeta } from '@/types';
 import { useTheme } from '@/composables/useTheme';
 
-const { selectedDictionary = undefined, topicTitle = null } = defineProps<{
+const { selectedDictionary = undefined } = defineProps<{
     selectedDictionary?: DictionaryMeta;
-    topicTitle?: string | null;
 }>();
 
 const { t } = useI18n();

@@ -2,43 +2,69 @@
  * Any gamepad the browser sees (Bluetooth or USB: Xbox, PlayStation, 8BitDo, …) as a keyboard,
  * through the Gamepad API. Android and Windows need no driver for these.
  *
- * Buttons are taken by position, not by label: Nintendo-style pads print A where Xbox prints B.
- * With the browser's "standard" layout:
- *
  *     d-pad / left stick → arrow keys (repeating while held)
- *     bottom (Xbox A, PS ✕) → Enter (keep)       right (Xbox B, PS ○) → Delete (ignore)
- *     left (Xbox X, PS □)   → p (play)           top (Xbox Y, PS △)   → o (open details)
- *     Select / Back         → Escape (close, back from details)
- *     Start                 → ? (shortcut help)
+ *     A (bottom on Xbox) → Enter (keep)       B (right on Xbox) → Delete (ignore)
+ *     X (left on Xbox)   → p (play)           Y (top on Xbox)   → o (open details)
+ *     R / RB             → into: details of the highlighted card, or the highlighted link
+ *     L / LB             → back: one page out, or closes the dialog
+ *     Select             → Escape             Start             → what the buttons do
+ *
+ * On pages without shortcuts the arrows move a highlight between links and buttons and Enter
+ * presses it (controllerFocus.ts). Which button number is which: controllerLayout.ts.
  *
  * Browsers reveal a gamepad only after one of its buttons is pressed while the page is open;
- * that first press only wakes it up and does nothing else.
+ * that first press only wakes it up: the top bar then shows it and nothing else happens.
  */
-import { ref } from 'vue';
-import { sendKey, stickDirection, createDirectionRepeater } from './controllerKeys';
-
-const STICK_THRESHOLD = 0.5;
-const BUTTON_KEYS: ReadonlyArray<[button: number, key: string]> = [
-    [0, 'Enter'], [1, 'Delete'], [2, 'p'], [3, 'o'], [8, 'Escape'], [9, '?'],
-];
-const DPAD_KEYS: ReadonlyArray<[button: number, key: string]> = [
-    [12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'],
-];
+import { ref, shallowRef } from 'vue';
+import { sendKey, createDirectionRepeater } from './controllerKeys';
+import { hasNintendoLetters, readButtons, readDirection, readableGamepadName, type PadButton, type PadControl } from './controllerLayout';
+import { closeDialog, moveHighlight, openDialog, pressHighlighted } from './controllerFocus';
 
 export const isGamepadSupported = typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
 /** Name of the gamepad in use; null until the browser reports one. */
 export const gamepadName = ref<string | null>(null);
+/** True where the letters are Nintendo's (8BitDo): the button help then names letters, not positions. */
+export const gamepadHasNintendoLetters = ref(false);
+/** What is held right now, for the button help to light up. */
+export const heldControls = shallowRef<ReadonlySet<PadControl>>(new Set());
+/** The button help. While it is open the buttons can be tried out: they do nothing else. */
+export const isControllerHelpOpen = ref(false);
 
-/** Chrome: "8BitDo Micro gamepad (STANDARD GAMEPAD Vendor: 2dc8 …)", Firefox: "2dc8-9020-8BitDo …". */
-export function readableGamepadName(id: string): string {
-    const name = id.replace(/\s*\([^)]*\)\s*$/, '').replace(/^[0-9a-f]{1,4}-[0-9a-f]{1,4}-/i, '').trim();
-    return name || id;
-}
-
-const previousButtons = new Map<number, boolean[]>();
-const direction = createDirectionRepeater();
+const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+const previousButtons = new Map<number, Set<PadButton>>();
+const direction = createDirectionRepeater(key => sendKey(key, () => moveHighlight(key)));
+let leavePage: () => void = () => {};
 let frame: number | null = null;
 let started = false;
+
+function escapeOr(action: () => void) {
+    const dialog = openDialog();
+    if (dialog) closeDialog(dialog, () => sendKey('Escape'));
+    else action();
+}
+
+const ACTIONS: Record<PadButton, () => void> = {
+    a: () => sendKey('Enter', () => pressHighlighted() || moveHighlight('ArrowDown')),
+    b: () => sendKey('Delete'),
+    x: () => sendKey('p'),
+    y: () => sendKey('o'),
+    r: () => sendKey('o', pressHighlighted),
+    l: () => escapeOr(leavePage),
+    select: () => escapeOr(() => sendKey('Escape')),
+    start: () => { isControllerHelpOpen.value = true; },
+};
+const CLOSES_HELP: ReadonlySet<PadButton> = new Set(['l', 'select', 'start']);
+
+function press(button: PadButton) {
+    if (!isControllerHelpOpen.value) ACTIONS[button]();
+    else if (CLOSES_HELP.has(button)) isControllerHelpOpen.value = false;
+}
+
+function showHeld(controls: Set<PadControl>) {
+    const shown = heldControls.value;
+    if (controls.size === shown.size && [...controls].every(control => shown.has(control))) return;
+    heldControls.value = controls;
+}
 
 function poll() {
     frame = null;
@@ -46,32 +72,41 @@ function poll() {
     if (pads.length === 0) {
         direction.stop();
         previousButtons.clear();
+        showHeld(new Set());
         gamepadName.value = null;
         return; // the next gamepadconnected event starts polling again
     }
     gamepadName.value = readableGamepadName(pads[0].id);
+    gamepadHasNintendoLetters.value = hasNintendoLetters(pads[0]);
 
-    let held: string | null = null;
+    let heldDirection: string | null = null;
+    const held = new Set<PadControl>();
+    const newlyPressed: PadButton[] = [];
     for (const pad of pads) {
-        const pressed = pad.buttons.map(button => button.pressed);
+        const buttons = readButtons(pad, isAndroid);
         const before = previousButtons.get(pad.index);
-        previousButtons.set(pad.index, pressed);
+        previousButtons.set(pad.index, buttons);
+        buttons.forEach(button => held.add(button));
         if (!before) continue; // the press that revealed the pad
-        // Only a press fires: holding a button must not keep a word over and over.
-        for (const [button, key] of BUTTON_KEYS) if (pressed[button] && !before[button]) sendKey(key);
-        held ??= DPAD_KEYS.find(([button]) => pressed[button])?.[1]
-            ?? stickDirection(pad.axes[0] ?? 0, pad.axes[1] ?? 0, STICK_THRESHOLD);
+        // Only a press counts: holding a button must not keep a word over and over.
+        for (const button of buttons) if (!before.has(button)) newlyPressed.push(button);
+        heldDirection ??= readDirection(pad, isAndroid);
     }
-    direction.hold(held);
+    if (heldDirection) held.add('move');
+    showHeld(held);
+    direction.hold(isControllerHelpOpen.value ? null : heldDirection);
+    // Last, so that a handler that throws cannot stop the polling.
     frame = requestAnimationFrame(poll);
+    newlyPressed.forEach(press);
 }
 
 function startPolling() {
     if (frame === null) frame = requestAnimationFrame(poll);
 }
 
-/** Called once on app start. Costs nothing until a gamepad shows up. */
-export function startGamepadSupport() {
+/** Called once on app start with what "back" means. Costs nothing until a gamepad shows up. */
+export function startGamepadSupport(onLeavePage: () => void) {
+    leavePage = onLeavePage;
     if (!isGamepadSupported || started) return;
     started = true;
     window.addEventListener('gamepadconnected', startPolling);

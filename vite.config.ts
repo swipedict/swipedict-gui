@@ -1,30 +1,23 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { generateBuildInfo } from './scripts/pre-build.js'
 
-// Custom Vite plugin to generate build info. Once per build (and per dev-server start): it
-// writes public/cicd.json and bakes the same version into the bundle as __APP_VERSION__, so a
-// running copy can tell when the server ships a newer one. (It used to run in buildStart, not
-// awaited, after the pre-build script had already written a different id.)
-const generateBuildInfoPlugin = () => {
-  return {
-    name: 'generate-build-info',
-    async config() {
-      const info = await generateBuildInfo();
-      return { define: { __APP_VERSION__: JSON.stringify(info?.appVersion ?? 'dev') } };
-    },
-    handleHotUpdate({ file, server }) {
-      if (file.endsWith('package.json')) {
-        console.log('package.json changed, regenerating build info...');
-        generateBuildInfo();
-        server.hot.send({ type: 'full-reload', path: '*' });
-      }
-    },
-  }
-}
+// Stamps the build. A build writes public/cicd.json and bakes the same version into the bundle as
+// __APP_VERSION__, so a running copy can tell when the server ships a newer one. The dev server
+// only reads the file: it is tracked in git and belongs to the last release.
+const buildInfoPlugin = (): Plugin => ({
+  name: 'build-info',
+  async config(_config, { command }) {
+    const info = command === 'build'
+      ? await generateBuildInfo()
+      : JSON.parse(readFileSync(new URL('./public/cicd.json', import.meta.url), 'utf8'));
+    return { define: { __APP_VERSION__: JSON.stringify(info?.appVersion ?? 'dev') } };
+  },
+})
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -37,7 +30,7 @@ export default defineConfig(({ mode }) => ({
     ? { rolldownOptions: { treeshake: { manualPureFunctions: ['console.log', 'console.debug', 'console.info'] } } }
     : undefined,
   plugins: [
-    generateBuildInfoPlugin(),
+    buildInfoPlugin(),
     tailwindcss(),
     vue(),
     // --- PWA CONFIGURATION ---
@@ -45,33 +38,9 @@ export default defineConfig(({ mode }) => ({
       registerType: 'autoUpdate',
       // Registered from src/services/appUpdate.ts, which also checks for updates on resume.
       injectRegister: false,
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
-      manifest: {
-        name: 'SwipeDict',
-        short_name: 'SwipeDict',
-        description: 'The swipe-based dictionary learning app.',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
-        display: 'standalone',
-        icons: [
-          {
-            src: 'pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
-      },
+      // public/site.webmanifest, linked in index.html, is the manifest. The one generated here
+      // was a second one that browsers ignored, and its icons did not exist.
+      manifest: false,
       workbox: {
         // A new release must take over at once, or appUpdate.ts never sees it "activated" and
         // never reloads. The plugin sets these two itself for autoUpdate, but only while

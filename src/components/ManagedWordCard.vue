@@ -49,12 +49,11 @@ import SrsQuestionFace from '@/components/cardFaces/SrsQuestionFace.vue';
 import SrsAnswerFace from '@/components/cardFaces/SrsAnswerFace.vue';
 import HintFace from '@/components/cardFaces/HintFace.vue';
 
-import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useCustomMediaStore } from '@/stores/customMediaStore'; 
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { useThumbnailStore } from '@/stores/thumbnailStore';
-import type { WordEntry, SrsRating, WordMediaData } from '@/types';
+import type { WordEntry, SrsRating } from '@/types';
 import type {
   ManagedCardProps,
   CardFaceConfig,
@@ -81,7 +80,6 @@ const emit = defineEmits<{
   (e: 'request-hint', payload: CardHintRequestPayload): void; 
 }>();
 
-const appStore = useAppStore();
 const settingsStore = useSettingsStore();
 const customMediaStore = useCustomMediaStore(); 
 const dictionaryStore = useDictionaryStore();

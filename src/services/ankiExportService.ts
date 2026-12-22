@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import { useAppStore } from '@/stores/appStore';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { getMediaForWord } from '@/services/db';
-import type { DictionaryMeta, UserInfo, WordMediaData, AnkiExportWord, AnkiExportPayload } from '@/types';
+import type { DictionaryMeta, WordMediaData, AnkiExportWord, AnkiExportPayload } from '@/types';
 import { dataUrlToBlob } from '@/utils/blobUtils';
 import i18n from '@/i18n';
 

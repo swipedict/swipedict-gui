@@ -49,7 +49,7 @@
                   <!-- Tags Dropdown List -->
                   <div class="form-section">
                       <h3 class="section-title">{{ $t('feedbackEditor.tags') }}</h3>
-                      <div v-for="(tag, tIndex) in editableWord.tags" :key="tIndex" class="flex items-center gap-2 mb-1.5">
+                      <div v-for="(_, tIndex) in editableWord.tags" :key="tIndex" class="flex items-center gap-2 mb-1.5">
                            <select v-model="editableWord.tags![tIndex]" class="form-input flex-grow">
                                <option value="">{{ $t('feedbackEditor.selectTag') }}</option>
                                <option v-for="availableTag in allAvailableTags" :key="availableTag" :value="availableTag">

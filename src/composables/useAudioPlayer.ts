@@ -1,12 +1,9 @@
-import { ref, computed } from 'vue';
-import type { Ref } from 'vue';
+import { ref } from 'vue';
 import { speakText, cancelSpeech } from '@/services/tts';
 import { getLanguageCode } from '@/utils/languageUtils';
 import emitter from '@/services/emitter';
 import i18n from '@/i18n';
 import { MEDIA_BASE_URL } from '@/config';
-import { useAppStore } from '@/stores/appStore';
-import { useDictionaryStore } from '@/stores/dictionaryStore';
 
 const AUDIO_CACHE_NAME = 'swipedict-audio-cache-v1';
 const MAX_FETCH_RETRIES = 2; 
@@ -40,11 +37,6 @@ interface ActivePlaybackContext {
 }
 
 let activePlaybackContext: ActivePlaybackContext | null = null;
-
-const isPrefetching = ref(false);
-const prefetchProgress = ref(0);
-const prefetchTotal = ref(0);
-const activePrefetchController = ref<AbortController | null>(null);
 
 // --- Private Helper Functions ---
 
@@ -272,109 +264,4 @@ export async function clearAudioCache(): Promise<void> {
         console.error(`AudioPlayer: Failed to delete cache "${AUDIO_CACHE_NAME}":`, error);
         emitter.emit('show-notification', { message: i18n.global.t('audio.cacheClearError', { error: error.message }), type: 'error' });
     }
-}
-
-export async function prefetchTargetAudio(dictionaryPath: string): Promise<void> {
-    if (isPrefetching.value) {
-        emitter.emit('show-notification', { message: i18n.global.t('audio.prefetchRunning'), type: 'error' });
-        return;
-    }
-    const appStore = useAppStore();
-    const dictionaryStore = useDictionaryStore();
-    const dictMeta = appStore.availableDictionaries.find(d => d.path === dictionaryPath);
-    if (!dictMeta || !dictMeta.dictId) {
-        emitter.emit('show-notification', { message: i18n.global.t('audio.dictionaryMetaMissing', { dictionary: dictionaryPath }), type: 'error' });
-        return;
-    }
-
-    isPrefetching.value = true;
-    prefetchProgress.value = 0;
-    prefetchTotal.value = 0;
-    activePrefetchController.value = new AbortController();
-    const prefetchSignal = activePrefetchController.value.signal;
-
-    emitter.emit('show-notification', { message: i18n.global.t('audioDownload.downloadStart', { dict: dictMeta.message }), type: 'success', duration: 2000 });
-    try {
-        if (dictionaryStore.currentDictionaryPath !== dictionaryPath || dictionaryStore.masterList.length === 0) {
-            await dictionaryStore.loadDictionaryIndex(dictionaryPath);
-            if (dictionaryStore.dictionaryError) throw new Error(i18n.global.t('general.indexLoadError', { error: dictionaryStore.dictionaryError }));
-        }
-        const words = dictionaryStore.masterList;
-
-        const audioUrlsToFetch = words
-            .map(word => word.target?.audioUrl)
-            .filter((url): url is string => !!url)
-            .map(relativeUrl => `${MEDIA_BASE_URL}${relativeUrl}`);
-
-        prefetchTotal.value = audioUrlsToFetch.length;
-        if (audioUrlsToFetch.length === 0) {
-            emitter.emit('show-notification', { message: i18n.global.t('audio.nothingToPrefetch'), type: 'success' });
-            return;
-        }
-
-        const cache = await caches.open(AUDIO_CACHE_NAME);
-        let completed = 0, errors = 0;
-        const BATCH_SIZE = 15;
-        for (let i = 0; i < audioUrlsToFetch.length; i += BATCH_SIZE) {
-            if (prefetchSignal.aborted) throw new Error("Prefetch aborted by user.");
-            const batch = audioUrlsToFetch.slice(i, i + BATCH_SIZE);
-            const batchPromises = batch.map(async (url) => {
-                if (prefetchSignal.aborted) return { success: false };
-                const cachedResponse = await cache.match(url);
-                if (cachedResponse) return { success: true };
-                try {
-                    const response = await fetch(url, { signal: prefetchSignal });
-                    if (!response.ok) {
-                        if (response.status !== 404) console.warn(`Prefetch: Failed GET ${url} (${response.status})`);
-                        return { success: false, error: response.status !== 404 };
-                    }
-                    await cache.put(url, response);
-                    return { success: true };
-                } catch (fetchError: any) {
-                    if (fetchError.name !== 'AbortError') console.warn(`Prefetch: Network error fetching ${url}:`, fetchError.message);
-                    return { success: false, error: fetchError.name !== 'AbortError' };
-                }
-            });
-            const results = await Promise.all(batchPromises);
-            if (prefetchSignal.aborted) throw new Error("Prefetch aborted by user during batch processing.");
-            completed += results.length;
-            errors += results.filter(r => r.error).length;
-            prefetchProgress.value = Math.round((completed / prefetchTotal.value) * 100);
-        }
-        if (errors > 0) {
-            emitter.emit('show-notification', { message: i18n.global.t('audioDownload.downloadDoneWithErrors', { errors }), type: 'error', duration: 5000 });
-        } else {
-            emitter.emit('show-notification', { message: i18n.global.t('audioDownload.downloadDone', { dict: dictMeta.message }), type: 'success', duration: 4000 });
-        }
-    } catch (error: any) {
-        if (error.message?.includes("aborted")) {
-            emitter.emit('show-notification', { message: i18n.global.t('audioDownload.downloadAborted'), type: 'error' });
-        } else {
-            emitter.emit('show-notification', { message: i18n.global.t('audioDownload.downloadFailed', { error: error.message }), type: 'error' });
-        }
-    } finally {
-        isPrefetching.value = false;
-        if (activePrefetchController.value && prefetchSignal === activePrefetchController.value.signal) {
-            activePrefetchController.value = null;
-        }
-        prefetchProgress.value = 0;
-        prefetchTotal.value = 0;
-    }
-}
-
-export function abortPrefetch() {
-    if (isPrefetching.value && activePrefetchController.value) {
-        activePrefetchController.value.abort('user_abort');
-    }
-}
-
-// --- The Composable Hook ---
-export function useAudioPlayer() {
-    return {
-        isPlaying: computed(() => isPlaying.value),
-        currentPlaybackIdentifier: computed(() => currentPlaybackIdentifier.value),
-        isPrefetching: computed(() => isPrefetching.value),
-        prefetchProgress: computed(() => prefetchProgress.value),
-        prefetchTotal: computed(() => prefetchTotal.value)
-    };
 }

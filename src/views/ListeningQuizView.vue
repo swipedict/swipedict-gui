@@ -41,7 +41,7 @@
 
       <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
         <button @click="startRound" class="px-5 py-2.5 bg-sky-600 text-white rounded-lg shadow hover:bg-sky-700 text-sm font-semibold">
-          {{ $t('listeningQuiz.nextRound') }} <kbd class="ml-1 text-[10px] font-normal opacity-70">Enter</kbd>
+          {{ $t('listeningQuiz.nextRound') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" />
         </button>
         <RouterLink
           :to="{ name: 'learningSummary', params: { dictionaryPath } }"
@@ -72,7 +72,7 @@
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05A4.47 4.47 0 0016.5 12zM14 3.23v2.06a7 7 0 010 13.42v2.06A9 9 0 0014 3.23z"></path></svg>
         </button>
-        <p class="text-xs text-sky-800/80 dark:text-sky-200/70">{{ $t('listeningQuiz.listen') }} <kbd class="ml-0.5 opacity-70">P</kbd></p>
+        <p class="text-xs text-sky-800/80 dark:text-sky-200/70">{{ $t('listeningQuiz.listen') }} <KeyHint pad="x" keyboard="P" class="ml-0.5" /></p>
 
         <p v-if="!isAnswered" class="text-sm font-semibold text-sky-900 dark:text-sky-100">{{ $t('listeningQuiz.question') }}</p>
         <div v-else>
@@ -98,13 +98,13 @@
           type="button"
           @click="giveUp"
           class="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white"
-        >{{ $t('quiz.dontKnow') }}</button>
+        >{{ $t('quiz.dontKnow') }} <KeyHint pad="b" class="ml-1" /></button>
         <button
           v-else
           type="button"
           @click="next"
           class="px-6 py-2.5 bg-sky-600 text-white rounded-lg shadow hover:bg-sky-700 text-sm font-semibold"
-        >{{ $t('quiz.next') }} <kbd class="ml-1 text-[10px] font-normal opacity-70">Enter</kbd></button>
+        >{{ $t('quiz.next') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" /></button>
       </div>
 
       <p class="text-xs text-center text-gray-500 dark:text-slate-400 max-w-md mx-auto hidden sm:block">{{ $t('listeningQuiz.keysHint') }}</p>
@@ -128,6 +128,7 @@ import { buildOptions, pickRoundCards, ratingForAnswer, type QuizEntry } from '@
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import QuizOptions from '@/components/quiz/QuizOptions.vue';
+import KeyHint from '@/components/KeyHint.vue';
 import type { SrsData, WordEntry } from '@/types';
 
 const props = defineProps<{ dictionaryPath: string }>();

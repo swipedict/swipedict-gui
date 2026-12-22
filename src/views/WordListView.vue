@@ -28,8 +28,6 @@
                 :dictionary-path="props.dictionaryPath"
                 :search-term="localSearchTerm"
                 :total-filtered-count="totalFilteredCount"
-                :rendered-count="renderedItems.length"
-                :is-loading-srs="dictionaryStore.isLoadingSrsIds && listViewStore.browseSrsFilterMode !== 'all'"
                 :active-filter-count="activeFilterCount"
                 :display-mode="settingsStore.settings.initialListDisplay"
                 :source-lang-code="sourceLangCode"
@@ -129,7 +127,7 @@ import FilterDrawer from '@/components/filters/FilterDrawer.vue';
 import ProposeWordModal from '@/components/ProposeWordModal.vue';
 import KeyboardShortcutsHelp from '@/components/KeyboardShortcutsHelp.vue';
 import { FaceType, WordListActions } from '@/types/cardConstants';
-import type { UserState, WordEntry, AppSettings } from '@/types';
+import type { WordEntry, AppSettings } from '@/types';
 import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload } from '@/types/interactiveCard';
 import emitter from '@/services/emitter';
 import { submitFeedback } from '@/services/feedbackService';
@@ -337,7 +335,7 @@ async function handleWordProposal(payload: { sourceText: string; targetText: str
 
 function handleCardActionWrapper(payload: CardActionEventPayload) {
     lastInteractedWordId.value = payload.wordId;
-    handleCardAction(payload, (id) => genericListRef.value?.getManagedCardRef(id), (wordId, newState) => {
+    handleCardAction(payload, (id) => genericListRef.value?.getManagedCardRef(id), (wordId) => {
         if (isExploreMode.value) {
             const index = localDisplayList.value.findIndex(item => item.id === wordId);
             if (index > -1) localDisplayList.value.splice(index, 1);

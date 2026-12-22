@@ -255,6 +255,27 @@
   }
 }
 
+/* The link or button a gamepad has highlighted (controllerFocus.ts). */
+[data-pad-focus]:focus {
+  outline: 3px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+/* Where a container would cut the outline off, it is drawn inside instead. */
+[data-pad-focus="inside"]:focus {
+  outline-offset: -3px;
+}
+
+/* A gamepad's buttons act on the highlighted card only, so only that one shows them.
+   Under an icon the symbol is a line of its own, centred. */
+.word-list-item:not(.kbd-focused) .card-pad-hint {
+  display: none;
+}
+svg + .card-pad-hint {
+  display: flex;
+  width: 1rem;
+  margin: 0.25rem auto 0;
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
    COMPONENT LAYER
    ─────────────────────────────────────────────────────────────────────────── */

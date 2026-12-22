@@ -2,6 +2,7 @@
   "extends": "@tsconfig/node20/tsconfig.json",
   "include": [
     "vite.config.*",
+    "scripts/*.js",
     "vitest.config.*",
     "cypress.config.*",
     "playwright.config.*",

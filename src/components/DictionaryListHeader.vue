@@ -87,13 +87,11 @@ import { ref, computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MagnifyingGlassIcon, AdjustmentsHorizontalIcon, FunnelIcon, PlusIcon } from '@heroicons/vue/24/outline';
 
-const { dictionaryTitle, dictionaryPath, searchTerm, totalFilteredCount, renderedCount, isLoadingSrs = false, activeFilterCount = 0, displayMode, sourceLangCode, targetLangCode, quickFilterChips = [] } = defineProps<{
+const { dictionaryTitle, dictionaryPath, searchTerm, totalFilteredCount, activeFilterCount = 0, displayMode, sourceLangCode, targetLangCode, quickFilterChips = [] } = defineProps<{
     dictionaryTitle: string;
     dictionaryPath: string;
     searchTerm: string;
     totalFilteredCount: number;
-    renderedCount: number;
-    isLoadingSrs?: boolean;
     activeFilterCount?: number;
     displayMode: 'all' | 'sourceOnly' | 'targetOnly';
     sourceLangCode: string;

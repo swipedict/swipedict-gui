@@ -9,11 +9,15 @@ const REPEAT_INTERVAL_MS = 150;
 /**
  * Sent to the focused element so it bubbles through every listener a real key would reach.
  * The app's handlers ignore keys aimed at text fields, so typing is never disturbed.
+ *
+ * Handlers call preventDefault on the keys they use. If none did, `fallback` may act instead;
+ * returning true means it did, and the key is not released (nothing should react to it twice).
  */
-export function sendKey(key: string) {
+export function sendKey(key: string, fallback?: () => boolean) {
     const target = (document.activeElement as HTMLElement | null) ?? document.body;
     const init: KeyboardEventInit = { key, bubbles: true, cancelable: true };
-    target.dispatchEvent(new KeyboardEvent('keydown', init));
+    const unused = target.dispatchEvent(new KeyboardEvent('keydown', init));
+    if (unused && fallback?.()) return;
     target.dispatchEvent(new KeyboardEvent('keyup', init));
 }
 
@@ -29,8 +33,8 @@ export function stickDirection(x: number, y: number, threshold: number): string 
     return null;
 }
 
-/** Holds one arrow key: sent once, then repeated while held, like a key on a keyboard. */
-export function createDirectionRepeater() {
+/** Holds one direction: pressed once, then repeated while held, like a key on a keyboard. */
+export function createDirectionRepeater(press: (direction: string) => void) {
     let held: string | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -45,8 +49,8 @@ export function createDirectionRepeater() {
         stop();
         if (!direction) return;
         held = direction;
-        sendKey(direction);
-        const repeat = () => { sendKey(direction); timer = setTimeout(repeat, REPEAT_INTERVAL_MS); };
+        press(direction);
+        const repeat = () => { press(direction); timer = setTimeout(repeat, REPEAT_INTERVAL_MS); };
         timer = setTimeout(repeat, REPEAT_DELAY_MS);
     }
 

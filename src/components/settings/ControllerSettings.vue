@@ -19,12 +19,7 @@
                     <p v-if="!gamepadName" class="text-xs text-gray-500 mt-2">{{ $t('controller.gamepadHint') }}</p>
                 </template>
 
-                <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-                    <template v-for="row in GAMEPAD_MAPPING" :key="row.control">
-                        <dt class="font-semibold text-gray-700 dark:text-slate-300">{{ $t(row.control) }}</dt>
-                        <dd class="text-gray-600 dark:text-slate-400">{{ $t(row.action) }}</dd>
-                    </template>
-                </dl>
+                <ControllerMapping class="mt-3" />
             </div>
         </div>
     </SettingsGroup>
@@ -32,16 +27,6 @@
 
 <script setup lang="ts">
 import SettingsGroup from './SettingsGroup.vue';
+import ControllerMapping from '@/components/ControllerMapping.vue';
 import { isGamepadSupported, gamepadName } from '@/services/gamepadService';
-
-/** By position, since pads print different letters on the same buttons. */
-const GAMEPAD_MAPPING = [
-    { control: 'controller.padMove', action: 'controller.mapStick' },
-    { control: 'controller.padBottom', action: 'controller.mapA' },
-    { control: 'controller.padRight', action: 'controller.mapB' },
-    { control: 'controller.padLeft', action: 'controller.mapC' },
-    { control: 'controller.padTop', action: 'controller.mapD' },
-    { control: 'controller.padSelect', action: 'controller.mapSelect' },
-    { control: 'controller.padStart', action: 'controller.mapStart' },
-];
 </script>

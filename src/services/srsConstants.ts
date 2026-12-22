@@ -15,8 +15,8 @@ export const INITIAL_INTERVAL_DAYS = 1;
 /** A multiplier applied to the interval when a card is rated "Easy". */
 export const EASY_BONUS = 1.3;
 
-/** A multiplier applied to the interval when a card is rated "Hard". */
-export const HARD_PENALTY = 0.8;
+/** A multiplier applied to the interval when a card is rated "Hard" (as in SM-2, instead of the ease). */
+export const HARD_INTERVAL_FACTOR = 1.2;
 
 /** The interval (in days) at which a card is considered "mature". */
 export const MATURE_INTERVAL_DAYS = 21;

@@ -89,14 +89,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick, computed, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import type { HandwritingCanvasInstance } from '@/types';
 
 const { initialDrawingDataUrl = null } = defineProps<{
     initialDrawingDataUrl?: string | null;
 }>();
 
-const { t } = useI18n();
 
 const isEditingEnabled = ref(false); 
 const isTouchDisabled = ref(false);
@@ -112,8 +110,6 @@ const capturedPointerId = ref<number | null>(null);
 
 const availableColors: string[] = ['#000000', '#FF0000', '#0000FF', '#008000', '#FFA500'];
 
-let lastX = 0;
-let lastY = 0;
 let resizeObserver: ResizeObserver | null = null;
 let hasUnsavedChanges = ref(false); // Track if drawing has occurred since last load/clear
 
@@ -214,7 +210,6 @@ function handlePointerDown(event: PointerEvent) {
   capturedPointerId.value = event.pointerId;
   isDrawing.value = true;
   const { x, y } = getCoordinates(event);
-  [lastX, lastY] = [x, y];
   context.beginPath(); 
   context.arc(x, y, context.lineWidth / 2, 0, Math.PI * 2); 
   if (selectedTool.value === 'pencil') {
@@ -236,7 +231,6 @@ function handlePointerMove(event: PointerEvent) {
   const { x, y } = getCoordinates(event);
   context.lineTo(x, y);
   context.stroke();
-  [lastX, lastY] = [x, y]; 
   hasUnsavedChanges.value = true; // Mark changes
 }
 

@@ -6,39 +6,42 @@
   "scripts": {
     "dev": "cross-env NODE_TLS_REJECT_UNAUTHORIZED=0 vite",
     "backend": "http-server ../swipedict-dictionaries -p 8080 --cors -c-1",
-    "build": "node scripts/pre-build.js && npm run type-check && vite build",
+    "build": "npm run type-check && npm test && vite build",
     "preview": "vite preview",
-    "type-check": "vue-tsc -p tsconfig.app.json --noEmit"
+    "type-check": "vue-tsc -p tsconfig.app.json --noEmit && vue-tsc -p tsconfig.node.json --noEmit",
+    "test": "vitest run",
+    "test:browser": "node tests/browser/run.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/outfit": "^5.3.1",
     "@heroicons/vue": "^2.2.0",
     "@vue/devtools-api": "^8.2.1",
-    "chart.js": "^4.6.2",
+    "chart.js": "^4.6.3",
     "dexie": "^4.4.7",
     "diff": "^9.0.0",
     "jszip": "^3.10.2",
     "mitt": "^3.0.1",
-    "pinia": "^4.1.0",
-    "vue": "^3.5.47",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.48",
     "vue-advanced-cropper": "^2.8.9",
     "vue-chartjs": "^5.3.7",
-    "vue-i18n": "^11.4.26",
-    "vue-router": "^5.6.1"
+    "vue-i18n": "^11.5.2",
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/node20": "^20.1.11",
-    "@types/node": "^25.9.12",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@types/node": "^25.9.13",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/tsconfig": "^0.9.1",
     "cross-env": "^10.1.0",
     "http-server": "^14.1.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.2",
-    "vite": "^8.4.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
-    "vue-tsc": "^3.4.0"
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.3"
   }
 }

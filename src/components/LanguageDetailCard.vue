@@ -33,6 +33,7 @@
              <SpeakerWaveIcon v-if="audioAvailability === 'opus'" class="h-5 w-5" />
              <CpuChipIcon v-else-if="audioAvailability === 'tts'" class="h-5 w-5" />
         </button>
+        <KeyHint v-if="lang === targetLanguage && audioAvailability !== 'none'" pad="x" class="text-slate-500 dark:text-slate-400" />
     </div>
 
      <!-- Etymology (from content prop), now toggleable -->
@@ -80,7 +81,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useI18n } from 'vue-i18n';
+import KeyHint from '@/components/KeyHint.vue';
 import type { WordSideContent, GrammaticalGenus } from '@/types';
 import { SpeakerWaveIcon, CpuChipIcon, ArrowsRightLeftIcon } from '@heroicons/vue/24/outline';
 
@@ -100,7 +101,6 @@ const emit = defineEmits<{
     (e: 'playEtymologyAudio', lang: string): void
 }>();
 
-const { t } = useI18n();
 const showSourceEtymology = ref(false);
 
 function toggleEtymology() { showSourceEtymology.value = !showSourceEtymology.value; }

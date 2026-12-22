@@ -30,7 +30,6 @@
         <main class="flex-grow w-full iframe-container">
             <!-- The iframe itself -->
             <iframe
-                ref="iframeRef"
                 :src="searchUrl"
                 class="w-full h-full border-none"
                 title="Externe Suche"
@@ -50,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, useTemplateRef } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
 const props = defineProps<{
@@ -58,7 +57,6 @@ const props = defineProps<{
 }>();
 
 const router = useRouter();
-const iframeRef = useTemplateRef('iframeRef');
 
 // This ref will store the path of the route we came from.
 const previousRouteFullPath = ref('/welcome'); // Default fallback

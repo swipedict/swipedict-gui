@@ -79,7 +79,7 @@
         >
           <span v-if="isRunning && stepsByKey" class="block text-sm leading-7">{{ $t('audioReview.continue') }}</span>
           <span v-else class="block text-lg">{{ isRunning ? '❚❚' : '▶' }}</span>
-          <kbd class="block mt-0.5 text-[10px] font-normal opacity-70">Space</kbd>
+          <KeyHint pad="a" keyboard="Space" class="mt-0.5" />
         </button>
 
         <button @click="next" class="col-start-3 row-start-2 py-4 rounded-xl text-white font-bold shadow transition bg-blue-600 hover:bg-blue-700">
@@ -127,6 +127,7 @@ import { isStrugglingCard } from '@/services/srsService';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { buildWordAudio, createClipPlayer, type Clip, type WordAudioItem } from '@/services/audioReviewService';
+import KeyHint from '@/components/KeyHint.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 

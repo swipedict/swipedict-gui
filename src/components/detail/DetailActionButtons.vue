@@ -37,12 +37,10 @@
 </template>
 
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
 import { ArrowPathIcon, NoSymbolIcon, CheckIcon, ArrowUturnLeftIcon } from '@heroicons/vue/20/solid';
 import type { UserState } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 
-const { t } = useI18n();
 const appStore = useAppStore();
 
 const { currentState, isSavingState = false } = defineProps<{

@@ -36,14 +36,12 @@
 </template>
 
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/appStore';
 import { SUPPORT_LOCALES } from '@/i18n';
 import SettingsGroup from './SettingsGroup.vue';
 import { SunIcon, MoonIcon } from '@heroicons/vue/24/solid';
 import { useTheme } from '@/composables/useTheme';
 
-const { t } = useI18n();
 const appStore = useAppStore();
 const { isDark, toggleDarkMode } = useTheme();
 </script>

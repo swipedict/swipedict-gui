@@ -44,16 +44,13 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, useTemplateRef } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
-import { useAppStore } from '@/stores/appStore';
 import { stopAudio } from '@/composables/useAudioPlayer';
 import { useSwipeInteraction } from '@/composables/useSwipeInteraction';
 import DetailViewContent from '@/components/detail/DetailViewContent.vue';
 
 const props = defineProps<{ dictionaryPath: string; wordId: string }>();
-const { t } = useI18n();
 const router = useRouter();
 const dictionaryStore = useDictionaryStore();
 

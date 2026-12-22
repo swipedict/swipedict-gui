@@ -39,8 +39,6 @@
   </template>
   
   <script setup lang="ts">
-  import { ref } from 'vue';
-  import { useI18n } from 'vue-i18n';
   import { XMarkIcon } from '@heroicons/vue/24/outline';
   
   defineProps<{
@@ -54,7 +52,6 @@
     (e: 'close'): void;
   }>();
 
-  const { t } = useI18n();
   const uid = Math.random().toString(36).substring(2, 9); 
   
   function closeModal() {

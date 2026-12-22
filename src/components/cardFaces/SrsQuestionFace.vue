@@ -33,7 +33,6 @@
 
 <script setup lang="ts">
 import { inject } from 'vue';
-import { useI18n } from 'vue-i18n';
 import type { ComputedRef } from 'vue';
 import type { BaseFaceComponentProps } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
@@ -42,7 +41,6 @@ import type { WordEntryWithMedia } from '@/types';
 
 const props = defineProps<BaseFaceComponentProps>();
 
-const { t } = useI18n();
 
 const wordItem = inject<ComputedRef<WordEntryWithMedia>>(WordItemInjectionKey);
 if (!wordItem) {

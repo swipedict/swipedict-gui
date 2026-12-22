@@ -1,11 +1,10 @@
 import JSZip from 'jszip';
 import { useAppStore } from '@/stores/appStore';
-import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { db } from '@/services/db';
-import type { StateExportManifest, WordMediaData, UserInfo, AppSettings, UserProgressMap, SrsData } from '@/types';
+import type { StateExportManifest, WordMediaData, UserProgressMap, SrsData } from '@/types';
 import { wordIdFromLegacyKey } from '@/types';
-import { dataUrlToBlob } from '@/utils/blobUtils';
+import { dataUrlToBlob, detectMimeType } from '@/utils/blobUtils';
 import { getDeviceName } from '@/services/deviceService';
 import i18n from '@/i18n';
 
@@ -18,7 +17,6 @@ import i18n from '@/i18n';
  * @returns A promise resolving to the raw data for the manifest.
  */
 async function gatherFullStateData(): Promise<Omit<StateExportManifest, 'mediaManifest'>> {
-    const appStore = useAppStore();
     const userInfo = await db.userInfo.get('currentUser');
     const appSettings = await db.userSettings.get('user');
     const allProgressRecords = await db.userProgress.toArray();
@@ -126,10 +124,10 @@ export async function exportFullState(): Promise<{ success: boolean; message: st
 // --- IMPORT LOGIC ---
 // ==================================================================
 
-/**
- * Helper to convert a file Blob from the ZIP into a Data URL string.
- */
-async function blobToDataUrl(blob: Blob): Promise<string> {
+/** A file from the ZIP as a Data URL. The ZIP does not know its type, so its content decides. */
+async function blobToDataUrl(untyped: Blob): Promise<string> {
+    const type = detectMimeType(new Uint8Array(await untyped.slice(0, 16).arrayBuffer()));
+    const blob = type ? new Blob([untyped], { type }) : untyped;
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onloadend = () => resolve(reader.result as string);

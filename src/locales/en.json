@@ -1,5 +1,4 @@
 {
-  "appName": "SwipeDict",
   "general": {
     "loading": "Loading...",
     "error": "Error",
@@ -8,7 +7,6 @@
     "back": "Back",
     "choose": "Choose",
     "all": "All",
-    "welcome": "Welcome",
     "or": "or",
     "onlySuffix": "only",
     "tryAgain": "Try again",
@@ -18,9 +16,6 @@
     "submitting": "Submitting...",
     "delete": "Delete",
     "close": "Close",
-    "done": "Done",
-    "search": "Search",
-    "edit": "Edit",
     "confirm": "Confirm",
     "indexLoadError": "Could not load index: {error}",
     "createAccount": "Create a profile"
@@ -34,8 +29,6 @@
     "cookieConsentText": "We use necessary local storage techniques (localStorage, IndexedDB) for your progress and settings.",
     "cookieConsentLink": "Learn more (Privacy & Imprint)",
     "cookieConsentAccept": "Got it!",
-    "notificationErrorLoading": "Error loading page. Server unreachable? Please reload page.",
-    "notificationNavError": "Navigation error: {error}",
     "notificationSettingsSaved": "Settings saved.",
     "notificationWelcome": "Welcome, {name}!",
     "notificationProfileUpdated": "Profile updated.",
@@ -43,17 +36,11 @@
     "notificationRegistrationFailed": "Registration failed: {error}",
     "notificationResetFailed": "Reset failed: {error}",
     "notificationResetSuccess": "All local data reset.",
-    "notificationAnkiExportSuccess": "Anki export started: {filename}",
-    "notificationAnkiExportFailed": "Anki export failed: {error}",
     "notificationGenericError": "Error: {error}",
     "notificationNoChanges": "No changes to submit.",
     "notificationFeedbackSuccess": "Thank you for your suggestion!",
-    "notificationFeedbackError": "Error submitting feedback: {error}",
     "notificationBackupPrepared": "Backup download started.",
     "notificationBackupError": "Error creating backup: {error}",
-    "notificationImportSuccess": "Import completed!",
-    "notificationImportError": "Error during import: {error}",
-    "notificationImportValidationError": "Backup validation error: {error}",
     "notificationApiKeySaved": "{provider} API key saved.",
     "notificationApiKeyRemoved": "{provider} API key removed.",
     "registerToSaveProgress": "Please create a profile to save your progress.",
@@ -104,7 +91,6 @@
     "toHomepage": "To Homepage",
     "searchDictionary": "Browse Dictionary: {dict}",
     "selectDictionary": "Select Dictionary",
-    "appVersion": "App Version",
     "userProfile": "{name}'s Profile | Profile",
     "registerLogin": "Register / Login",
     "quickLookup": "Quick lookup",
@@ -123,7 +109,6 @@
     "languageLabel": "Preferred Interface Language",
     "eulaLabel": "I understand that SwipeDict is a free hobby project without warranty, and that its partly AI-generated content may contain mistakes ({link}).",
     "eulaLinkText": "Notes & privacy",
-    "syncLabel": "Yes, I would like to sync to my Google drive (no access to other files).",
     "buttonText": "Let's Start!",
     "errorMinLength": "Please enter a valid name (at least 2 characters).",
     "errorSaving": "Error saving:",
@@ -136,7 +121,6 @@
     "profileButton": "Profile & Data",
     "aboutAndLegal": "About & Legal",
     "myDictionaries": "My Dictionaries",
-    "selectDictionaryButton": "Select Dictionary",
     "studyButton": "Study",
     "browseButton": "Browse",
     "userNotFound": "User not found. Please register.",
@@ -178,7 +162,6 @@
       "sync": "Sync",
       "controller": "Controller"
     },
-    "listDisplayTitle": "Word List Display",
     "initialListDisplayLabel": "Initial Display in List",
     "initialListDisplayDescription": "Sets which language(s) are initially visible on the word card.",
     "initialListDisplayOptions": {
@@ -200,13 +183,9 @@
     "preferUserAudioDescription_off": "OFF = Always tries to play official pronunciation (OGG/TTS) (Default).",
     "disableTTSDescription_on": "ON = If OGG audio is missing/fails, Text-to-Speech is *not* attempted.",
     "disableTTSDescription_off": "OFF = TTS is used as fallback (Default).",
-    "audioTitle": "Audio Playback",
     "playSoundLabel": "Play Sound on Tap (List)",
-    "playSoundDescription": "ON = Tapping a card in the list plays audio for the target language (User recording/OGG/TTS).<br> OFF = No audio on tap.",
     "preferUserAudioLabel": "Prefer User Recording (List)",
-    "preferUserAudioDescription": "ON = Tapping a card in the list plays your recording (audio note) if available (before OGG/TTS).<br> OFF = Always tries to play official pronunciation (OGG/TTS) (Default).",
     "disableTTSLabel": "Disable TTS Fallback",
-    "disableTTSDescription": "ON = If OGG audio is missing/fails, Text-to-Speech is *not* attempted.<br> OFF = TTS is used as fallback (Default).",
     "languageSelectLabel": "Interface Language",
     "languageSelectDescription": "Changes the language of app menus and labels.",
     "srsSettingsTitle": "SRS Settings",
@@ -422,9 +401,6 @@
     "applyUpdatesConfirm": "Do you want to apply {count} dictionary update(s)? The local list will be overwritten.",
     "noUpdatesFound": "No new updates found.",
     "errorCheckingUpdates": "Error checking for updates: {error}",
-    "prefetchAudioTitle": "Download audio for target language (make available offline)",
-    "prefetchButtonLabel": "Load Audio",
-    "prefetchInProgress": "Loading audio for {dictName}...",
     "prefetchCancel": "Cancel",
     "authorPrefix": "by",
     "currentVersionTitle": "Current Version",
@@ -444,26 +420,21 @@
     "title": "Start Learning",
     "subtitle": "Pick a set of flashcards to practice",
     "studyByFilter": "or study a specific subset:",
-    "dictionaryPrefix": "Dictionary",
     "backToDictionariesTitle": "Back to Dictionary Selection",
     "changeDictionary": "Change Dictionary",
     "loadingIndexAndSrs": "Loading Index & SRS Status...",
     "errorLoadingDictionary": "Error loading dictionary",
     "srsFastReview": {
       "title": "SRS Fast Review",
-      "loadingStatus": "Loading status...",
       "cardsDue": "Cards due",
       "noneDue": "No cards due!",
-      "wellDone": "Well done!",
       "checking": "Checking..."
     },
     "learningSummary": {
-      "title": "To Learning Summary",
       "linkText": "Learning Summary",
       "description": "Statistics & Charts"
     },
     "allWords": "All Words",
-    "wordCount": "{count} word | {count} words",
     "allWordsNew": "{count} new words",
     "noWordsOrTopicsFound": "No words or topics found in the index for '{dict}'.",
     "tryAgain": "Try again",
@@ -481,14 +452,6 @@
   "dictionaryList": {
     "searchPlaceholder": "Search in {source}/{target}...",
     "proposeWord": "Propose Word",
-    "showFilters": "Show Filters",
-    "hideFilters": "Hide Filters",
-    "filters": "Filters",
-    "activeFilters": "Active Filters:",
-    "reset": "Reset",
-    "results": "{count} result | {count} results",
-    "displayed": "({rendered} shown)",
-    "loadingSrs": "(Loading SRS...)",
     "status": {
       "NONE": "New",
       "KEEP": "Keep",
@@ -501,8 +464,6 @@
     },
     "displayMode": {
       "all": "Both",
-      "source": "Source",
-      "target": "Target",
       "tooltip": "Toggle view (All / Source only / Target only)"
     },
     "noWordsForFilter": "No words found for current filters.",
@@ -561,7 +522,6 @@
       "clearButton": "Delete Image",
       "errorNotImage": "Only image files are allowed.",
       "errorReading": "Error reading the image file.",
-      "errorNoClipboard": "No image found in clipboard.",
       "errorDrop": "Error during file drop."
     },
     "handwriting": {
@@ -586,14 +546,12 @@
     "etymologyLabel": "Etymology ({lang}):",
     "noteLabel": "Note:",
     "errorGeneric": "Error: {error}",
-    "versionInfo": "Dict Version: {wb} | Content Version: {content}",
     "dictionaryNotLoaded": "Dictionary not loaded …"
   },
   "srsFastReview": {
     "title": "SRS Fast Review",
     "remainingCardsOfInitial": "{count} remaining (of {initialCount})",
     "newCardsInSession": "{count} new",
-    "loadingDueCards": "Loading due cards...",
     "errorLoadingSession": "Error loading SRS session: {error}",
     "allSessionCardsDone": "All cards for this session completed! Well done!",
     "noCardsDueOrNew": "No cards currently due or scheduled as new for today.",
@@ -656,8 +614,6 @@
     "backToDetail": "Back to Word Detail View"
   },
   "externalSearch": {
-    "title": "Search: {term}",
-    "openInNewTab": "Open in new tab",
     "iframeFallback": "Your browser does not support iframes, or the target page blocks embedding.",
     "iframeFallbackLink": "Please click here to open the search in a new tab."
   },
@@ -724,13 +680,6 @@
     "incompatibleVersion": "Incompatible backup version. Expected one of: {expected}. Found: {found}.",
     "prepared": "Backup data prepared."
   },
-  "audioDownload": {
-    "downloadStart": "Starting audio download for {dict}...",
-    "downloadDoneWithErrors": "Audio download finished. {errors} target-language audio file(s) were missing or failed.",
-    "downloadDone": "Target-language audio download for {dict} complete.",
-    "downloadAborted": "Audio download cancelled.",
-    "downloadFailed": "Audio download failed: {error}"
-  },
   "lookup": {
     "title": "Quick Lookup",
     "placeholder": "Type a Romanian or German word…",
@@ -785,8 +734,6 @@
     "again": "↻ Again",
     "next": "Next ▶",
     "skip": "Skip",
-    "play": "▶ Play",
-    "pause": "❚❚ Pause",
     "skipped": "{count} skipped",
     "skipHint": "Keyboard: Space = play/pause, ← → = previous/next word, ↑ = again, ↓ = skip. \"Skip\" drops the word from this session entirely, \"Next\" keeps it.",
     "role": {
@@ -800,7 +747,7 @@
     "pauseShort": "Short",
     "pauseSeconds": "{seconds} s",
     "pauseKey": "Wait for a key",
-    "pauseKeyHint": "Space, Enter, “Go on” or the bottom gamepad button (Xbox A) moves to the next line."
+    "pauseKeyHint": "Space, Enter, “Go on” or A on the gamepad (PlayStation: ✕) moves to the next line."
   },
   "conversation": {
     "pageTitle": "Speaking practice",
@@ -898,26 +845,48 @@
     "clozeKeysHint": "Keyboard: 1–4 = answer, ↑ ↓ and Enter = select, P = play sentence, Del = don't know."
   },
   "controller": {
-    "mapStick": "Arrow keys: move between cards (repeats while held)",
-    "mapA": "Enter: keep the word (review: reveal, then “good”)",
-    "mapB": "Delete: ignore the word (review: reveal, then “again”)",
-    "mapC": "P: play the pronunciation",
-    "mapD": "O: open details",
     "gamepadLabel": "Gamepad",
-    "gamepadDescription": "Any controller your device knows via Bluetooth or USB (Xbox, PlayStation, 8BitDo …), no driver needed. It presses the same keys as the keyboard shortcuts, so it works in the word list, explore, review and listening mode.",
+    "gamepadDescription": "Any controller your device knows via Bluetooth or USB (Xbox, PlayStation, 8BitDo …), no driver needed. On the 8BitDo Micro, set the switch to D.",
     "gamepadUnsupported": "This browser does not support gamepads.",
     "gamepadConnected": "Detected: {name}",
     "gamepadNone": "No gamepad detected",
-    "gamepadHint": "Connect the gamepad and press a button – only then does the browser report it. That first press does nothing else.",
-    "padMove": "D-pad / stick",
-    "padBottom": "Bottom button (Xbox A, PS ✕)",
-    "padRight": "Right button (Xbox B, PS ○)",
-    "padLeft": "Left button (Xbox X, PS □)",
-    "padTop": "Top button (Xbox Y, PS △)",
-    "padSelect": "Select / Back",
-    "padStart": "Start",
-    "mapSelect": "Esc: close, back from details",
-    "mapStart": "?: show keyboard shortcuts"
+    "gamepadHint": "Connect the gamepad and press a button – only then does the browser report it, and a symbol appears in the top bar. That first press does nothing else.",
+    "connectedToast": "{name} detected",
+    "topBarTitle": "{name}: what the buttons do",
+    "tryOut": "Try it out: buttons you press light up here. L, Select or Start closes.",
+    "letter": {
+      "move": "D-pad",
+      "a": "A",
+      "b": "B",
+      "x": "X",
+      "y": "Y",
+      "r": "R",
+      "l": "L",
+      "select": "Select",
+      "start": "Start"
+    },
+    "pad": {
+      "move": "D-pad / stick",
+      "a": "Bottom button (Xbox A, PS ✕)",
+      "b": "Right button (Xbox B, PS ○)",
+      "x": "Left button (Xbox X, PS □)",
+      "y": "Top button (Xbox Y, PS △)",
+      "r": "Right shoulder (RB, R1)",
+      "l": "Left shoulder (LB, L1)",
+      "select": "Select / Back",
+      "start": "Start"
+    },
+    "action": {
+      "move": "Choose a card; on other pages, buttons and links",
+      "a": "Keep the word, press the selection (review: reveal, then “good”)",
+      "b": "Ignore the word (review: reveal, then “again”)",
+      "x": "Play the pronunciation",
+      "y": "Open details",
+      "r": "Into: open the details or the selected link",
+      "l": "Back, one page out",
+      "select": "Close, clear the selection",
+      "start": "This overview"
+    }
   },
   "setup": {
     "stepOf": "Step {current} of {total}",
@@ -958,10 +927,7 @@
     "playbackError": "Audio playback error: {error}",
     "noAudioOrTts": "No recording or browser voice available for “{lang}”.",
     "cacheCleared": "Audio cache cleared.",
-    "cacheClearError": "Could not clear the audio cache: {error}",
-    "prefetchRunning": "Prefetching is already running.",
-    "dictionaryMetaMissing": "Dictionary data for “{dictionary}” not found.",
-    "nothingToPrefetch": "No audio files to prefetch."
+    "cacheClearError": "Could not clear the audio cache: {error}"
   },
   "quiz": {
     "progress": "Question {current} of {total}",
