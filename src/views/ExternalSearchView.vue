@@ -19,9 +19,7 @@
 
                 <!-- Open in new tab icon, now as a separate button -->
                 <a :href="searchUrl" target="_blank" rel="noopener noreferrer" class="p-2 text-gray-500 hover:text-blue-600 rounded-full hover:bg-gray-100 transition-colors" title="In neuem Tab öffnen">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-4.5 0V6.375c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125-1.125h-4.5A1.125 1.125 0 0 1 9 10.5Z" />
-                    </svg>
+                    <ArrowTopRightOnSquareIcon class="w-5 h-5" />
                 </a>
             </div>
         </header>
@@ -51,6 +49,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline';
 import KeyHint from '@/components/KeyHint.vue';
 import { goBack } from '@/utils/goBack';
 

@@ -58,7 +58,7 @@
                         {{ displayModeButtonText }}
                     </button>
                     <button @click="shuffleList" :title="$t('topicSelection.shuffleTooltip')" class="text-xs flex items-center justify-center px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-surface-800 text-slate-600 dark:text-slate-300 hover:border-primary-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4 mr-1.5"><path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-6.903 6.903l-1.044-.388a1.5 1.5 0 0 1-.83-1.855l.174-.872a1.5 1.5 0 0 0-.56-1.444l-.827-.828a1.5 1.5 0 0 1-.39-1.712l.202-1.01A5.5 5.5 0 0 1 15.312 11.424ZM1.44 5.322a5.5 5.5 0 0 1 6.903-6.903l1.044.388a1.5 1.5 0 0 1 .83 1.855l-.174.872a1.5 1.5 0 0 0 .56 1.444l.827.828a1.5 1.5 0 0 1 .39 1.712l-.202 1.01A5.5 5.5 0 0 1 1.44 5.322Z" clip-rule="evenodd" /></svg>
+                        <ArrowsRightLeftIcon class="w-4 h-4 mr-1.5" />
                         {{ $t('topicSelection.shuffle') }}
                     </button>
                 </div>
@@ -114,6 +114,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick, onActivated, onDeactivated } from 'vue';
 import { usePageKeys } from '@/composables/usePageKeys';
+import { ArrowsRightLeftIcon } from '@heroicons/vue/20/solid';
 import KeyHint from '@/components/KeyHint.vue';
 import { useRouter, RouterLink, useRoute, onBeforeRouteLeave } from 'vue-router';
 import { useI18n } from 'vue-i18n';

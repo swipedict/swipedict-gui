@@ -7,10 +7,7 @@
             <div class="flex justify-center items-center gap-3">
               <h3 class="text-sm font-semibold text-gray-700">{{ t('sync.title') }}</h3>
               <button @click="syncStore.checkRemoteSyncVersion()" :disabled="syncStore.isSyncing" class="p-1 text-blue-600 hover:bg-blue-100 rounded-full transition-colors disabled:opacity-50" :title="t('sync.checkStatusTooltip')">
-                  <svg v-if="syncStore.remoteSyncVersion === 'loading'" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                  <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001a7.5 7.5 0 0 0-4.992-.001ZM2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 14.49 0l3.181-3.183m-4.994 0-3.182-3.182a8.25 8.25 0 0 0-14.49 0l-3.182 3.182" />
-                  </svg>
+                  <ArrowPathIcon class="h-5 w-5" :class="{ 'animate-spin': syncStore.remoteSyncVersion === 'loading' }" />
               </button>
             </div>
             
@@ -61,7 +58,7 @@ import { useSyncStore } from '@/stores/syncStore';
 import { hasUnsyncedChanges } from '@/services/db';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { isGoogleDriveEnabled } from '@/services/googleDriveService';
-import { CloudArrowDownIcon, CloudArrowUpIcon } from '@heroicons/vue/24/outline';
+import { ArrowPathIcon, CloudArrowDownIcon, CloudArrowUpIcon } from '@heroicons/vue/24/outline';
 
 const { t } = useI18n();
 const syncStore = useSyncStore();

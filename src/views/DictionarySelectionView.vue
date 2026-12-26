@@ -9,13 +9,7 @@
         <button @click="refreshDictionaryList" :disabled="appStore.isCheckingForUpdates"
                 class="btn-icon disabled:opacity-50 disabled:cursor-wait"
                 :title="$t('dictionarySelection.checkUpdatesTitle')">
-          <svg v-if="appStore.isCheckingForUpdates" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
-          </svg>
+          <ArrowPathIcon class="h-5 w-5" :class="{ 'animate-spin': appStore.isCheckingForUpdates }" />
           <span class="sr-only">{{ $t('dictionarySelection.checkUpdatesTitle') }}</span>
         </button>
       </template>
@@ -105,10 +99,7 @@
                         <span v-if="dict.audioFiles !== undefined && dict.audioFiles > 0"
                               class="block text-xs font-mono text-gray-400 group-hover:text-gray-500 mt-0.5"
                               :title="$t('dictionarySelection.audioFilesDefined', { count: dict.audioFiles })">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 inline -mt-px text-gray-500" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M10 3.055A7.001 7.001 0 004.94 8.343L2.657 6.06A1 1 0 001.243 7.474l2.344 2.344A6.962 6.962 0 003 11c0 1.01.214 1.96.592 2.828l-2.014 2.014a1 1 0 101.414 1.414l2.014-2.014A6.967 6.967 0 007 16.951V18a1 1 0 002 0v-1.05A7.002 7.002 0 0015.06 9.657l2.283 2.283a1 1 0 001.414-1.414l-2.283-2.283A6.962 6.962 0 0017 9c0-1.01-.214-1.96-.592-2.828l2.014-2.014a1 1 0 10-1.414-1.414l-2.014 2.014A6.967 6.967 0 0013 4.049V3a1 1 0 10-2 0v1.055zM10 13a2 2 0 100-4 2 2 0 000 4z" />
-                                <path fill-rule="evenodd" d="M10 15a4 4 0 100-8 4 4 0 000 8zm0 1.5a5.5 5.5 0 100-11 5.5 5.5 0 000 11z" clip-rule="evenodd" />
-                            </svg>
+                            <SpeakerWaveIcon class="h-3.5 w-3.5 inline -mt-px text-gray-500" />
                             {{ dict.audioFiles }}
                        </span>
                        <span v-if="getUpdateInfo(dict.path) as DictionaryMeta | undefined" class="block text-xs text-yellow-600 font-semibold mt-0.5" :title="$t('dictionarySelection.updateAvailableTitle')">
@@ -146,6 +137,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { ArrowPathIcon, SpeakerWaveIcon } from '@heroicons/vue/24/outline';
 import { useRouter, RouterLink } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
 import type { DictionaryMeta } from '@/types';
