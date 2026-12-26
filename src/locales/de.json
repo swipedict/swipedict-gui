@@ -5,6 +5,7 @@
     "save": "Speichern",
     "saving": "Speichern...",
     "back": "Zurück",
+    "details": "Details",
     "choose": "Wählen",
     "all": "Alle",
     "or": "oder",
@@ -537,7 +538,7 @@
     "tooShort": "Die Aufnahme war zu kurz."
   },
   "cardOverlays": {
-    "showDetails": "Show Details",
+    "showDetails": "Details anzeigen",
     "showDrawing": "Show My Drawing",
     "showImage": "Show My Image",
     "ignoreWord": "Ignore Word",
@@ -844,6 +845,7 @@
     "gamepadHint": "Gamepad verbinden und eine Taste drücken – erst dann meldet der Browser es, und oben in der Leiste erscheint ein Symbol. Dieser erste Druck löst nichts aus.",
     "connectedToast": "{name} erkannt",
     "topBarTitle": "{name}: Tastenbelegung",
+    "reviewNote": "In der Wiederholung deckt jede der vier Tasten zuerst die Karte auf, erst dann bewertet sie.",
     "tryOut": "Zum Ausprobieren: Gedrückte Tasten leuchten hier auf. L, Select oder Start schließt.",
     "letter": {
       "move": "Steuerkreuz",
@@ -851,8 +853,8 @@
       "b": "B",
       "x": "X",
       "y": "Y",
-      "r": "R",
-      "l": "L",
+      "r": "R, R2",
+      "l": "L, L2",
       "select": "Select",
       "start": "Start"
     },
@@ -862,20 +864,20 @@
       "b": "Taste rechts (Xbox B, PS ○)",
       "x": "Taste links (Xbox X, PS □)",
       "y": "Taste oben (Xbox Y, PS △)",
-      "r": "Schulter rechts (RB, R1)",
-      "l": "Schulter links (LB, L1)",
+      "r": "Schultern rechts (RB/RT, R1/R2)",
+      "l": "Schultern links (LB/LT, L1/L2)",
       "select": "Select / Back",
       "start": "Start"
     },
     "action": {
       "move": "Karte wählen, auf anderen Seiten Knöpfe und Links",
-      "a": "Wort behalten, Auswahl drücken (Wiederholung: aufdecken, dann „gut“)",
-      "b": "Wort ignorieren (Wiederholung: aufdecken, dann „nochmal“)",
-      "x": "Aussprache abspielen",
-      "y": "Details öffnen",
-      "r": "Hinein: Details oder gewählten Link öffnen",
+      "a": "Wort behalten, Auswahl drücken (Wiederholung: „gut“)",
+      "b": "Wort ignorieren (Wiederholung: „nochmal“)",
+      "x": "Aussprache abspielen (Wiederholung: „leicht“)",
+      "y": "Details öffnen (Wiederholung: „schwer“)",
+      "r": "Hinein: Details des Wortes oder gewählten Link öffnen",
       "l": "Zurück, eine Seite nach außen",
-      "select": "Schließen, Auswahl aufheben",
+      "select": "Schließen, Auswahl aufheben (Wiederholung: Aussprache)",
       "start": "Diese Übersicht"
     }
   },

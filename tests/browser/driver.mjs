@@ -16,22 +16,22 @@ const CHROME = [
 function fakeGamepad() {
   const pads = [null, null, null, null];
   let standard = false;
-  const STANDARD = { a: 0, b: 1, x: 2, y: 3, l: 4, r: 5, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+  const STANDARD = { a: 0, b: 1, x: 2, y: 3, l: 4, r: 5, l2: 6, r2: 7, select: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
   // An 8BitDo pad on desktop: hardware numbers, d-pad as a hat on axis 9 (see controllerLayout.ts).
-  const RAW = { a: 0, b: 1, x: 3, y: 4, l: 6, r: 7, select: 10, start: 11 };
+  const RAW = { a: 0, b: 1, x: 3, y: 4, l: 6, r: 7, l2: 8, r2: 9, select: 10, start: 11 };
   const HAT = { up: -1, right: -3 / 7, down: 1 / 7, left: 5 / 7 };
   const HAT_RELEASED = 9 / 7;
   navigator.getGamepads = () => pads;
   const announce = (type, gamepad) => window.dispatchEvent(Object.assign(new Event(type), { gamepad }));
   window.__pad = {
-    connect(id, mapping, standardOrder) {
+    connect(id, mapping, standardOrder, unannounced = false) {
       standard = standardOrder;
       pads[0] = {
         id, mapping, index: 0, connected: true, timestamp: 0,
         buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
         axes: standard ? [0, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 0, 0, 0, HAT_RELEASED],
       };
-      announce('gamepadconnected', pads[0]);
+      if (!unannounced) announce('gamepadconnected', pads[0]);
     },
     disconnect() {
       const pad = pads[0];
@@ -54,7 +54,7 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
   const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--lang=de', 'about:blank'], { stdio: 'ignore' });
   const exited = new Promise(resolve => chrome.once('exit', resolve));
 
-  async function waitFor(probe, what, ms = 15_000) {
+  async function waitFor(probe, what, ms = 45_000) { // the first page loads several hundred files
     const end = Date.now() + ms;
     while (Date.now() < end) {
       const value = await probe();
@@ -84,11 +84,15 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
       errors.push(params.args.map(arg => arg.value ?? arg.description).join(' ').slice(0, 300));
     }
   };
+  // Chrome may be gone before it has answered, always possible when closing it: nobody waits for ever.
+  socket.onclose = () => { for (const { reject } of pending.values()) reject(new Error('Chrome is gone')); };
   const send = (method, params = {}) => new Promise((resolve, reject) => {
+    if (socket.readyState !== WebSocket.OPEN) throw new Error('Chrome is gone');
     pending.set(++lastId, { resolve, reject });
     socket.send(JSON.stringify({ id: lastId, method, params }));
   });
-  await Promise.all([send('Page.enable'), send('Runtime.enable')]);
+  await Promise.all([send('Page.enable'), send('Runtime.enable'), send('Network.enable')]);
+  await send('Network.setBlockedURLs', { urls: ['*://*.google.com/*'] }); // the web search page embeds it
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   if (android) await send('Emulation.setUserAgentOverride', { userAgent: ANDROID });
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: android });
@@ -104,6 +108,15 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
   // A page that is just being replaced throws; that only means "not yet".
   const until = (code, what = code, ...args) => waitFor(() => run(code, ...args).catch(() => false), what);
   const path = () => run('location.pathname');
+  /** Until the page has drawn twice, so whatever reads the gamepad once per frame has seen it. */
+  const frames = () => run(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  /** Waits longer where the computer draws slower than 60 frames a second (busy, saving power). */
+  const settled = async ms => {
+    const started = Date.now();
+    for (let i = 0; i < 5; i++) await frames();
+    const pace = Math.min(4, Math.max(1, (Date.now() - started) / 170));
+    await sleep(Math.max(0, ms * pace - (Date.now() - started)));
+  };
 
   const page = {
     errors, run, until, path,
@@ -111,7 +124,12 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
     async go(to) {
       await send('Page.navigate', { url: origin + to });
       await until(() => document.readyState === 'complete' && !!document.querySelector('.app-main-content')?.innerText.trim(), to);
-      await sleep(600); // data, transitions
+      await settled(600); // data, transitions
+    },
+    /** Changes the page like a tap on a link: the app keeps running, unlike with go(). */
+    async open(to) {
+      await run(async to => { await document.querySelector('#app').__vue_app__.config.globalProperties.$router.push(to); }, to);
+      await settled(900);
     },
     clickText: text => until(wanted => {
       const button = [...document.querySelectorAll('button, a')].find(el => el.innerText.includes(wanted));
@@ -120,21 +138,21 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
     }, `a button "${text}"`, text),
     async connectPad(id = '8BitDo Micro gamepad (Vendor: 2dc8 Product: 9020)', mapping = '') {
       await run((...pad) => window.__pad.connect(...pad), id, mapping, android || mapping === 'standard');
-      await sleep(150);
+      await settled(150);
     },
-    disconnectPad: async () => { await run('__pad.disconnect()'); await sleep(150); },
-    hold: async (button, down) => { await run((...args) => window.__pad.hold(...args), button, down); await sleep(80); },
+    disconnectPad: async () => { await run('__pad.disconnect()'); await settled(150); },
+    hold: async (button, down) => { await run((...args) => window.__pad.hold(...args), button, down); await frames(); },
     /** One press; `settle` is the time the app gets to react. */
-    async press(button, { ms = 60, settle = 250 } = {}) {
+    async press(button, { ms = 0, settle = 250 } = {}) {
       await page.hold(button, true);
-      await sleep(ms);
+      if (ms) await sleep(ms);
       await page.hold(button, false);
-      await sleep(settle);
+      await settled(settle);
     },
     async pressUntilPath(button, wanted) {
       await page.press(button, { settle: 0 });
       await waitFor(async () => (await path().catch(() => '')).startsWith(wanted), `${wanted} after ${button}`, 5000).catch(() => {});
-      await sleep(600);
+      await settled(600);
       return path();
     },
     /** What the gamepad has highlighted: a word card, or a link or button. */

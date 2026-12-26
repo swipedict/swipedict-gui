@@ -13,7 +13,7 @@
                 {{ $t('app.loadingApp') }}
            </div>
         <template v-else>
-          <keep-alive :include="['WordListView', 'SRSFastReviewView']">
+          <keep-alive :include="keptPages">
             <component :is="Component" />
           </keep-alive>
         </template>
@@ -55,9 +55,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue';
+import { computed, ref, onMounted, onUnmounted, watch } from 'vue';
 import { RouterView, useRoute, useRouter, RouterLink } from 'vue-router';
 import { hasCookie, setCookie } from '@/utils/cookieUtils';
+import { goBack } from '@/utils/goBack';
 import { useI18n } from 'vue-i18n';
 import TopBar from '@/components/TopBar.vue';
 import ControllerHelp from '@/components/ControllerHelp.vue';
@@ -90,10 +91,19 @@ const showNotificationBridge = (payload: NotificationPayload) => {
 /** The gamepad's back button: one page out, but never out of the app. */
 function leavePage() {
   if (['root', 'welcome', 'register', 'setup'].includes(String(route.name))) return;
-  // vue-router keeps the previous page of this app in history.state; a page opened directly has none.
-  if (router.options.history.state.back) router.back();
-  else router.push({ name: 'welcome' });
+  goBack(router);
 }
+
+// An exercise waits while the learner looks at a word's details and is found as it was left.
+// Any other page ends it: the next visit starts with the cards due by then.
+const EXERCISES: Record<string, string> = { srsReview: 'SRSFastReviewView', audioReview: 'AudioReviewView', listeningQuiz: 'ListeningQuizView' };
+const DETAIL_PAGES = new Set(['detail', 'srsProgress', 'externalSearch']);
+const waitingExercise = ref<string | null>(null);
+watch(() => String(route.name), name => {
+  if (EXERCISES[name]) waitingExercise.value = EXERCISES[name];
+  else if (!DETAIL_PAGES.has(name)) waitingExercise.value = null;
+}, { immediate: true, flush: 'sync' }); // before the page is swapped
+const keptPages = computed(() => ['WordListView', ...(waitingExercise.value ? [waitingExercise.value] : [])]);
 
 watch(gamepadName, (name, before) => {
   if (name && !before) notificationStore.show({ message: t('controller.connectedToast', { name }), type: 'success', duration: 2500 });

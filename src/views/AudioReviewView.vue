@@ -56,6 +56,12 @@
         </p>
       </div>
 
+      <div class="text-center">
+        <button type="button" @click="openDetails" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold text-gray-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+          {{ $t('general.details') }} <KeyHint pad="r" keyboard="O" class="ml-1" />
+        </button>
+      </div>
+
       <!-- Laid out as a d-pad so the arrow keys map onto it without thinking. -->
       <div class="grid grid-cols-3 grid-rows-3 gap-2.5 max-w-md mx-auto">
         <button @click="again" class="col-start-2 row-start-1 py-4 rounded-xl text-white font-bold shadow transition bg-slate-600 hover:bg-slate-700">
@@ -118,7 +124,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ref, computed, onActivated, onDeactivated, onMounted, onUnmounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useSettingsStore } from '@/stores/settingsStore';
 import type { AudioReviewPause } from '@/types';
@@ -126,6 +133,7 @@ import { db } from '@/services/db';
 import { isStrugglingCard } from '@/services/srsService';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
+import { usePageKeys } from '@/composables/usePageKeys';
 import { buildWordAudio, createClipPlayer, type Clip, type WordAudioItem } from '@/services/audioReviewService';
 import KeyHint from '@/components/KeyHint.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
@@ -133,6 +141,7 @@ import PageHeader from '@/components/layout/PageHeader.vue';
 
 const props = defineProps<{ dictionaryPath: string }>();
 
+const router = useRouter();
 const { ensureIndexLoaded } = useDictionaryIndexReady();
 
 const { t } = useI18n();
@@ -311,6 +320,22 @@ function restart() {
     runFrom(0);
 }
 
+/** The session waits meanwhile (App.vue keeps this page) and goes on with the same word. */
+function openDetails() {
+    router.push({ name: 'detail', params: { dictionaryPath: props.dictionaryPath, wordId: queue.value[cursor.value] } });
+}
+
+let resumeOnReturn = false;
+onDeactivated(() => {
+    resumeOnReturn = isRunning.value;
+    halt();
+    stopWordAudio();
+});
+onActivated(() => {
+    if (resumeOnReturn) runFrom(cursor.value);
+    resumeOnReturn = false;
+});
+
 /**
  * Keyboard control, mapped onto the d-pad above.
  *
@@ -343,6 +368,8 @@ function onKeydown(event: KeyboardEvent) {
         // p plays in the word lists too, so a controller's play button works on both pages.
         p: primaryAction,
         P: primaryAction,
+        o: openDetails,
+        O: openDetails,
     };
 
     const handler = action[event.key];
@@ -354,8 +381,9 @@ function onKeydown(event: KeyboardEvent) {
     handler();
 }
 
+usePageKeys(onKeydown);
+
 onMounted(async () => {
-    window.addEventListener('keydown', onKeydown);
     try {
         // Nothing else on this route loads the index, and the queue needs headwords, not wordIds.
         await ensureIndexLoaded(props.dictionaryPath);
@@ -373,7 +401,6 @@ onMounted(async () => {
 
 // Leaving the page must not leave a voice talking in the background.
 onUnmounted(() => {
-    window.removeEventListener('keydown', onKeydown);
     halt();
     stopWordAudio();
 });

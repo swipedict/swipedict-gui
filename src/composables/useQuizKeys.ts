@@ -1,12 +1,14 @@
-import { onMounted, onUnmounted, type Ref } from 'vue';
+import type { Ref } from 'vue';
+import { usePageKeys } from '@/composables/usePageKeys';
 
 /**
  * Keyboard and controller control for a multiple-choice exercise. Controllers send the same keys
- * (d-pad → arrows, A → Enter, B → Delete, X → p), so this is all they need.
+ * (d-pad → arrows, A → Enter, B → Delete, X → p, R → o), so this is all they need.
  *
  *   1–4           answer directly
  *   ↑ ↓ ← →       move the highlight          Enter / Space  answer the highlighted one, or go on
  *   p             play again                  Delete / Backspace  "don't know"
+ *   o             the word's details
  */
 export interface QuizKeyHandlers {
     optionCount: () => number;
@@ -17,6 +19,7 @@ export interface QuizKeyHandlers {
     next: () => void;
     replay?: () => void;
     giveUp?: () => void;
+    openDetails?: () => void;
     /** False while loading or when there is nothing to answer. */
     isActive?: () => boolean;
 }
@@ -54,6 +57,8 @@ export function useQuizKeys(handlers: QuizKeyHandlers) {
             else move(1);
         } else if ((key === 'p' || key === 'P') && handlers.replay) {
             handlers.replay();
+        } else if ((key === 'o' || key === 'O') && handlers.openDetails) {
+            handlers.openDetails();
         } else if ((key === 'Delete' || key === 'Backspace') && handlers.giveUp && !handlers.isAnswered()) {
             handlers.giveUp();
         } else {
@@ -62,6 +67,5 @@ export function useQuizKeys(handlers: QuizKeyHandlers) {
         if (handled) event.preventDefault();
     }
 
-    onMounted(() => window.addEventListener('keydown', onKeydown));
-    onUnmounted(() => window.removeEventListener('keydown', onKeydown));
+    usePageKeys(onKeydown);
 }

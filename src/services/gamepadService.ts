@@ -3,11 +3,14 @@
  * through the Gamepad API. Android and Windows need no driver for these.
  *
  *     d-pad / left stick → arrow keys (repeating while held)
+ *     R, R2 (RB, RT)     → into: details of the word, or the highlighted link
+ *     L, L2 (LB, LT)     → back: one page out, or closes the dialog
  *     A (bottom on Xbox) → Enter (keep)       B (right on Xbox) → Delete (ignore)
  *     X (left on Xbox)   → p (play)           Y (top on Xbox)   → o (open details)
- *     R / RB             → into: details of the highlighted card, or the highlighted link
- *     L / LB             → back: one page out, or closes the dialog
  *     Select             → Escape             Start             → what the buttons do
+ *
+ * X, Y and Select arrive as "PadX", "PadY" and "PadSelect" first, for pages that need them for
+ * something else: the review rates with all four letters and plays with Select.
  *
  * On pages without shortcuts the arrows move a highlight between links and buttons and Enter
  * presses it (controllerFocus.ts). Which button number is which: controllerLayout.ts.
@@ -19,6 +22,9 @@ import { ref, shallowRef } from 'vue';
 import { sendKey, createDirectionRepeater } from './controllerKeys';
 import { hasNintendoLetters, readButtons, readDirection, readableGamepadName, type PadButton, type PadControl } from './controllerLayout';
 import { closeDialog, moveHighlight, openDialog, pressHighlighted } from './controllerFocus';
+
+/** Browsers do not always announce a gamepad that comes back after sleeping or being out of range. */
+const LOOK_FOR_PAD_MS = 5000;
 
 export const isGamepadSupported = typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
 /** Name of the gamepad in use; null until the browser reports one. */
@@ -43,14 +49,19 @@ function escapeOr(action: () => void) {
     else action();
 }
 
+/** Offers the page the button itself; if it has no use for it, presses the usual key. */
+function sendButton(name: 'PadX' | 'PadY' | 'PadSelect', usualKey: string) {
+    sendKey(name, () => { sendKey(usualKey); return true; });
+}
+
 const ACTIONS: Record<PadButton, () => void> = {
     a: () => sendKey('Enter', () => pressHighlighted() || moveHighlight('ArrowDown')),
     b: () => sendKey('Delete'),
-    x: () => sendKey('p'),
-    y: () => sendKey('o'),
+    x: () => sendButton('PadX', 'p'),
+    y: () => sendButton('PadY', 'o'),
     r: () => sendKey('o', pressHighlighted),
     l: () => escapeOr(leavePage),
-    select: () => escapeOr(() => sendKey('Escape')),
+    select: () => escapeOr(() => sendButton('PadSelect', 'Escape')),
     start: () => { isControllerHelpOpen.value = true; },
 };
 const CLOSES_HELP: ReadonlySet<PadButton> = new Set(['l', 'select', 'start']);
@@ -112,4 +123,6 @@ export function startGamepadSupport(onLeavePage: () => void) {
     window.addEventListener('gamepadconnected', startPolling);
     window.addEventListener('gamepaddisconnected', event => previousButtons.delete(event.gamepad.index));
     startPolling(); // a pad revealed before a reload is reported right away
+    // While a pad is there it is polled anyway, and this does nothing.
+    setInterval(startPolling, LOOK_FOR_PAD_MS);
 }

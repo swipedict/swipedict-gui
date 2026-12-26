@@ -10,10 +10,11 @@
             <dt class="flex items-center gap-1.5 font-semibold text-gray-700 dark:text-slate-200">
                 <PadIcon :control="row.control" class="shrink-0" />
                 <!-- With letters on the icon the name would only repeat it. -->
-                <span :class="{ 'sr-only': gamepadHasNintendoLetters && row.control.length === 1 }">{{ $t(row.name) }}</span>
+                <span :class="{ 'sr-only': $t(row.name) === row.control.toUpperCase() }">{{ $t(row.name) }}</span>
             </dt>
             <dd class="text-gray-600 dark:text-slate-300">{{ $t(row.action) }}</dd>
         </div>
+        <div class="col-span-2 mt-1 text-gray-600 dark:text-slate-300">{{ $t('controller.reviewNote') }}</div>
     </dl>
 </template>
 
@@ -23,7 +24,7 @@ import PadIcon from '@/components/PadIcon.vue';
 import { gamepadHasNintendoLetters, heldControls } from '@/services/gamepadService';
 import type { PadControl } from '@/services/controllerLayout';
 
-const ORDER: PadControl[] = ['move', 'a', 'b', 'x', 'y', 'r', 'l', 'select', 'start'];
+const ORDER: PadControl[] = ['move', 'r', 'l', 'a', 'b', 'x', 'y', 'select', 'start'];
 
 const rows = computed(() => ORDER.map(control => ({
     control,

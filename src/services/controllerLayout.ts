@@ -11,8 +11,9 @@ import { stickDirection } from './controllerKeys';
 export type PadButton = 'a' | 'b' | 'x' | 'y' | 'l' | 'r' | 'select' | 'start';
 export type PadControl = PadButton | 'move';
 
-const STANDARD: Record<PadButton, number> = { a: 0, b: 1, x: 2, y: 3, l: 4, r: 5, select: 8, start: 9 };
-const RAW_8BITDO: Record<PadButton, number> = { a: 0, b: 1, x: 3, y: 4, l: 6, r: 7, select: 10, start: 11 };
+/** Both shoulder buttons of a side (L and L2, R and R2) do the same: which one a finger finds must not matter. */
+const STANDARD: Record<PadButton, number[]> = { a: [0], b: [1], x: [2], y: [3], l: [4, 6], r: [5, 7], select: [8], start: [9] };
+const RAW_8BITDO: Record<PadButton, number[]> = { a: [0], b: [1], x: [3], y: [4], l: [6, 8], r: [7, 9], select: [10], start: [11] };
 const STANDARD_DPAD: ReadonlyArray<[button: number, key: string]> = [
     [12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'],
 ];
@@ -22,8 +23,10 @@ const HAT_AXIS = 9;
 const HAT_KEYS = ['ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
 
 const STICK_THRESHOLD = 0.5;
+/** Browsers call an analog trigger pressed at the slightest touch. */
+const TRIGGER_THRESHOLD = 0.5;
 
-export type PadSnapshot = Pick<Gamepad, 'id' | 'mapping' | 'axes'> & { buttons: ReadonlyArray<{ pressed: boolean }> };
+export type PadSnapshot = Pick<Gamepad, 'id' | 'mapping' | 'axes'> & { buttons: ReadonlyArray<{ pressed: boolean; value: number }> };
 
 const is8BitDo = (id: string) => /2dc8|8bitdo/i.test(id);
 
@@ -42,7 +45,8 @@ export function hasNintendoLetters(pad: PadSnapshot): boolean {
 /** Buttons held right now. */
 export function readButtons(pad: PadSnapshot, isAndroid: boolean): Set<PadButton> {
     const layout = isRaw8BitDo(pad, isAndroid) ? RAW_8BITDO : STANDARD;
-    return new Set((Object.keys(layout) as PadButton[]).filter(name => pad.buttons[layout[name]]?.pressed));
+    const isHeld = (number: number) => pad.buttons[number]?.pressed && pad.buttons[number].value >= TRIGGER_THRESHOLD;
+    return new Set((Object.keys(layout) as PadButton[]).filter(name => layout[name].some(isHeld)));
 }
 
 function readHat(value: number | undefined): string | null {

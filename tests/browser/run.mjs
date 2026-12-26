@@ -32,7 +32,7 @@ const origin = app.resolvedUrls.local[0].replace(/\/$/, '');
 
 const only = process.argv[2];
 const files = readdirSync(here('checks')).filter(file => !only || file.includes(only));
-const results = await Promise.all(files.map(async file => {
+async function runCheck(file) {
   const lines = [];
   let failed = 0;
   const check = (name, got, want = true) => {
@@ -54,10 +54,18 @@ const results = await Promise.all(files.map(async file => {
   await page?.close();
   console.log(`${file}\n${lines.join('\n')}`);
   return failed;
+}
+
+// Side by side, but not so many that they slow each other and the computer down.
+let failed = 0;
+await Promise.all(Array.from({ length: 3 }, async () => {
+  for (let file; (file = files.shift());) {
+    const count = await runCheck(file);
+    failed += count;
+  }
 }));
 
 await app.close();
 backend.close();
-const failed = results.reduce((sum, count) => sum + count, 0);
 console.log(failed ? `\n${failed} FAILED` : '\nAll browser checks passed.');
 process.exit(failed ? 1 : 0);

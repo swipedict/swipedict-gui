@@ -48,4 +48,9 @@ export default async function (page, check) {
   }
   await page.disconnectPad();
   check('icon goes with the gamepad', await hasIcon(page), false);
+  await page.run(() => window.__pad.connect('8BitDo Micro gamepad (Vendor: 2dc8 Product: 9020)', '', true, true));
+  check('a gamepad the browser does not announce is not seen at once', await hasIcon(page), false);
+  await sleep(5500);
+  check('but within five seconds', await hasIcon(page));
+  check('and its buttons work', await page.pressUntilPath('l', '/welcome'), '/welcome');
 }

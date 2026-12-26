@@ -3,11 +3,11 @@
         <!-- Header -->
         <header class="flex-shrink-0 bg-white shadow-sm z-10">
             <div class="w-full max-w-5xl mx-auto p-3 flex items-center justify-between gap-2">
-                <button @click="goBack" class="text-blue-600 hover:underline flex items-center text-sm p-2 -ml-2 rounded-full hover:bg-blue-50 transition-colors">
+                <button @click="goBack(router)" class="text-blue-600 hover:underline flex items-center text-sm p-2 -ml-2 rounded-full hover:bg-blue-50 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
-                    {{ $t('general.back') }}
+                    {{ $t('general.back') }} <KeyHint pad="l" class="ml-1" />
                 </button>
                 
                 <!-- Title is now just a title, not a link -->
@@ -49,8 +49,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import KeyHint from '@/components/KeyHint.vue';
+import { goBack } from '@/utils/goBack';
 
 const props = defineProps<{
     searchTerm: string;
@@ -58,28 +60,10 @@ const props = defineProps<{
 
 const router = useRouter();
 
-// This ref will store the path of the route we came from.
-const previousRouteFullPath = ref('/welcome'); // Default fallback
-
-onMounted(() => {
-    // Access the router's history state to find the path of the previous entry.
-    // The 'back' property holds the full path of the previous location.
-    const historyState = router.options.history.state;
-    if (historyState.back) {
-        previousRouteFullPath.value = historyState.back as string;
-    }
-});
-
 const searchUrl = computed(() => {
     // Using Google with the igu=1 parameter to help with iframe embedding.
     return `https://www.google.com/search?igu=1&q=${encodeURIComponent(props.searchTerm)}`;
 });
-
-function goBack() {
-  // Instead of router.back(), we now explicitly push to the path we captured on mount.
-  // This bypasses the iframe's history and navigates the Vue app directly.
-  router.push(previousRouteFullPath.value);
-}
 </script>
 
 <style scoped>

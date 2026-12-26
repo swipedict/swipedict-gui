@@ -92,19 +92,25 @@
         @choose="choose"
       />
 
-      <div class="flex justify-center">
+      <div class="flex justify-center items-center gap-2.5">
         <button
           v-if="!isAnswered"
           type="button"
           @click="giveUp"
           class="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white"
         >{{ $t('quiz.dontKnow') }} <KeyHint pad="b" class="ml-1" /></button>
-        <button
-          v-else
-          type="button"
-          @click="next"
-          class="px-6 py-2.5 bg-sky-600 text-white rounded-lg shadow hover:bg-sky-700 text-sm font-semibold"
-        >{{ $t('quiz.next') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" /></button>
+        <template v-else>
+          <button
+            type="button"
+            @click="openDetails"
+            class="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold text-gray-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >{{ $t('general.details') }} <KeyHint pad="r" keyboard="O" class="ml-1" /></button>
+          <button
+            type="button"
+            @click="next"
+            class="px-6 py-2.5 bg-sky-600 text-white rounded-lg shadow hover:bg-sky-700 text-sm font-semibold"
+          >{{ $t('quiz.next') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" /></button>
+        </template>
       </div>
 
       <p class="text-xs text-center text-gray-500 dark:text-slate-400 max-w-md mx-auto hidden sm:block">{{ $t('listeningQuiz.keysHint') }}</p>
@@ -114,8 +120,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed, onDeactivated, onMounted, onUnmounted, ref } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
 import { db } from '@/services/db';
 import * as srsService from '@/services/srsService';
 import emitter from '@/services/emitter';
@@ -145,6 +151,7 @@ interface RoundQuestion {
   correctIndex: number;
 }
 
+const router = useRouter();
 const dictionaryStore = useDictionaryStore();
 const { ensureIndexLoaded } = useDictionaryIndexReady();
 const player = createClipPlayer();
@@ -238,6 +245,12 @@ function giveUp() {
   choose(-1);
 }
 
+/** The round waits meanwhile (App.vue keeps this page). */
+function openDetails() {
+  if (!current.value || isFinished.value) return;
+  router.push({ name: 'detail', params: { dictionaryPath: props.dictionaryPath, wordId: current.value.entry.id } });
+}
+
 /** Through the real scheduler, like every other practice mode; see ratingForAnswer for when. */
 async function record(card: SrsData, correct: boolean) {
   const rating = ratingForAnswer(card, correct, Date.now());
@@ -274,6 +287,7 @@ useQuizKeys({
   next,
   replay: () => { if (current.value && !isFinished.value) play(current.value); },
   giveUp,
+  openDetails,
   isActive: () => !isLoading.value && round.value.length > 0,
 });
 
@@ -289,9 +303,11 @@ onMounted(async () => {
   }
 });
 
-onUnmounted(() => {
+function hush() {
   clearTimeout(advanceTimer);
   player.stop();
   stopWordAudio();
-});
+}
+onDeactivated(hush);
+onUnmounted(hush);
 </script>

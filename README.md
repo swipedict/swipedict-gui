@@ -30,7 +30,7 @@ with the feature available to everyone.
 | `build` | Type-check, unit tests, then production build. **Both gate the build** — it will not emit with type errors or a failing test |
 | `type-check` | `vue-tsc` for the app and its tests (`tsconfig.app.json`) and for the build scripts (`tsconfig.node.json`) |
 | `test` | Unit tests in `tests/unit` (Vitest, under a second) |
-| `test:browser` | The real app in a headless Chrome: gamepad, learning modes, all pages, backup and restore (about 25 seconds). Starts its own servers and a temporary Chrome profile. `npm run test:browser backup` runs a single check |
+| `test:browser` | The real app in a headless Chrome: gamepad, learning modes, all pages, backup and restore (half a minute to two minutes). Starts its own servers and a temporary Chrome profile. `npm run test:browser backup` runs a single check |
 | `preview` | Serve the built output |
 
 Note that `type-check` must point at `tsconfig.app.json`. The root `tsconfig.json` is a solution

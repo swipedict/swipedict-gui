@@ -77,7 +77,8 @@
 </template>
 
 <script setup lang="ts" generic="T extends WordEntry">
-import { ref, reactive, computed, onMounted, onBeforeUnmount, onActivated, onDeactivated } from 'vue';
+import { ref, reactive, computed } from 'vue';
+import { usePageKeys } from '@/composables/usePageKeys';
 import type { FaceTypeKey } from '@/types';
 import ManagedWordCard from '@/components/ManagedWordCard.vue';
 import InfiniteScroll from '@/components/InfiniteScroll.vue';
@@ -288,17 +289,7 @@ function handleGlobalKeydown(e: KeyboardEvent) {
   e.preventDefault();
 }
 
-// Both list views live in <keep-alive>, so a hidden list is deactivated, not
-// unmounted. Listening only between mount and unmount kept a hidden list
-// reacting to keys — Space on the detail page would keep the word that was
-// last highlighted here. Listen only while the list is actually on screen.
-let listening = false;
-function startListening() { if (!listening) { document.addEventListener('keydown', handleGlobalKeydown); listening = true; } }
-function stopListening() { if (listening) { document.removeEventListener('keydown', handleGlobalKeydown); listening = false; } }
-onMounted(startListening);
-onActivated(startListening);
-onDeactivated(stopListening);
-onBeforeUnmount(stopListening);
+usePageKeys(handleGlobalKeydown);
 
 /** Highlight the first card, e.g. after leaving the search field with Enter. */
 function focusFirstCard() {

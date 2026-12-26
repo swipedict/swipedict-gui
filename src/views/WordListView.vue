@@ -46,7 +46,7 @@
                             bg-white/80 dark:bg-surface-900/80 backdrop-blur-md supports-[backdrop-filter]:bg-white/70">
                 <div class="flex items-center justify-between mb-3 gap-2">
                     <h1 class="text-lg sm:text-xl font-heading font-bold text-slate-800 dark:text-slate-100 truncate min-w-0 flex-1">{{ exploreViewTitle }}</h1>
-                    <RouterLink :to="{ name: 'topicSelection', params: { dictionaryPath: props.dictionaryPath } }" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap shrink-0">{{ $t('topicSelection.otherTopics') }}</RouterLink>
+                    <RouterLink :to="{ name: 'topicSelection', params: { dictionaryPath: props.dictionaryPath } }" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap shrink-0">{{ $t('topicSelection.otherTopics') }} <KeyHint pad="l" /></RouterLink>
                 </div>
                 <div class="flex flex-row flex-wrap gap-2 justify-end">
                     <button @click="cycleDisplayMode" :title="$t('dictionaryList.displayMode.tooltip')" class="text-xs flex items-center justify-center px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-surface-800 text-slate-600 dark:text-slate-300 hover:border-primary-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium">
@@ -112,7 +112,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick, onActivated, onDeactivated, onBeforeUnmount } from 'vue';
+import { ref, computed, onMounted, watch, nextTick, onActivated, onDeactivated } from 'vue';
+import { usePageKeys } from '@/composables/usePageKeys';
+import KeyHint from '@/components/KeyHint.vue';
 import { useRouter, RouterLink, useRoute, onBeforeRouteLeave } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDictionaryStore, type SrsFilterMode } from '@/stores/dictionaryStore'; 
@@ -291,14 +293,8 @@ function handleViewKeydown(e: KeyboardEvent) {
     e.preventDefault();
 }
 
-// Listen only while this view is on screen; it is kept alive in the background.
-let viewKeysOn = false;
-function startViewKeys() { if (!viewKeysOn) { document.addEventListener('keydown', handleViewKeydown); viewKeysOn = true; } }
-function stopViewKeys() { if (viewKeysOn) { document.removeEventListener('keydown', handleViewKeydown); viewKeysOn = false; } }
-onMounted(startViewKeys);
-onActivated(startViewKeys);
-onDeactivated(() => { stopViewKeys(); isShortcutsOpen.value = false; });
-onBeforeUnmount(stopViewKeys);
+usePageKeys(handleViewKeydown);
+onDeactivated(() => { isShortcutsOpen.value = false; });
 
 // --- METHODS ---
 function cycleDisplayMode() {

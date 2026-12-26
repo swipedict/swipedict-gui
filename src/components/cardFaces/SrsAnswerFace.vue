@@ -11,6 +11,7 @@
                     :title="$t('detailView.tooltips.playAudio', { lang: 'Target' })"
                   >
                     {{ wordItem.target.headword }}
+                    <KeyHint pad="select" class="card-pad-hint text-slate-500 dark:text-slate-400" />
                   </p>
                  <span v-if="wordItem.target.headword_definite" class="text-lg text-green-600 font-medium">({{ wordItem.target.headword_definite }})</span>
                  <span v-if="wordItem.target.genus" class="text-xs font-semibold ml-1">[{{ wordItem.target.genus.substring(0,1) }}]</span>
@@ -36,9 +37,9 @@
         <!-- Rating Buttons Area -->
         <div class="flex-shrink-0 pt-2 mt-2 border-t border-gray-200 flex justify-around gap-1 sm:gap-2">
             <button @click="$emit('rate', 'again')" class="srs-button bg-red-100 text-red-700 hover:bg-red-200">{{ $t('srs.again') }} <KeyHint pad="b" class="card-pad-hint" /></button>
-            <button @click="$emit('rate', 'hard')" class="srs-button bg-orange-100 text-orange-700 hover:bg-orange-200">{{ $t('srs.hard') }}</button>
+            <button @click="$emit('rate', 'hard')" class="srs-button bg-orange-100 text-orange-700 hover:bg-orange-200">{{ $t('srs.hard') }} <KeyHint pad="y" class="card-pad-hint" /></button>
             <button @click="$emit('rate', 'good')" class="srs-button bg-green-100 text-green-700 hover:bg-green-200">{{ $t('srs.good') }} <KeyHint pad="a" class="card-pad-hint" /></button>
-            <button @click="$emit('rate', 'easy')" class="srs-button bg-blue-100 text-blue-700 hover:bg-blue-200">{{ $t('srs.easy') }}</button>
+            <button @click="$emit('rate', 'easy')" class="srs-button bg-blue-100 text-blue-700 hover:bg-blue-200">{{ $t('srs.easy') }} <KeyHint pad="x" class="card-pad-hint" /></button>
         </div>
     </div>
 </template>
