@@ -26,22 +26,22 @@
     "vue": "^3.5.48",
     "vue-advanced-cropper": "^2.8.9",
     "vue-chartjs": "^5.3.7",
-    "vue-i18n": "^11.5.2",
+    "vue-i18n": "^11.5.3",
     "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@tsconfig/node20": "^20.1.11",
-    "@types/node": "^25.9.13",
+    "@tsconfig/node26": "^26.0.2",
+    "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/tsconfig": "^0.9.1",
     "cross-env": "^10.1.0",
     "http-server": "^14.1.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.4.3"
+    "vue-tsc": "^3.4.4"
   }
 }
