@@ -8,16 +8,15 @@
  */
 import { stickDirection } from './controllerKeys';
 
-export type PadButton = 'a' | 'b' | 'x' | 'y' | 'l' | 'r' | 'select' | 'start';
+export type PadButton = 'a' | 'b' | 'x' | 'y' | 'l' | 'l2' | 'r' | 'r2' | 'select' | 'start';
 export type PadDirection = 'up' | 'down' | 'left' | 'right';
 export type PadControl = PadButton | PadDirection | 'move';
 
 /** The d-pad and the stick arrive as arrow keys. */
 export const DIRECTIONS: Record<string, PadDirection> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
-/** Both shoulder buttons of a side (L and L2, R and R2) do the same: which one a finger finds must not matter. */
-const STANDARD: Record<PadButton, number[]> = { a: [0], b: [1], x: [2], y: [3], l: [4, 6], r: [5, 7], select: [8], start: [9] };
-const RAW_8BITDO: Record<PadButton, number[]> = { a: [0], b: [1], x: [3], y: [4], l: [6, 8], r: [7, 9], select: [10], start: [11] };
+const STANDARD: Record<PadButton, number> = { a: 0, b: 1, x: 2, y: 3, l: 4, r: 5, l2: 6, r2: 7, select: 8, start: 9 };
+const RAW_8BITDO: Record<PadButton, number> = { a: 0, b: 1, x: 3, y: 4, l: 6, r: 7, l2: 8, r2: 9, select: 10, start: 11 };
 const STANDARD_DPAD: ReadonlyArray<[button: number, key: string]> = [
     [12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'],
 ];
@@ -55,7 +54,7 @@ export function lettersByPosition(nintendoLetters: boolean): PadButton[] {
 export function readButtons(pad: PadSnapshot, isAndroid: boolean): Set<PadButton> {
     const layout = isRaw8BitDo(pad, isAndroid) ? RAW_8BITDO : STANDARD;
     const isHeld = (number: number) => pad.buttons[number]?.pressed && pad.buttons[number].value >= TRIGGER_THRESHOLD;
-    return new Set((Object.keys(layout) as PadButton[]).filter(name => layout[name].some(isHeld)));
+    return new Set((Object.keys(layout) as PadButton[]).filter(name => isHeld(layout[name])));
 }
 
 function readHat(value: number | undefined): string | null {

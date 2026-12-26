@@ -355,6 +355,29 @@ function setHintData(type: 'drawing' | 'image', url: string | null) {
   }
 }
 
+let faceBeforeHints: FaceTypeKey | null = null;
+
+/** For keyboard and gamepad: the learner's drawing, then the picture, then back to where it began. */
+function showNextHint() {
+  const media = computedWordItem.value.mediaData;
+  const hints = [
+    { face: FaceType.HINT_DRAWING, url: media?.drawingDataUrl },
+    { face: FaceType.HINT_IMAGE, url: media?.imageDataUrl },
+  ].filter(hint => hint.url);
+  if (!hints.length) {
+    emitter.emit('show-notification', { message: i18n.global.t('cardOverlays.noPictureYet'), type: 'info', duration: 2500 });
+    return;
+  }
+  const shown = hints.findIndex(hint => hint.face === uiState.currentFaceType);
+  if (shown < 0) faceBeforeHints = uiState.currentFaceType;
+  const next = hints[shown + 1];
+  commandFaceChange(next?.face ?? faceBeforeHints ?? props.initialFaceType ?? FaceType.WORD_LIST_DEFAULT, 'face-flip-3d');
+  if (next) {
+    uiState.hintUrl = next.url ?? null;
+    uiState.isLoadingHint = false;
+  }
+}
+
 watch(() => [
   settingsStore.settings.initialListDisplay,
   settingsStore.settings.revealOnTap,
@@ -386,6 +409,7 @@ function commandFaceChange(faceType: FaceTypeKey, transition?: string) {
 
 defineExpose({
   setHintData,
+  showNextHint,
   getCurrentFaceType: () => uiState.currentFaceType,
   commandFaceChange, 
   resetSwipeState: (immediate = false) => {

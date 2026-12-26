@@ -24,7 +24,7 @@ import PadIcon from '@/components/PadIcon.vue';
 import { gamepadHasNintendoLetters, heldControls } from '@/services/gamepadService';
 import type { PadControl } from '@/services/controllerLayout';
 
-const ORDER: PadControl[] = ['move', 'r', 'l', 'a', 'b', 'x', 'y', 'select', 'start'];
+const ORDER: PadControl[] = ['move', 'r', 'l', 'r2', 'l2', 'a', 'b', 'x', 'y', 'select', 'start'];
 
 const rows = computed(() => ORDER.map(control => ({
     control,

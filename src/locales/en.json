@@ -304,6 +304,8 @@
     "showImage": "Show My Image",
     "ignoreWord": "Ignore Word",
     "keepWord": "Keep Word",
+    "playRecording": "Play My Recording",
+    "noPictureYet": "No drawing and no picture yet. You add both in the details.",
     "noHintAvailable": "No hint available."
   },
   "filterDrawer": {
@@ -733,6 +735,9 @@
     "pauseSeconds": "{seconds} s",
     "pauseKey": "Wait for a key",
     "pauseKeyHint": "After each line the app waits until you press “Go on”.",
+    "examplesLabel": "Examples per word, with translation",
+    "examplesNone": "None",
+    "examplesAll": "All",
     "hearAgain": "Again",
     "fromTheTop": "From the top",
     "example": "Example",
@@ -808,6 +813,7 @@
     "ignore": "Ignore",
     "play": "Play pronunciation",
     "open": "Open details",
+    "picture": "Show my drawing or picture",
     "displayMode": "Switch language (both / source / target)",
     "help": "This help",
     "close": "Close / clear selection",
@@ -845,7 +851,7 @@
     "gamepadHint": "Connect the gamepad and press a button – only then does the browser report it, and a symbol appears in the top bar. That first press does nothing else.",
     "connectedToast": "{name} detected",
     "topBarTitle": "{name}: what the buttons do",
-    "reviewNote": "In the exercises every button on the screen shows what presses it. Select says the word once more there.",
+    "reviewNote": "In the exercises every button on the screen shows what presses it.",
     "tryOut": "Try it out: buttons you press light up here. L, Select or Start closes.",
     "letter": {
       "move": "D-pad",
@@ -853,8 +859,10 @@
       "b": "B",
       "x": "X",
       "y": "Y",
-      "r": "R, R2",
-      "l": "L, L2",
+      "r": "R",
+      "l": "L",
+      "r2": "R2",
+      "l2": "L2",
       "select": "Select",
       "start": "Start"
     },
@@ -864,8 +872,10 @@
       "b": "Right button (Xbox B, PS ○)",
       "x": "Left button (Xbox X, PS □)",
       "y": "Top button (Xbox Y, PS △)",
-      "r": "Right shoulders (RB/RT, R1/R2)",
-      "l": "Left shoulders (LB/LT, L1/L2)",
+      "r": "Right shoulder (RB, R1)",
+      "l": "Left shoulder (LB, L1)",
+      "r2": "Right trigger (RT, R2)",
+      "l2": "Left trigger (LT, L2)",
       "select": "Select / Back",
       "start": "Start"
     },
@@ -877,6 +887,8 @@
       "y": "Open details",
       "r": "Into: open the word's details or the selected link",
       "l": "Back, one page out",
+      "r2": "Play the pronunciation, your own recording first",
+      "l2": "Show your drawing or picture of the word",
       "select": "Close, clear the selection",
       "start": "This overview"
     }

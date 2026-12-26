@@ -20,7 +20,7 @@ import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { fetchWordDetail } from './wordDetailService';
 import { speakTextAsync, cancelSpeech } from './tts';
 import { getLanguageCode } from '@/utils/languageUtils';
-import { collectExamples, linesToRead, type Clip, type Line, type SpokenPair } from './spokenLines';
+import { collectExamples, type Clip, type SpokenPair } from './spokenLines';
 
 /** Ceiling for a clip that never reports its length — longer than any real recording here. */
 const STALLED_CLIP_MS = 20000;
@@ -33,8 +33,6 @@ export interface WordAudioItem {
     translation: string;
     /** The word, then all its examples. */
     pairs: SpokenPair[];
-    /** What is read without being asked for, in order. */
-    lines: Line[];
 }
 
 /** One word as the dictionary index knows it, at once: its examples come with `withExamples`. */
@@ -53,7 +51,6 @@ export function spokenWord(wordId: string): WordAudioItem | null {
         headword: entry.target?.headword ?? wordId,
         translation: entry.source?.headword ?? '',
         pairs,
-        lines: linesToRead(pairs),
     };
 }
 
@@ -66,7 +63,7 @@ export async function withExamples(word: WordAudioItem, dictionaryPath: string):
     try {
         const { detail } = await fetchWordDetail(dictionaryPath, word.wordId);
         const pairs = [word.pairs[0], ...collectExamples(detail, detail.sourceLanguage ?? 'de', detail.targetLanguage ?? 'ro')];
-        return { ...word, pairs, lines: linesToRead(pairs) };
+        return { ...word, pairs };
     } catch (e: any) {
         console.warn(`AudioReview: no examples for ${word.wordId}:`, e?.message);
         return word;

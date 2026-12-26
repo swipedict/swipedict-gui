@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createDirectionRepeater, stickDirection } from '@/services/controllerKeys';
 import { hasNintendoLetters, readButtons, readDirection, readableGamepadName, type PadSnapshot } from '@/services/controllerLayout';
+import { gamepadHasNintendoLetters } from '@/services/gamepadService';
+import { letterForRating, ratingForPadKey } from '@/services/padRatings';
 
 const MICRO = '8BitDo Micro gamepad (Vendor: 2dc8 Product: 9020)';
 const XBOX = 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)';
@@ -12,8 +14,8 @@ const hat = (value: number) => [0, 0, 0, 0, 0, 0, 0, 0, 0, value];
 
 describe('8BitDo Micro in mode D', () => {
   it('uses raw numbers on desktop and the standard order on Android', () => {
-    expect([...readButtons(pad(MICRO, '', [6, 7]), false)]).toEqual(['l', 'r']);
-    expect([...readButtons(pad(MICRO, '', [4, 5]), true)]).toEqual(['l', 'r']);
+    expect([...readButtons(pad(MICRO, '', [6, 7, 8, 9]), false)]).toEqual(['l', 'r', 'l2', 'r2']);
+    expect([...readButtons(pad(MICRO, '', [4, 5, 6, 7]), true)]).toEqual(['l', 'r', 'l2', 'r2']);
     expect([...readButtons(pad(MICRO, '', [3]), false)]).toEqual(['x']);
     expect([...readButtons(pad(MICRO, '', [3]), true)]).toEqual(['y']);
   });
@@ -37,11 +39,9 @@ it('reads d-pad buttons and the stick of a standard pad', () => {
   expect(stickDirection(0.4, -0.3, 0.5)).toBeNull();
 });
 
-it('treats both shoulder buttons of a side as one', () => {
-  expect([...readButtons(pad(MICRO, '', [8]), false)]).toEqual(['l']);
-  expect([...readButtons(pad(MICRO, '', [9]), false)]).toEqual(['r']);
-  expect([...readButtons(pad(XBOX, 'standard', [6]), false)]).toEqual(['l']);
-  expect([...readButtons(pad(XBOX, 'standard', [5, 7]), false)]).toEqual(['r']);
+it('tells the two shoulder buttons of a side apart', () => {
+  expect([...readButtons(pad(XBOX, 'standard', [4, 5]), false)]).toEqual(['l', 'r']);
+  expect([...readButtons(pad(XBOX, 'standard', [6, 7]), false)]).toEqual(['l2', 'r2']);
 });
 
 it('ignores a trigger that is only touched', () => {
@@ -74,4 +74,14 @@ describe('holding a direction', () => {
     vi.advanceTimersByTime(1000);
     expect(press).toHaveBeenCalledTimes(3);
   });
+});
+
+it('rates by where a letter lies: "again" left, "easy" right, "good" at the bottom', () => {
+  const ratings = ['again', 'easy', 'good', 'hard'] as const; // left, right, bottom, top
+  for (const [isNintendo, letters] of [[true, ['y', 'a', 'b', 'x']], [false, ['x', 'b', 'a', 'y']]] as const) {
+    gamepadHasNintendoLetters.value = isNintendo;
+    expect(ratings.map(letterForRating)).toEqual(letters);
+    expect(letters.map(letter => ratingForPadKey(`Pad${letter.toUpperCase()}`))).toEqual(ratings);
+  }
+  expect(['PadSelect', 'Enter', 'a'].map(ratingForPadKey)).toEqual([undefined, undefined, undefined]);
 });

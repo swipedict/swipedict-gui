@@ -58,6 +58,7 @@ const groups = computed(() => {
             { label: t('shortcuts.ignore'), keys: ['⌫', 'Del'] },
             { label: t('shortcuts.play'), keys: ['P'] },
             { label: t('shortcuts.open'), keys: ['O'] },
+            { label: t('shortcuts.picture'), keys: ['H'] },
         ],
     };
     const filters = browseMode

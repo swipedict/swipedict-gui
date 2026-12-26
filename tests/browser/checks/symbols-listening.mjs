@@ -14,7 +14,7 @@ export default async function (page, check) {
   for (let i = 0; i < 6; i++) await page.press('a', { settle: 600 });
   await page.open('/srs-review/ms-de-ro');
   check('the review starts with a highlighted card that says how to reveal it', /Aufdecken\s+A/.test(await page.text()));
-  for (let i = 0; i < 6; i++) await page.press('b', { settle: 700 }); // three words "again"
+  for (let i = 0; i < 6; i++) await page.press('y', { settle: 700 }); // three words "again"
 
   // --- Listening mode ---
   await page.run(() => {
@@ -63,12 +63,14 @@ export default async function (page, check) {
 
   // --- Quiz ---
   const options = () => page.run(() => [...document.querySelectorAll('[role="group"] button')].map(button => button.innerText.split('\n')[0]));
-  /** Which answer was given: the crossed out one, or the right one. */
-  const given = () => page.run(() => {
+  /** Which answer was given: the crossed out one, or the right one. Looks at once and until there is
+      one: a right answer is gone after a second. */
+  const given = async () => Number(await page.until(() => {
     const all = [...document.querySelectorAll('[role="group"] button')];
     const wrong = all.findIndex(button => button.classList.contains('line-through'));
-    return wrong >= 0 ? wrong : all.findIndex(button => button.classList.contains('border-green-500'));
-  });
+    const index = wrong >= 0 ? wrong : all.findIndex(button => button.classList.contains('border-green-500'));
+    return index >= 0 && String(index);
+  }, 'an answer'));
   const question = async () => Number((await page.text()).match(/Frage (\d+)/)?.[1]);
   /** After an answer that may have been right by chance: those go on by themselves. */
   const goOn = async (next, press = () => page.press('a', { settle: 0 })) => {
@@ -80,7 +82,7 @@ export default async function (page, check) {
   check('quiz by touch: no symbols', [await visible('kbd'), await visible('[role="group"] svg')], [0, 0]);
   await page.connectPad();
   check('by gamepad: a letter at every answer', await options(), ['X', 'Y', 'A', 'B']);
-  await page.press('y', { settle: 300 });
+  await page.press('y', { settle: 0 });
   check('Y gives the second answer', await given(), 1);
   await goOn(2);
   await page.press('down', { settle: 300 });
@@ -88,15 +90,15 @@ export default async function (page, check) {
   check('down gives up, and B does nothing then', [await given() >= 0, await question()], [true, 2]);
   await page.press('a', { settle: 700 });
   check('A goes on', await question(), 3);
-  await page.press('b', { settle: 300 });
+  await page.press('b', { settle: 0 });
   check('B gives the last answer', await given(), 3);
   await goOn(4);
-  await page.key('2', { settle: 300 });
+  await page.key('2', { settle: 0 });
   check('by keyboard: 2 gives the second', await given(), 1);
   await goOn(5, () => page.key('Enter', { settle: 0 }));
   check('and the numbers are shown', await options(), ['1', '2', '3', '4']);
   await page.connectPad(...XBOX);
-  await page.press('y', { settle: 300 });
+  await page.press('y', { settle: 0 });
   check('Xbox: the letters by their place, Y on top is the first', await given(), 0);
   await goOn(6);
   for (let i = 0; i < 6 && await question(); i++) {

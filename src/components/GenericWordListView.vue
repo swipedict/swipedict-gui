@@ -265,6 +265,12 @@ function fireKeyboardAction(key: string): boolean {
   return true;
 }
 
+/** The highlighted word's own drawing and picture, one after the other, then its card again. */
+function showNextHint() {
+  if (!keyboardFocusedId.value) moveKeyboardFocus(0);
+  if (keyboardFocusedId.value) managedCardRefs[keyboardFocusedId.value]?.showNextHint();
+}
+
 function handleGlobalKeydown(e: KeyboardEvent) {
   if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
   if (isTypingTarget(e.target)) return;
@@ -280,6 +286,7 @@ function handleGlobalKeydown(e: KeyboardEvent) {
     case 'End': moveKeyboardFocus(Infinity); break;
     case 'Enter': case ' ': fireSwipeAction('swipeRight'); break;
     case 'Backspace': case 'Delete': fireSwipeAction('swipeLeft'); break;
+    case 'h': case 'H': showNextHint(); break;
     // Escape clears the highlight but is deliberately not consumed — other
     // components still need it to close themselves.
     case 'Escape': keyboardFocusedId.value = null; return;

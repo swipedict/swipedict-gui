@@ -25,11 +25,9 @@ export interface AppSettings {
     /** Shows the "order a story by mail" button on the learning summary. Off by default: the
      *  mailbox only answers senders its owner allowed, so for everyone else it does nothing. */
     storyByMail?: boolean;
-    /** Listening mode: silence after each line in seconds, or 'key' to wait for a key press. */
-    audioReviewPause: AudioReviewPause;
+    /** No longer written: moved to listeningSettings.ts, which takes over what was chosen here. */
+    audioReviewPause?: number | 'key';
 }
-
-export type AudioReviewPause = 0.5 | 2 | 4 | 8 | 'key';
 
 // --- Persistence & Database Types (Dexie) ---
 export interface CachedGlobalIndex extends GlobalIndex {

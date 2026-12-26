@@ -4,9 +4,6 @@
  */
 import type { WordDetail } from '@/types';
 
-/** How many examples are read without being asked for. Two is enough context without stalling the queue. */
-const EXAMPLES_READ = 2;
-
 export interface Clip {
     text: string;
     /** Simple language code ('ro', 'de') — converted to BCP 47 only when speaking. */
@@ -47,9 +44,9 @@ export function collectExamples(detail: Pick<WordDetail, 'examples' | 'senses' |
     return sorted.filter((_, i) => texts.indexOf(texts[i]) === i);
 }
 
-/** The word and its first examples, each followed by its translation. */
-export function linesToRead(pairs: SpokenPair[]): Line[] {
-    return pairs.slice(0, 1 + EXAMPLES_READ).flatMap((spoken, pair) =>
+/** What is read without being asked for: the word and its first examples, each followed by its translation. */
+export function linesToRead(pairs: SpokenPair[], examples: number | 'all'): Line[] {
+    return pairs.slice(0, examples === 'all' ? undefined : 1 + examples).flatMap((spoken, pair) =>
         (['original', 'translation'] as const).filter(side => spoken[side]).map(side => ({ pair, side })));
 }
 

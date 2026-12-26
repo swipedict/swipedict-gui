@@ -18,7 +18,7 @@
         <path d="M5.5 1h5v4.5H15v5h-4.5V15h-5v-4.5H1v-5h4.5z" fill="currentColor" :fill-opacity="control === 'move' ? 0.85 : 0.12" />
         <path v-if="control !== 'move'" :d="ARMS[control as PadDirection]" fill="currentColor" stroke="none" />
     </svg>
-    <span v-else-if="shape === 'shoulder'" :class="[BOX, SIZES[size], 'min-w-[1.6em] border-[1.5px] px-1', control === 'l' ? 'rounded-sm rounded-tl-lg' : 'rounded-sm rounded-tr-lg']" aria-hidden="true">{{ control.toUpperCase() }}</span>
+    <span v-else-if="shape === 'shoulder'" :class="[BOX, SIZES[size], 'min-w-[1.6em] border-[1.5px] px-1', control[0] === 'l' ? 'rounded-sm rounded-tl-lg' : 'rounded-sm rounded-tr-lg']" aria-hidden="true">{{ control.toUpperCase() }}</span>
     <span v-else :class="[BOX, SIZES[size], 'min-w-[1.6em] rounded-full border-[1.5px] px-1.5']" aria-hidden="true">{{ smallButtonText }}</span>
 </template>
 
@@ -41,7 +41,7 @@ const ARMS: Record<PadDirection, string> = {
 const shape = computed(() => {
     if (control in POSITIONS) return gamepadHasNintendoLetters.value ? 'letter' : 'diamond';
     if (control === 'move' || control in ARMS) return 'cross';
-    return control === 'l' || control === 'r' ? 'shoulder' : 'pill';
+    return /^[lr]2?$/.test(control) ? 'shoulder' : 'pill';
 });
 /** What is printed on or next to it: Nintendo and 8BitDo have − and +. */
 const smallButtonText = computed(() => {

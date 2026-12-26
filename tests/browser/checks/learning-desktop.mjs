@@ -26,12 +26,12 @@ export default async function (page, check) {
   const left = () => number(/(\d+) verbleibend/);
   check('the kept words are due', await left(), 7);
   await page.press('down');
+  await page.press('y', { settle: 600 });
+  check('Y first only reveals', await left(), 7);
+  await page.press('y', { settle: 600 });
   await page.press('b', { settle: 600 });
-  check('B first only reveals', await left(), 7);
   await page.press('b', { settle: 600 });
-  await page.press('a', { settle: 600 });
-  await page.press('a', { settle: 600 });
-  check('then B is "again" and A is "good"', await left(), 6);
+  check('then Y is "again" and B is "good"', await left(), 6);
 
   await page.go('/audio-review/ms-de-ro');
   check('the forgotten word is in the listening mode', /1 von \d/.test(await page.text()));

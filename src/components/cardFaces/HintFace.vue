@@ -1,7 +1,8 @@
 <template>
-  <div class="card-content-face card-hint-face bg-gray-50">
+  <div class="card-content-face card-hint-face flex h-full w-full items-center justify-center p-1.5">
     <p v-if="props.isLoadingHint" class="text-gray-500 text-sm">Lade Hinweis...</p>
-    <img v-else-if="props.hintUrl" :src="props.hintUrl" :alt="hintAltText" />
+    <!-- White below it: drawings are dark lines without a background. -->
+    <img v-else-if="props.hintUrl" :src="props.hintUrl" :alt="hintAltText" class="max-h-full max-w-full rounded bg-white object-contain" />
     <p v-else class="text-gray-400 italic text-sm">{{ $t('srsCard.noHint') }}</p>
   </div>
 </template>
@@ -25,6 +26,3 @@ const hintAltText = computed(() => {
 });
 </script>
 
-<style scoped>
-/* Styles for this face are inherited from global .card-hint-face in main.css */
-</style>

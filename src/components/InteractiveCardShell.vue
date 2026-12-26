@@ -15,6 +15,7 @@
       :show-details-icon="effectiveShowDetailsIcon"
       :has-user-drawing="hasUserDrawingData"
       :has-user-image="hasUserImageData"
+      :has-user-audio="hasUserAudio"
       :show-action-buttons="showActionButtons"
       @overlay-action="handleOverlayAction"
     />
@@ -31,10 +32,11 @@ import type { ComputedRef } from 'vue';
 import { useSwipeInteraction } from '@/composables/useSwipeInteraction';
 import type { CardFaceConfig, FaceInteractionConfig, InteractionRequestPayload } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
-import { WordListActions, FaceType } from '@/types/cardConstants';
+import { WordListActions, SrsActions, FaceType } from '@/types/cardConstants';
 import type { WordEntryWithMedia } from '@/types';
 import CardShellOverlays from './CardShellOverlays.vue';
 import { useCustomMediaStore } from '@/stores/customMediaStore';
+import { useSettingsStore } from '@/stores/settingsStore';
 
 const { cardId, activeFaceConfig, interactionsForActiveFace = null, enableVisualSwipeFeedback = false, swipeThreshold = 80, swipeMaxRotation = 5, longPressDelay = 700 } = defineProps<{
   cardId: string;
@@ -59,6 +61,7 @@ if (!wordItem) {
 
 const shellSurfaceEl = useTemplateRef('shellSurfaceEl');
 const customMediaStore = useCustomMediaStore();
+const settingsStore = useSettingsStore();
 
 const hasUserDrawingData = computed(() => {
     if (activeFaceConfig.faceType === FaceType.SRS_ANSWER) {
@@ -85,6 +88,10 @@ const hasUserImageData = computed(() => {
     }
     return false;
 });
+
+/** On a review question: the recording that is played there is the learner's own. */
+const hasUserAudio = computed(() => activeFaceConfig.faceType === FaceType.SRS_QUESTION
+    && settingsStore.settings.preferUserAudio && !!wordItem.value.mediaData?.userAudioDataUrl);
 
 const effectiveShowDetailsIcon = computed(() => {
   const baseVisibility = !!interactionsForActiveFace;
@@ -221,6 +228,9 @@ function handleOverlayAction(payload: { type: string; details?: any }) {
         break;
     case 'show-image-hint':
         actionToEmit = WordListActions.TOGGLE_HINT_IMAGE;
+        break;
+    case 'play-user-audio':
+        actionToEmit = SrsActions.PLAY_SOUND_QUESTION_TARGET;
         break;
     case 'mark-ignore':
         actionToEmit = WordListActions.MARK_IGNORED;

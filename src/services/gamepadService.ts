@@ -3,15 +3,16 @@
  * through the Gamepad API. Android and Windows need no driver for these.
  *
  *     d-pad / left stick → arrow keys (repeating while held)
- *     R, R2 (RB, RT)     → into: details of the word, or the highlighted link
- *     L, L2 (LB, LT)     → back: one page out, or closes the dialog
+ *     R (RB)             → into: details of the word, or the highlighted link
+ *     L (LB)             → back: one page out, or closes the dialog
+ *     R2 (RT)            → p (play)           L2 (LT)           → h (the learner's drawing or picture)
  *     A (bottom on Xbox) → Enter (keep)       B (right on Xbox) → Delete (ignore)
  *     X (left on Xbox)   → p (play)           Y (top on Xbox)   → o (open details)
  *     Select             → Escape             Start             → what the buttons do
  *
  * Letters, Select and directions arrive as "PadA", "PadSelect", "PadUp" … first, for pages that
  * need them for something else: the review rates with the four letters, the quizzes answer with
- * them. The shoulders do not: they mean "into" and "back" everywhere.
+ * them. The shoulders do not: they mean the same everywhere.
  *
  * On pages without shortcuts the arrows move a highlight between links and buttons and Enter
  * presses it (controllerFocus.ts). Which button number is which: controllerLayout.ts.
@@ -66,6 +67,8 @@ const ACTIONS: Record<PadButton, () => void> = {
     y: () => sendButton('y', 'o'),
     r: () => sendKey('o', pressHighlighted),
     l: () => escapeOr(leavePage),
+    r2: () => sendKey('p'),
+    l2: () => sendKey('h'),
     select: () => escapeOr(() => sendButton('select', 'Escape')),
     start: () => { isControllerHelpOpen.value = true; },
 };

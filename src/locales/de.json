@@ -539,10 +539,12 @@
   },
   "cardOverlays": {
     "showDetails": "Details anzeigen",
-    "showDrawing": "Show My Drawing",
-    "showImage": "Show My Image",
-    "ignoreWord": "Ignore Word",
-    "keepWord": "Keep Word",
+    "showDrawing": "Meine Zeichnung zeigen",
+    "showImage": "Mein Bild zeigen",
+    "ignoreWord": "Wort ignorieren",
+    "keepWord": "Wort behalten",
+    "playRecording": "Meine Aufnahme abspielen",
+    "noPictureYet": "Noch keine Zeichnung und kein Bild. Beides legst du in den Details an.",
     "noHintAvailable": "Kein Hinweis verfügbar."
   },
   "filterDrawer": {
@@ -733,6 +735,9 @@
     "pauseSeconds": "{seconds} s",
     "pauseKey": "Auf Taste warten",
     "pauseKeyHint": "Nach jeder Zeile wartet die App, bis du auf „Weiter“ drückst.",
+    "examplesLabel": "Beispiele je Wort, mit Übersetzung",
+    "examplesNone": "Keine",
+    "examplesAll": "Alle",
     "hearAgain": "Nochmal",
     "fromTheTop": "Von vorn",
     "example": "Beispiel",
@@ -808,6 +813,7 @@
     "ignore": "Ignorieren",
     "play": "Aussprache abspielen",
     "open": "Details öffnen",
+    "picture": "Meine Zeichnung oder mein Bild zeigen",
     "displayMode": "Sprache umschalten (beide / Quelle / Ziel)",
     "help": "Diese Hilfe",
     "close": "Schließen / Auswahl aufheben",
@@ -845,7 +851,7 @@
     "gamepadHint": "Gamepad verbinden und eine Taste drücken – erst dann meldet der Browser es, und oben in der Leiste erscheint ein Symbol. Dieser erste Druck löst nichts aus.",
     "connectedToast": "{name} erkannt",
     "topBarTitle": "{name}: Tastenbelegung",
-    "reviewNote": "In den Übungen steht direkt auf den Knöpfen, welche Taste sie drückt. Select spricht das Wort dort noch einmal.",
+    "reviewNote": "In den Übungen steht direkt auf den Knöpfen, welche Taste sie drückt.",
     "tryOut": "Zum Ausprobieren: Gedrückte Tasten leuchten hier auf. L, Select oder Start schließt.",
     "letter": {
       "move": "Steuerkreuz",
@@ -853,8 +859,10 @@
       "b": "B",
       "x": "X",
       "y": "Y",
-      "r": "R, R2",
-      "l": "L, L2",
+      "r": "R",
+      "l": "L",
+      "r2": "R2",
+      "l2": "L2",
       "select": "Select",
       "start": "Start"
     },
@@ -864,8 +872,10 @@
       "b": "Taste rechts (Xbox B, PS ○)",
       "x": "Taste links (Xbox X, PS □)",
       "y": "Taste oben (Xbox Y, PS △)",
-      "r": "Schultern rechts (RB/RT, R1/R2)",
-      "l": "Schultern links (LB/LT, L1/L2)",
+      "r": "Schulter rechts (RB, R1)",
+      "l": "Schulter links (LB, L1)",
+      "r2": "Trigger rechts (RT, R2)",
+      "l2": "Trigger links (LT, L2)",
       "select": "Select / Back",
       "start": "Start"
     },
@@ -877,6 +887,8 @@
       "y": "Details öffnen",
       "r": "Hinein: Details des Wortes oder gewählten Link öffnen",
       "l": "Zurück, eine Seite nach außen",
+      "r2": "Aussprache abspielen, deine eigene Aufnahme zuerst",
+      "l2": "Deine Zeichnung oder dein Bild zum Wort zeigen",
       "select": "Schließen, Auswahl aufheben",
       "start": "Diese Übersicht"
     }

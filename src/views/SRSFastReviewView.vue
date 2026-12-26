@@ -63,6 +63,7 @@ import * as srsService from '@/services/srsService';
 import { playSoundForItem } from '@/composables/useWordAudio';
 import { usePageKeys } from '@/composables/usePageKeys';
 import { inputMode } from '@/services/inputMode';
+import { ratingForPadKey } from '@/services/padRatings';
 import KeyHint from '@/components/KeyHint.vue';
 import type { WordEntry, SrsRating, SrsData } from '@/types';
 import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload } from '@/types/interactiveCard';
@@ -332,15 +333,15 @@ async function loadSessionData() {
 
 // --- Keyboard and controllers ---
 // Before the card is revealed, Enter/Space and Delete both reveal it; after, Enter/Space rates
-// "good" and Delete "again". 1–4 give the full scale. A controller does the same with its four
-// letters: each reveals, then B, Y, A, X rate from "again" to "easy"; Select plays.
+// "good" and Delete "again". 1–4 give the full scale. So do a controller's four letters: each
+// reveals, then they rate by where they lie (padRatings.ts); Select plays.
 // Arrows, Home/End and Escape stay with the list (choose a card, clear).
 const REVEAL_FACES = new Set<string>([FaceType.SRS_QUESTION, FaceType.HINT_DRAWING, FaceType.HINT_IMAGE]);
 const RATING_KEYS: Record<string, SrsRating> = {
     '1': 'again', '2': 'hard', '3': 'good', '4': 'easy',
-    Backspace: 'again', Delete: 'again', PadY: 'hard', Enter: 'good', ' ': 'good', PadX: 'easy',
+    Backspace: 'again', Delete: 'again', Enter: 'good', ' ': 'good',
 };
-const SRS_KEYS = new Set(['p', 'PadSelect', 'o', ...Object.keys(RATING_KEYS)]);
+const OTHER_KEYS = new Set(['p', 'PadSelect', 'o']);
 
 function handleSrsKeydown(e: KeyboardEvent) {
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -348,7 +349,8 @@ function handleSrsKeydown(e: KeyboardEvent) {
     if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
     if (document.querySelector('[role="dialog"]')) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (!SRS_KEYS.has(key)) return;
+    const rating = RATING_KEYS[key] ?? ratingForPadKey(key);
+    if (!rating && !OTHER_KEYS.has(key)) return;
 
     const list = genericListRef.value;
     const wordId: string | null = list?.ensureKeyboardFocus() ?? null;
@@ -368,9 +370,9 @@ function handleSrsKeydown(e: KeyboardEvent) {
         // What a tap on the question does: flip, and say the answer.
         cardRef.commandFaceChange(FaceType.SRS_ANSWER, 'face-flip-3d');
         playSoundForItem(item.wordEntry, 'target', 'srs-answer');
-    } else {
+    } else if (rating) {
         list.focusSuccessorOf(wordId);
-        void handleRateSrsCard(item.srsInfo, RATING_KEYS[key]);
+        void handleRateSrsCard(item.srsInfo, rating);
     }
 }
 

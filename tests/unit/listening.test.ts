@@ -1,5 +1,6 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { collectExamples, lineAfter, linesToRead, type SpokenPair } from '@/services/spokenLines';
+import { loadListeningSettings, saveListeningSettings } from '@/services/listeningSettings';
 import { lettersByPosition } from '@/services/controllerLayout';
 import type { WordDetail } from '@/types';
 
@@ -18,15 +19,30 @@ it('offers every example once, those with a recording first', () => {
   expect(collectExamples({}, 'de', 'ro')).toEqual([]);
 });
 
-it('reads the word and two examples, and goes on after a line asked for', () => {
+it('reads the word and as many examples as chosen, and goes on after a line asked for', () => {
   const clip = (text: string) => ({ text, lang: 'ro' });
   const pairs: SpokenPair[] = Array.from({ length: 5 }, (_, i) => ({ original: clip(`o${i}`), translation: i === 1 ? undefined : clip(`t${i}`) }));
-  const lines = linesToRead(pairs);
+  const lines = linesToRead(pairs, 2);
   expect(lines.map(({ pair, side }) => `${side[0]}${pair}`)).toEqual(['o0', 't0', 'o1', 'o2', 't2']);
+  expect([0, 1, 5, 'all' as const].map(count => linesToRead(pairs, count).length)).toEqual([2, 3, 9, 9]);
   expect(lineAfter(lines, { pair: 0, side: 'original' })).toBe(1);
   expect(lineAfter(lines, { pair: 1, side: 'original' })).toBe(3);
   expect(lineAfter(lines, { pair: 2, side: 'translation' })).toBe(5); // the next word
   expect(lineAfter(lines, { pair: 4, side: 'original' })).toBe(5);
+});
+
+afterEach(() => { vi.unstubAllGlobals(); });
+it('remembers how it reads, and takes over the pause chosen earlier', () => {
+  const stored = new Map<string, string>();
+  vi.stubGlobal('localStorage', { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value) });
+  expect(loadListeningSettings()).toEqual({ pause: 2, examples: 2 });
+  expect(loadListeningSettings('key')).toEqual({ pause: 'key', examples: 2 });
+  saveListeningSettings({ pause: 0.5, examples: 0 });
+  expect(loadListeningSettings('key')).toEqual({ pause: 0.5, examples: 0 });
+  for (const broken of ['{', 'null', '{"pause":3,"examples":"many"}']) {
+    stored.forEach((_, key) => stored.set(key, broken));
+    expect(loadListeningSettings()).toEqual({ pause: 2, examples: 2 });
+  }
 });
 
 it('knows where the letters lie', () => {

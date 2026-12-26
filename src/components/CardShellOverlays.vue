@@ -30,6 +30,7 @@
             :aria-label="$t('cardOverlays.showDrawing')"
         >
             <PencilSquareIcon class="w-5 h-5 sm:w-6 sm:h-6" />
+            <KeyHint pad="l2" keyboard="H" class="card-pad-hint" />
         </div>
         <!-- Image Icon -->
         <div
@@ -42,20 +43,37 @@
             :aria-label="$t('cardOverlays.showImage')"
         >
             <PhotoIcon class="w-5 h-5 sm:w-6 sm:h-6" />
+            <!-- The same button goes on from the drawing to the picture. -->
+            <KeyHint v-if="!hasUserDrawing" pad="l2" keyboard="H" class="card-pad-hint" />
+        </div>
+        <!-- Own Recording Icon -->
+        <div
+            v-if="hasUserAudio"
+            class="p-1.5 rounded-full text-gray-500 dark:text-slate-400 hover:text-green-600 dark:hover:text-green-300 hover:bg-green-100 dark:hover:bg-green-900/50 transition-all duration-150 cursor-pointer"
+            :title="$t('cardOverlays.playRecording')"
+            @click.stop.prevent="emit('overlay-action', { type: 'play-user-audio' })"
+            @mousedown.stop @touchstart.stop
+            role="button"
+            :aria-label="$t('cardOverlays.playRecording')"
+        >
+            <MicrophoneIcon class="w-5 h-5 sm:w-6 sm:h-6" />
+            <KeyHint pad="r2" keyboard="P" class="card-pad-hint" />
         </div>
     </div>
     
-    <!-- Icons that appear when action buttons ARE shown -->
-    <div v-if="showActionButtons" class="absolute top-1.5 right-1.5 z-20 flex flex-col items-center gap-2 pointer-events-auto">
+    <!-- Icons that appear when action buttons ARE shown. Side by side: below them is the keep button. -->
+    <div v-if="showActionButtons" class="absolute top-1.5 right-1.5 z-20 flex flex-row-reverse items-start pointer-events-auto">
         <div v-if="showDetailsIcon" class="p-1.5 rounded-full text-gray-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-all duration-150 cursor-pointer" :title="$t('cardOverlays.showDetails')" @click.stop.prevent="handleBookIconClick" @mousedown.stop @touchstart.stop role="button" :aria-label="$t('cardOverlays.showDetails')">
             <BookOpenIcon class="w-5 h-5 sm:w-6 sm:h-6" />
             <KeyHint pad="r" keyboard="O" class="card-pad-hint" />
         </div>
         <div v-if="hasUserDrawing" class="p-1.5 rounded-full text-gray-500 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-all duration-150 cursor-pointer" :title="$t('cardOverlays.showDrawing')" @click.stop.prevent="handlePencilIconClick" @mousedown.stop @touchstart.stop role="button" :aria-label="$t('cardOverlays.showDrawing')">
             <PencilSquareIcon class="w-5 h-5 sm:w-6 sm:h-6" />
+            <KeyHint pad="l2" keyboard="H" class="card-pad-hint" />
         </div>
         <div v-if="hasUserImage" class="p-1.5 rounded-full text-gray-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-900/50 transition-all duration-150 cursor-pointer" :title="$t('cardOverlays.showImage')" @click.stop.prevent="handleImageIconClick" @mousedown.stop @touchstart.stop role="button" :aria-label="$t('cardOverlays.showImage')">
             <PhotoIcon class="w-5 h-5 sm:w-6 sm:h-6" />
+            <KeyHint v-if="!hasUserDrawing" pad="l2" keyboard="H" class="card-pad-hint" />
         </div>
     </div>
 
@@ -90,15 +108,16 @@
 <script setup lang="ts">
 import { inject } from 'vue';
 import type { ComputedRef } from 'vue';
-import { BookOpenIcon, PencilSquareIcon, PhotoIcon, XCircleIcon, CheckCircleIcon } from '@heroicons/vue/24/solid';
+import { BookOpenIcon, MicrophoneIcon, PencilSquareIcon, PhotoIcon, XCircleIcon, CheckCircleIcon } from '@heroicons/vue/24/solid';
 import KeyHint from '@/components/KeyHint.vue';
 import type { WordEntryWithMedia } from '@/types'; 
 import { WordItemInjectionKey, IsInSrsInjectionKey } from '@/types/interactiveCard';
 
-const { showDetailsIcon = true, hasUserDrawing = false, hasUserImage = false, showActionButtons = false } = defineProps<{
+const { showDetailsIcon = true, hasUserDrawing = false, hasUserImage = false, hasUserAudio = false, showActionButtons = false } = defineProps<{
   showDetailsIcon?: boolean;
   hasUserDrawing?: boolean;
   hasUserImage?: boolean;
+  hasUserAudio?: boolean;
   showActionButtons?: boolean;
 }>();
 

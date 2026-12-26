@@ -67,7 +67,7 @@
         </button>
       </div>
 
-      <!-- Buttons, not a select: a focused select would swallow the Space that means "go on". -->
+      <!-- How it reads by itself. -->
       <div class="max-w-md mx-auto text-center">
         <p id="pause-label" class="text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1.5">{{ $t('audioReview.pauseLabel') }}</p>
         <div class="flex flex-wrap justify-center gap-1.5" role="group" aria-labelledby="pause-label">
@@ -75,15 +75,21 @@
             v-for="option in PAUSE_OPTIONS"
             :key="option"
             type="button"
-            @click="setPause(option)"
-            :aria-pressed="pause === option"
+            @click="reading.pause = option"
+            :aria-pressed="reading.pause === option"
             class="px-3 py-1.5 rounded-full border text-xs font-semibold transition"
-            :class="pause === option
+            :class="reading.pause === option
               ? 'bg-indigo-600 border-indigo-600 text-white'
               : 'border-slate-300 dark:border-slate-600 text-gray-700 dark:text-slate-300 hover:border-indigo-400'"
           >{{ pauseText(option) }}</button>
         </div>
         <p v-if="stepsByKey" class="mt-1.5 text-xs text-gray-500 dark:text-slate-400">{{ $t('audioReview.pauseKeyHint') }}</p>
+        <div class="mt-4 flex items-center justify-center gap-2.5">
+          <label for="examples-select" class="text-xs font-semibold text-gray-600 dark:text-slate-300">{{ $t('audioReview.examplesLabel') }}</label>
+          <select id="examples-select" v-model="reading.examples" @change="releaseSelect" class="setting-select w-auto! py-2!">
+            <option v-for="option in EXAMPLE_OPTIONS" :key="option" :value="option">{{ examplesText(option) }}</option>
+          </select>
+        </div>
       </div>
 
       <p class="text-xs text-center text-gray-500 dark:text-slate-400 max-w-md mx-auto">{{ $t('audioReview.skipHint') }}</p>
@@ -92,19 +98,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onActivated, onDeactivated, onMounted, onUnmounted, watch, type Component } from 'vue';
+import { ref, computed, reactive, onActivated, onDeactivated, onMounted, onUnmounted, watch, type Component } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { PauseIcon, PlayIcon } from '@heroicons/vue/24/solid';
 import { useSettingsStore } from '@/stores/settingsStore';
-import type { AudioReviewPause } from '@/types';
 import { db } from '@/services/db';
 import { isStrugglingCard } from '@/services/srsService';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { usePageKeys } from '@/composables/usePageKeys';
 import { createClipPlayer, spokenWord, withExamples, type WordAudioItem } from '@/services/audioReviewService';
-import { lineAfter, type Clip, type Line } from '@/services/spokenLines';
+import { lineAfter, linesToRead, type Clip, type Line } from '@/services/spokenLines';
+import { EXAMPLE_OPTIONS, PAUSE_OPTIONS, loadListeningSettings, saveListeningSettings, type ListeningSettings } from '@/services/listeningSettings';
 import { heldControls } from '@/services/gamepadService';
 import type { PadControl } from '@/services/controllerLayout';
 import KeyHint from '@/components/KeyHint.vue';
@@ -117,27 +123,27 @@ const router = useRouter();
 const { ensureIndexLoaded } = useDictionaryIndexReady();
 
 const { t } = useI18n();
-const settingsStore = useSettingsStore();
 
-/** Silence after each line. Even the shortest keeps a word from running into its translation. */
-const PAUSE_OPTIONS: AudioReviewPause[] = [0.5, 2, 4, 8, 'key'];
-const pause = computed(() => settingsStore.settings.audioReviewPause);
-const stepsByKey = computed(() => pause.value === 'key');
+/** How it reads by itself: the silence after each line and the examples per word. */
+const reading = reactive(loadListeningSettings(useSettingsStore().settings.audioReviewPause));
+watch(reading, saveListeningSettings);
+const stepsByKey = computed(() => reading.pause === 'key');
 
-function setPause(option: AudioReviewPause) {
-    // Not updateSetting: its "settings saved" toast would pop up mid-session.
-    settingsStore.updateSettings({ audioReviewPause: option });
-}
-
-function pauseText(option: AudioReviewPause): string {
+function pauseText(option: ListeningSettings['pause']): string {
     if (option === 'key') return t('audioReview.pauseKey');
     return option < 1 ? t('audioReview.pauseShort') : t('audioReview.pauseSeconds', { seconds: option });
+}
+
+function examplesText(option: ListeningSettings['examples']): string {
+    return option === 0 ? t('audioReview.examplesNone') : option === 'all' ? t('audioReview.examplesAll') : String(option);
 }
 
 const isLoading = ref(true);
 const queue = ref<string[]>([]);
 const cursor = ref(0);
 const word = ref<WordAudioItem | null>(null);
+/** What is read of it by itself. More or fewer examples count at once: lines come or go at the end. */
+const lines = computed(() => linesToRead(word.value?.pairs ?? [], reading.examples));
 /** The line being said, or the last one that was. */
 const line = ref<Line | null>(null);
 const isSpeaking = ref(false);
@@ -212,15 +218,15 @@ function gap(): Promise<void> {
         goOn = finish;
         armGap = () => {
             clearTimeout(gapTimer);
-            isWaitingForKey.value = pause.value === 'key';
-            if (pause.value !== 'key') gapTimer = window.setTimeout(finish, pause.value * 1000);
+            isWaitingForKey.value = reading.pause === 'key';
+            if (reading.pause !== 'key') gapTimer = window.setTimeout(finish, reading.pause * 1000);
         };
         armGap();
     });
 }
 
 // Changing the pause during one applies to it, so leaving "wait for a key" does not leave it stuck.
-watch(pause, () => armGap?.());
+watch(() => reading.pause, () => armGap?.());
 
 let examplesLoaded: Promise<void> = Promise.resolve();
 
@@ -257,12 +263,11 @@ async function runFrom(index: number, fromLine = 0) {
 
     for (; index < queue.value.length; index++, fromLine = 0) {
         if (!await showWord(index)) return;
-        const lines = word.value?.lines ?? [];
-        for (nextLine = fromLine; nextLine < lines.length;) {
-            const wentOn = await say(lines[nextLine]);
+        for (nextLine = fromLine; nextLine < lines.value.length;) {
+            const wentOn = await say(lines.value[nextLine]);
             if (token !== runToken) return;
             nextLine++;
-            const isLastLine = nextLine === lines.length && index === queue.value.length - 1;
+            const isLastLine = nextLine >= lines.value.length && index === queue.value.length - 1;
             // Going on early already says "ready for the next line", so no gap on top.
             if (wentOn || isLastLine) continue;
             await gap();
@@ -278,14 +283,14 @@ async function runFrom(index: number, fromLine = 0) {
 function sayOnRequest(what: Line) {
     if (!word.value?.pairs[what.pair]?.[what.side]) return;
     halt();
-    nextLine = lineAfter(word.value.lines, what);
+    nextLine = lineAfter(lines.value, what);
     say(what);
 }
 
 /** The last line once more. While the queue is being read it carries on from there. */
 function hearAgain() {
     const last = line.value ?? { pair: 0, side: 'original' };
-    const index = word.value?.lines.findIndex(({ pair, side }) => pair === last.pair && side === last.side) ?? -1;
+    const index = lines.value.findIndex(({ pair, side }) => pair === last.pair && side === last.side);
     if (isRunning.value && index >= 0) runFrom(cursor.value, index);
     else sayOnRequest(last);
 }
@@ -330,7 +335,14 @@ function togglePlay() {
 /** A button clicked with the mouse keeps the focus, and Enter would then press it again instead
  *  of going on. Clicks made from the keyboard have detail 0 and keep their focus. */
 function releaseFocusAfterPointer(event: MouseEvent) {
-    if (event.detail > 0) (document.activeElement as HTMLElement | null)?.blur();
+    // Not the dropdown: that would close it again.
+    if (event.detail > 0 && !(event.target instanceof HTMLSelectElement)) (document.activeElement as HTMLElement | null)?.blur();
+}
+
+/** The dropdown gives the keys back once something is chosen, unless it was reached with Tab. */
+function releaseSelect(event: Event) {
+    const select = event.target as HTMLSelectElement;
+    if (!select.matches(':focus-visible')) select.blur();
 }
 
 /** The big middle button, Space, Enter and a controller's A: next line when stepping by key,
@@ -416,9 +428,9 @@ const KEYS: Record<string, () => void> = {
 
 function onKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-    // Never swallow typing, even though this page has no fields today.
     const target = event.target as HTMLElement | null;
-    if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+    // The dropdown has its own use for keys. A gamepad cannot operate it, so its buttons still count.
+    if (target?.tagName === 'SELECT' && event.isTrusted) return;
     if (isLoading.value || queue.value.length === 0) return;
 
     const handler = isFinished.value ? { enter: restart, ' ': restart }[event.key.toLowerCase()] : KEYS[event.key.toLowerCase()];
