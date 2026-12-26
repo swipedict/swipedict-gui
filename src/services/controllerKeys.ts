@@ -12,10 +12,11 @@ const REPEAT_INTERVAL_MS = 150;
  *
  * Handlers call preventDefault on the keys they use. If none did, `fallback` may act instead;
  * returning true means it did, and the key is not released (nothing should react to it twice).
+ * `repeat` marks a key that is being held, as on a real keyboard.
  */
-export function sendKey(key: string, fallback?: () => boolean) {
+export function sendKey(key: string, fallback?: () => boolean, repeat = false) {
     const target = (document.activeElement as HTMLElement | null) ?? document.body;
-    const init: KeyboardEventInit = { key, bubbles: true, cancelable: true };
+    const init: KeyboardEventInit = { key, repeat, bubbles: true, cancelable: true };
     const unused = target.dispatchEvent(new KeyboardEvent('keydown', init));
     if (unused && fallback?.()) return;
     target.dispatchEvent(new KeyboardEvent('keyup', init));
@@ -34,7 +35,7 @@ export function stickDirection(x: number, y: number, threshold: number): string 
 }
 
 /** Holds one direction: pressed once, then repeated while held, like a key on a keyboard. */
-export function createDirectionRepeater(press: (direction: string) => void) {
+export function createDirectionRepeater(press: (direction: string, isRepeat: boolean) => void) {
     let held: string | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -49,8 +50,8 @@ export function createDirectionRepeater(press: (direction: string) => void) {
         stop();
         if (!direction) return;
         held = direction;
-        press(direction);
-        const repeat = () => { press(direction); timer = setTimeout(repeat, REPEAT_INTERVAL_MS); };
+        press(direction, false);
+        const repeat = () => { press(direction, true); timer = setTimeout(repeat, REPEAT_INTERVAL_MS); };
         timer = setTimeout(repeat, REPEAT_DELAY_MS);
     }
 

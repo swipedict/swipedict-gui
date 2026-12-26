@@ -72,7 +72,7 @@
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05A4.47 4.47 0 0016.5 12zM14 3.23v2.06a7 7 0 010 13.42v2.06A9 9 0 0014 3.23z"></path></svg>
         </button>
-        <p class="text-xs text-sky-800/80 dark:text-sky-200/70">{{ $t('listeningQuiz.listen') }} <KeyHint pad="x" keyboard="P" class="ml-0.5" /></p>
+        <p class="text-xs text-sky-800/80 dark:text-sky-200/70">{{ $t('listeningQuiz.listen') }} <KeyHint pad="select" keyboard="P" class="ml-0.5" /></p>
 
         <p v-if="!isAnswered" class="text-sm font-semibold text-sky-900 dark:text-sky-100">{{ $t('listeningQuiz.question') }}</p>
         <div v-else>
@@ -98,7 +98,7 @@
           type="button"
           @click="giveUp"
           class="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white"
-        >{{ $t('quiz.dontKnow') }} <KeyHint pad="b" class="ml-1" /></button>
+        >{{ $t('quiz.dontKnow') }} <KeyHint pad="down" keyboard="⌫" class="ml-1" /></button>
         <template v-else>
           <button
             type="button"
@@ -113,7 +113,6 @@
         </template>
       </div>
 
-      <p class="text-xs text-center text-gray-500 dark:text-slate-400 max-w-md mx-auto hidden sm:block">{{ $t('listeningQuiz.keysHint') }}</p>
       <p class="text-xs text-center text-gray-500 dark:text-slate-400 max-w-md mx-auto">{{ $t('listeningQuiz.srsHint') }}</p>
     </div>
   </PageWrapper>
@@ -192,7 +191,7 @@ let playCount = 0;
 async function play(question: RoundQuestion) {
   const mine = ++playCount;
   isPlaying.value = true;
-  await player.play({ role: 'headword', text: question.entry.heard, lang: question.lang, audioUrl: question.audioUrl });
+  await player.play({ text: question.entry.heard, lang: question.lang, audioUrl: question.audioUrl });
   // A newer play took over: leave the indicator to it.
   if (mine === playCount) isPlaying.value = false;
 }
@@ -280,12 +279,13 @@ function next() {
 }
 
 useQuizKeys({
-  optionCount: () => (isFinished.value ? 0 : current.value?.options.length ?? 0),
-  isAnswered: () => isFinished.value || isAnswered.value,
+  optionCount: () => current.value?.options.length ?? 0,
+  isAnswered: () => isAnswered.value,
+  isFinished: () => isFinished.value,
   highlight,
   choose,
   next,
-  replay: () => { if (current.value && !isFinished.value) play(current.value); },
+  replay: () => { if (current.value) play(current.value); },
   giveUp,
   openDetails,
   isActive: () => !isLoading.value && round.value.length > 0,

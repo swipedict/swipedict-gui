@@ -2,13 +2,14 @@
  * Builds and plays the spoken material for hands-free review of the words giving you trouble.
  *
  * The point is a session you can run with the screen in your pocket: it reads a word, its
- * translation and a couple of examples, then moves on, and the only interaction needed is four
+ * translation and a couple of examples, then moves on, and the only interaction needed is a few
  * large buttons. So every clip must resolve when it has actually finished sounding — the
  * fire-and-forget player in `useAudioPlayer` cannot say, which is why this keeps its own
  * element rather than reusing it.
  *
- * Audio sources, in order: the dictionary's own recording where one exists (a real voice beats
- * any synthesis), then the browser's built-in voice. OpenAI speech used to sit in between for
+ * Audio sources, in order: the dictionary's own recording where one exists (it beats any
+ * browser voice), then the browser's built-in voice. Most words have recordings of one or two of
+ * their examples, so those are read first. OpenAI speech used to sit in between for
  * users with a key; its model (tts-1) shuts down on 2027-01-06 and its replacement has no speech
  * endpoint, so it was removed on 2026-12-18. Android and Windows (Microsoft Andrei) both ship a
  * Romanian voice; where none is installed the line is read with the nearest one.
@@ -19,24 +20,10 @@ import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { fetchWordDetail } from './wordDetailService';
 import { speakTextAsync, cancelSpeech } from './tts';
 import { getLanguageCode } from '@/utils/languageUtils';
-import type { Example } from '@/types';
-
-/** How many examples to read per word. Two is enough context without stalling the queue. */
-export const EXAMPLES_PER_WORD = 2;
+import { collectExamples, linesToRead, type Clip, type Line, type SpokenPair } from './spokenLines';
 
 /** Ceiling for a clip that never reports its length — longer than any real recording here. */
 const STALLED_CLIP_MS = 20000;
-
-export type ClipRole = 'headword' | 'translation' | 'example' | 'exampleTranslation';
-
-export interface Clip {
-    role: ClipRole;
-    text: string;
-    /** Simple language code ('ro', 'de') — converted to BCP 47 only when speaking. */
-    lang: string;
-    /** Root-relative path to a recorded file. Headwords only; examples are always synthesised. */
-    audioUrl?: string;
-}
 
 export interface WordAudioItem {
     wordId: string;
@@ -44,60 +31,46 @@ export interface WordAudioItem {
     headword: string;
     /** In the learner's own language. */
     translation: string;
-    clips: Clip[];
+    /** The word, then all its examples. */
+    pairs: SpokenPair[];
+    /** What is read without being asked for, in order. */
+    lines: Line[];
 }
 
-function collectExamples(detail: { examples?: Example[]; senses?: { examples: Example[] }[] }): Example[] {
-    // Authors put examples either at the top level or inside senses; take whichever exists.
-    const fromSenses = detail.senses?.flatMap(s => s.examples ?? []) ?? [];
-    return [...(detail.examples ?? []), ...fromSenses].filter(e => e?.targetText || e?.sourceText);
-}
-
-/**
- * Assembles everything to be said for one word.
- *
- * Examples need the detail record, which is a separate request. If that fails the word is still
- * returned with its headword and translation — a missing example is worth far less than
- * stalling a hands-free session on one bad fetch.
- */
-export async function buildWordAudio(
-    dictionaryPath: string,
-    wordId: string,
-    signal?: AbortSignal,
-): Promise<WordAudioItem | null> {
-    const store = useDictionaryStore();
-    const entry = store.masterList.find(w => w.id === wordId);
+/** One word as the dictionary index knows it, at once: its examples come with `withExamples`. */
+export function spokenWord(wordId: string): WordAudioItem | null {
+    const entry = useDictionaryStore().masterList.find(w => w.id === wordId);
     if (!entry) return null;
 
-    const [sourceLang, targetLang] = [
-        entry.sourceLanguage ?? 'de',
-        entry.targetLanguage ?? 'ro',
-    ];
-
-    const clips: Clip[] = [];
-    if (entry.target?.headword) {
-        clips.push({ role: 'headword', text: entry.target.headword, lang: targetLang, audioUrl: entry.target.audioUrl });
-    }
-    if (entry.source?.headword) {
-        clips.push({ role: 'translation', text: entry.source.headword, lang: sourceLang, audioUrl: entry.source.audioUrl });
-    }
-
-    try {
-        const { detail } = await fetchWordDetail(dictionaryPath, wordId, signal);
-        for (const example of collectExamples(detail).slice(0, EXAMPLES_PER_WORD)) {
-            if (example.targetText) clips.push({ role: 'example', text: example.targetText, lang: targetLang });
-            if (example.sourceText) clips.push({ role: 'exampleTranslation', text: example.sourceText, lang: sourceLang });
-        }
-    } catch (e: any) {
-        if (e?.name !== 'AbortError') console.warn(`AudioReview: no examples for ${wordId}:`, e?.message);
-    }
-
+    const sourceLang = entry.sourceLanguage ?? 'de';
+    const targetLang = entry.targetLanguage ?? 'ro';
+    const pairs: SpokenPair[] = [{
+        original: entry.target?.headword ? { text: entry.target.headword, lang: targetLang, audioUrl: entry.target.audioUrl } : undefined,
+        translation: entry.source?.headword ? { text: entry.source.headword, lang: sourceLang, audioUrl: entry.source.audioUrl } : undefined,
+    }];
     return {
         wordId,
         headword: entry.target?.headword ?? wordId,
         translation: entry.source?.headword ?? '',
-        clips,
+        pairs,
+        lines: linesToRead(pairs),
     };
+}
+
+/**
+ * The same word with its examples, which need the detail record: a separate request. If that
+ * fails the word stays as it is — a missing example is worth far less than stalling a hands-free
+ * session on one bad fetch.
+ */
+export async function withExamples(word: WordAudioItem, dictionaryPath: string): Promise<WordAudioItem> {
+    try {
+        const { detail } = await fetchWordDetail(dictionaryPath, word.wordId);
+        const pairs = [word.pairs[0], ...collectExamples(detail, detail.sourceLanguage ?? 'de', detail.targetLanguage ?? 'ro')];
+        return { ...word, pairs, lines: linesToRead(pairs) };
+    } catch (e: any) {
+        console.warn(`AudioReview: no examples for ${word.wordId}:`, e?.message);
+        return word;
+    }
 }
 
 export interface ClipPlayer {

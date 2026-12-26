@@ -64,6 +64,7 @@ import TopBar from '@/components/TopBar.vue';
 import ControllerHelp from '@/components/ControllerHelp.vue';
 import emitter from '@/services/emitter';
 import { startGamepadSupport, gamepadName } from '@/services/gamepadService';
+import { followInputMode } from '@/services/inputMode';
 import type { NotificationPayload } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -147,6 +148,7 @@ onMounted(async () => {
   checkConsent();
   // Listen to legacy emitter events and pipe them to the store
   emitter.on('show-notification', showNotificationBridge);
+  followInputMode();
   startGamepadSupport(leavePage);
   
   if (route.name !== 'register' || appStore.isUserRegistered) {

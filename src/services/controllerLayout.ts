@@ -9,7 +9,11 @@
 import { stickDirection } from './controllerKeys';
 
 export type PadButton = 'a' | 'b' | 'x' | 'y' | 'l' | 'r' | 'select' | 'start';
-export type PadControl = PadButton | 'move';
+export type PadDirection = 'up' | 'down' | 'left' | 'right';
+export type PadControl = PadButton | PadDirection | 'move';
+
+/** The d-pad and the stick arrive as arrow keys. */
+export const DIRECTIONS: Record<string, PadDirection> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
 /** Both shoulder buttons of a side (L and L2, R and R2) do the same: which one a finger finds must not matter. */
 const STANDARD: Record<PadButton, number[]> = { a: [0], b: [1], x: [2], y: [3], l: [4, 6], r: [5, 7], select: [8], start: [9] };
@@ -40,6 +44,11 @@ function isRaw8BitDo(pad: PadSnapshot, isAndroid: boolean): boolean {
  */
 export function hasNintendoLetters(pad: PadSnapshot): boolean {
     return pad.mapping !== 'standard' && is8BitDo(pad.id);
+}
+
+/** The four letters as they lie on the pad: top, left, right, bottom. */
+export function lettersByPosition(nintendoLetters: boolean): PadButton[] {
+    return nintendoLetters ? ['x', 'y', 'a', 'b'] : ['y', 'x', 'b', 'a'];
 }
 
 /** Buttons held right now. */

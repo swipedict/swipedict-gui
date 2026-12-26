@@ -237,8 +237,9 @@ function moveKeyboardFocus(delta: number) {
 }
 
 function fireSwipeAction(interaction: 'swipeLeft' | 'swipeRight') {
+  // Nothing chosen yet: the first press shows the first card with its keys, the next one acts.
+  if (!keyboardFocusedId.value) { moveKeyboardFocus(0); return; }
   const wordId = keyboardFocusedId.value;
-  if (!wordId) return;
   const action = faceBehaviorConfig?.[initialFaceType]?.interactions?.[interaction];
   if (!action) return;
 

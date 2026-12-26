@@ -265,14 +265,14 @@
   outline-offset: -3px;
 }
 
-/* A gamepad's buttons act on the highlighted card only, so only that one shows them.
+/* Keys and gamepad buttons act on the highlighted card only, so only that one shows them.
    Under an icon the symbol is a line of its own, centred. */
 .word-list-item:not(.kbd-focused) .card-pad-hint {
   display: none;
 }
 svg + .card-pad-hint {
   display: flex;
-  width: 1rem;
+  width: fit-content;
   margin: 0.25rem auto 0;
 }
 

@@ -39,12 +39,11 @@ export default async function (page, check) {
   await page.go('/listening-quiz/ms-de-ro');
   await page.connectPad();
   const question = () => number(/Frage (\d+)/);
-  await page.press('down');
-  await page.press('a', { settle: 500 });
-  check('quiz: A answers and waits', await question(), 1);
+  await page.press('x', { settle: 500 });
+  check('quiz: a letter answers and waits', await question(), 1);
   await page.press('a', { settle: 700 });
   check('quiz: A goes on', await question(), 2);
-  await page.press('b', { settle: 500 });
+  await page.press('down', { settle: 500 });
   await page.press('a', { settle: 700 });
-  check('quiz: B gives up, A goes on', await question(), 3);
+  check('quiz: down gives up, A goes on', await question(), 3);
 }

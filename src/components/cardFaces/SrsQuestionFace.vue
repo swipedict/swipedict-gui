@@ -28,6 +28,9 @@
         </p>
     </div>
       <div v-else class="italic text-gray-400">{{ $t('srsCard.questionMissing') }}</div>
+    <p v-if="inputMode !== 'touch'" class="card-pad-hint absolute bottom-2 inset-x-0 text-xs text-slate-500 dark:text-slate-400">
+        {{ $t('srsFastReview.reveal') }} <KeyHint pad="a" keyboard="Enter" class="ml-0.5" />
+    </p>
   </div>
 </template>
 
@@ -38,6 +41,8 @@ import type { BaseFaceComponentProps } from '@/types/interactiveCard';
 import { WordItemInjectionKey } from '@/types/interactiveCard';
 import { SrsActions } from '@/types/cardConstants';
 import type { WordEntryWithMedia } from '@/types';
+import KeyHint from '@/components/KeyHint.vue';
+import { inputMode } from '@/services/inputMode';
 
 const props = defineProps<BaseFaceComponentProps>();
 

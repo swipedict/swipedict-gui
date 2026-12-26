@@ -94,7 +94,10 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
   await Promise.all([send('Page.enable'), send('Runtime.enable'), send('Network.enable')]);
   await send('Network.setBlockedURLs', { urls: ['*://*.google.com/*'] }); // the web search page embeds it
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  if (android) await send('Emulation.setUserAgentOverride', { userAgent: ANDROID });
+  if (android) {
+    await send('Emulation.setUserAgentOverride', { userAgent: ANDROID });
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); // also: no mouse, no keyboard
+  }
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: android });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${fakeGamepad})()` });
 
@@ -141,6 +144,14 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
       await settled(150);
     },
     disconnectPad: async () => { await run('__pad.disconnect()'); await settled(150); },
+    /** A key of a real keyboard, unlike the synthetic ones the app makes out of gamepad buttons. */
+    async key(key, { settle = 250 } = {}) {
+      const text = key.length === 1 ? key : key === 'Enter' ? '\r' : undefined;
+      const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Backspace: 8, ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39 }[key] ?? key.toUpperCase().charCodeAt(0);
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', key, text, windowsVirtualKeyCode });
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key, windowsVirtualKeyCode });
+      await settled(settle);
+    },
     hold: async (button, down) => { await run((...args) => window.__pad.hold(...args), button, down); await frames(); },
     /** One press; `settle` is the time the app gets to react. */
     async press(button, { ms = 0, settle = 250 } = {}) {

@@ -31,7 +31,7 @@
             <button @click="goBack" class="flex-shrink-0 text-blue-600 dark:text-blue-400 hover:underline flex items-center text-sm -ml-2 p-1 rounded-full hover:bg-blue-50 dark:hover:bg-blue-900/30">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5 mr-0.5"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" /></svg>
                 {{ $t('detailView.backButton') }}
-                <KeyHint pad="l" class="ml-1.5" />
+                <KeyHint pad="l" keyboard="Esc" class="ml-1.5" />
             </button>
             <div class="flex-grow"></div>
             <div class="flex items-center justify-end flex-wrap gap-x-3 gap-y-2 min-w-0">
@@ -49,7 +49,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4"><path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clip-rule="evenodd" /></svg>
                     </RouterLink>
                     <a :href="`https://www.google.com/search?q=${encodeURIComponent(wordDetailData.target.headword || wordDetailData.source.headword)}`" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 p-1 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900/30" :title="$t('detailView.searchInNewTab', { term: wordDetailData.target.headword || wordDetailData.source.headword })">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-4.5 0V6.375c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125-1.125h-4.5A1.125 1.125 0 0 1 9 10.5Z" /></svg>
+                        <ArrowTopRightOnSquareIcon class="h-4 w-4" />
                     </a>
                 </div>
                  <button @click="openFeedbackModal" class="text-xs text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200 hover:underline font-semibold flex items-center" :title="$t('detailView.proposeCorrection')">
@@ -106,6 +106,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, toRefs, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline';
 import { useRouter, RouterLink } from 'vue-router';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { useSettingsStore } from '@/stores/settingsStore';

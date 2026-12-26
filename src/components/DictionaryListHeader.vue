@@ -42,7 +42,7 @@
                         enterkeyhint="search"
                         class="filter-input pl-9 pr-9 py-2 bg-slate-50 dark:bg-surface-800 border-transparent focus:bg-white dark:focus:bg-surface-900"
                     >
-                    <kbd class="hidden sm:flex absolute inset-y-0 right-0 mr-2.5 my-auto h-5 items-center px-1.5 rounded border border-slate-200 dark:border-slate-600 text-[10px] font-mono text-slate-400 pointer-events-none group-focus-within:hidden">/</kbd>
+                    <kbd v-if="inputMode === 'keyboard'" class="hidden sm:flex absolute inset-y-0 right-0 mr-2.5 my-auto h-5 items-center px-1.5 rounded border border-slate-200 dark:border-slate-600 text-[10px] font-mono text-slate-400 pointer-events-none group-focus-within:hidden">/</kbd>
                 </div>
                 
                 <!-- Row 2: Result count + display mode toggle -->
@@ -86,6 +86,7 @@
 import { ref, computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MagnifyingGlassIcon, AdjustmentsHorizontalIcon, FunnelIcon, PlusIcon } from '@heroicons/vue/24/outline';
+import { inputMode } from '@/services/inputMode';
 
 const { dictionaryTitle, dictionaryPath, searchTerm, totalFilteredCount, activeFilterCount = 0, displayMode, sourceLangCode, targetLangCode, quickFilterChips = [] } = defineProps<{
     dictionaryTitle: string;

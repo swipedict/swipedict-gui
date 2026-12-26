@@ -558,7 +558,7 @@
     "leechDetected": "\"{word}\" keeps slipping — open it and add a drawing, image or recording to anchor it.",
     "repeatSoon": "\"{word}\" will come up again shortly.",
     "rateError": "Rating failed: {error}",
-    "keyboardHint": "Keys: Space reveals, then “good” · ⌫ “again” · 1–4 rate · P listen · O details"
+    "reveal": "Reveal"
   },
   "learningSummary": {
     "pageTitle": "Learning Progress",
@@ -722,24 +722,25 @@
     "done": "Done. That was every problem word.",
     "restart": "Start again",
     "progress": "{current} of {total}",
-    "previous": "◀ Back",
-    "again": "↻ Again",
-    "next": "Next ▶",
+    "previous": "Previous",
+    "next": "Next",
     "skip": "Skip",
     "skipped": "{count} skipped",
-    "skipHint": "Keyboard: Space = play/pause, ← → = previous/next word, ↑ = again, ↓ = skip. \"Skip\" drops the word from this session entirely, \"Next\" keeps it.",
-    "role": {
-      "headword": "Word",
-      "translation": "Translation",
-      "example": "Example",
-      "exampleTranslation": "Example (translation)"
-    },
+    "skipHint": "“Skip” drops the word from this session, “Next” keeps it.",
     "continue": "Go on",
     "pauseLabel": "Pause after each line",
     "pauseShort": "Short",
     "pauseSeconds": "{seconds} s",
     "pauseKey": "Wait for a key",
-    "pauseKeyHint": "Space, Enter, “Go on” or A on the gamepad (PlayStation: ✕) moves to the next line."
+    "pauseKeyHint": "After each line the app waits until you press “Go on”.",
+    "hearAgain": "Again",
+    "fromTheTop": "From the top",
+    "example": "Example",
+    "translation": "Translation",
+    "original": "Original",
+    "play": "Read aloud",
+    "pause": "Pause",
+    "exampleOf": "Example {current} of {total}"
   },
   "conversation": {
     "pageTitle": "Speaking practice",
@@ -833,8 +834,7 @@
     "clozeShowTranslation": "Show translation",
     "clozeHideTranslation": "Hide translation",
     "clozeAgain": "Practise again",
-    "clozeBackToStory": "Back to the story",
-    "clozeKeysHint": "Keyboard: 1–4 = answer, ↑ ↓ and Enter = select, P = play sentence, Del = don't know."
+    "clozeBackToStory": "Back to the story"
   },
   "controller": {
     "gamepadLabel": "Gamepad",
@@ -845,7 +845,7 @@
     "gamepadHint": "Connect the gamepad and press a button – only then does the browser report it, and a symbol appears in the top bar. That first press does nothing else.",
     "connectedToast": "{name} detected",
     "topBarTitle": "{name}: what the buttons do",
-    "reviewNote": "In the review each of the four buttons first reveals the card; only then does it rate.",
+    "reviewNote": "In the exercises every button on the screen shows what presses it. Select says the word once more there.",
     "tryOut": "Try it out: buttons you press light up here. L, Select or Start closes.",
     "letter": {
       "move": "D-pad",
@@ -871,13 +871,13 @@
     },
     "action": {
       "move": "Choose a card; on other pages, buttons and links",
-      "a": "Keep the word, press the selection (review: “good”)",
-      "b": "Ignore the word (review: “again”)",
-      "x": "Play the pronunciation (review: “easy”)",
-      "y": "Open details (review: “hard”)",
+      "a": "Keep the word, or press the selection",
+      "b": "Ignore the word",
+      "x": "Play the pronunciation",
+      "y": "Open details",
       "r": "Into: open the word's details or the selected link",
       "l": "Back, one page out",
-      "select": "Close, clear the selection (review: pronunciation)",
+      "select": "Close, clear the selection",
       "start": "This overview"
     }
   },
@@ -942,7 +942,6 @@
     "missedTitle": "These words will come up again soon:",
     "playWord": "Play word",
     "nextRound": "Next round",
-    "keysHint": "Keyboard: 1–4 = answer, ↑ ↓ and Enter = select, P = listen again, Del = don't know.",
     "srsHint": "Wrong answers bring the word back into review soon. Right answers count as a review when the word is due today."
   }
 }

@@ -33,7 +33,7 @@
              <SpeakerWaveIcon v-if="audioAvailability === 'opus'" class="h-5 w-5" />
              <CpuChipIcon v-else-if="audioAvailability === 'tts'" class="h-5 w-5" />
         </button>
-        <KeyHint v-if="lang === targetLanguage && audioAvailability !== 'none'" pad="x" class="text-slate-500 dark:text-slate-400" />
+        <KeyHint v-if="lang === targetLanguage && audioAvailability !== 'none'" pad="x" keyboard="P" class="text-slate-500 dark:text-slate-400" />
     </div>
 
      <!-- Etymology (from content prop), now toggleable -->

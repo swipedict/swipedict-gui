@@ -31,7 +31,6 @@
                 {{ $t('srsFastReview.remainingCardsOfInitial', { count: displayedCardsSrs.length, initialCount: initialCardCount }) }}
                 <span v-if="newCardsShownInSession > 0"> | {{ $t('srsFastReview.newCardsInSession', { count: newCardsShownInSession }) }}</span>
                 </p>
-                <p class="hidden sm:block text-[11px] text-slate-400 dark:text-slate-500 text-center mt-0.5">{{ $t('srsFastReview.keyboardHint') }}</p>
             </div>
         </template>
         <template #empty-actions>
@@ -63,6 +62,7 @@ import { getDueSrsCardsForSession } from '@/services/db';
 import * as srsService from '@/services/srsService';
 import { playSoundForItem } from '@/composables/useWordAudio';
 import { usePageKeys } from '@/composables/usePageKeys';
+import { inputMode } from '@/services/inputMode';
 import KeyHint from '@/components/KeyHint.vue';
 import type { WordEntry, SrsRating, SrsData } from '@/types';
 import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload } from '@/types/interactiveCard';
@@ -375,6 +375,13 @@ function handleSrsKeydown(e: KeyboardEvent) {
 }
 
 usePageKeys(handleSrsKeydown, { capture: true });
+
+// The highlighted card shows which key does what, so there is one from the start.
+watch([inputMode, isLoadingInitialData], async ([mode, isLoading]) => {
+    if (mode === 'touch' || isLoading || !displayedCardsSrs.value.length) return;
+    await nextTick();
+    genericListRef.value?.ensureKeyboardFocus();
+});
 
 function goBack() { if (currentDictionaryPath.value) router.push({ name: 'topicSelection', params: { dictionaryPath: currentDictionaryPath.value } }); else router.push({ name: 'welcome' }); }
 

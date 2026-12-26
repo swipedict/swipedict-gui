@@ -56,7 +56,7 @@
             class="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-700 dark:text-violet-300 hover:text-violet-900 dark:hover:text-violet-100"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
-            {{ $t('story.clozeListen') }} <KeyHint pad="x" keyboard="P" class="ml-0.5" />
+            {{ $t('story.clozeListen') }} <KeyHint pad="select" keyboard="P" class="ml-0.5" />
           </button>
           <button
             type="button"
@@ -85,7 +85,7 @@
           type="button"
           @click="giveUp"
           class="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white"
-        >{{ $t('quiz.dontKnow') }} <KeyHint pad="b" class="ml-1" /></button>
+        >{{ $t('quiz.dontKnow') }} <KeyHint pad="down" keyboard="⌫" class="ml-1" /></button>
         <button
           v-else
           type="button"
@@ -93,8 +93,6 @@
           class="px-6 py-2.5 bg-violet-600 text-white rounded-lg shadow hover:bg-violet-700 text-sm font-semibold"
         >{{ $t('quiz.next') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" /></button>
       </div>
-
-      <p class="text-xs text-center text-gray-500 dark:text-slate-400 hidden sm:block">{{ $t('story.clozeKeysHint') }}</p>
     </template>
   </div>
 </template>
@@ -176,12 +174,13 @@ function restart() {
 }
 
 useQuizKeys({
-  optionCount: () => (isFinished.value ? 0 : current.value?.options.length ?? 0),
-  isAnswered: () => isFinished.value || isAnswered.value,
+  optionCount: () => current.value?.options.length ?? 0,
+  isAnswered: () => isAnswered.value,
+  isFinished: () => isFinished.value,
   highlight,
   choose,
   next,
-  replay: () => { if (current.value && !isFinished.value) emit('play-line', current.value.lineIndex); },
+  replay: () => { if (current.value) emit('play-line', current.value.lineIndex); },
   giveUp,
   isActive: () => questions.value.length > 0,
 });

@@ -9,8 +9,9 @@
  *     X (left on Xbox)   → p (play)           Y (top on Xbox)   → o (open details)
  *     Select             → Escape             Start             → what the buttons do
  *
- * X, Y and Select arrive as "PadX", "PadY" and "PadSelect" first, for pages that need them for
- * something else: the review rates with all four letters and plays with Select.
+ * Letters, Select and directions arrive as "PadA", "PadSelect", "PadUp" … first, for pages that
+ * need them for something else: the review rates with the four letters, the quizzes answer with
+ * them. The shoulders do not: they mean "into" and "back" everywhere.
  *
  * On pages without shortcuts the arrows move a highlight between links and buttons and Enter
  * presses it (controllerFocus.ts). Which button number is which: controllerLayout.ts.
@@ -18,10 +19,11 @@
  * Browsers reveal a gamepad only after one of its buttons is pressed while the page is open;
  * that first press only wakes it up: the top bar then shows it and nothing else happens.
  */
-import { ref, shallowRef } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import { sendKey, createDirectionRepeater } from './controllerKeys';
-import { hasNintendoLetters, readButtons, readDirection, readableGamepadName, type PadButton, type PadControl } from './controllerLayout';
+import { DIRECTIONS, hasNintendoLetters, lettersByPosition, readButtons, readDirection, readableGamepadName, type PadButton, type PadControl } from './controllerLayout';
 import { closeDialog, moveHighlight, openDialog, pressHighlighted } from './controllerFocus';
+import { gamepadGone, gamepadUsed } from './inputMode';
 
 /** Browsers do not always announce a gamepad that comes back after sleeping or being out of range. */
 const LOOK_FOR_PAD_MS = 5000;
@@ -31,6 +33,8 @@ export const isGamepadSupported = typeof navigator !== 'undefined' && typeof nav
 export const gamepadName = ref<string | null>(null);
 /** True where the letters are Nintendo's (8BitDo): the button help then names letters, not positions. */
 export const gamepadHasNintendoLetters = ref(false);
+/** The four letters as they lie on this pad: top, left, right, bottom. */
+export const padLetters = computed(() => lettersByPosition(gamepadHasNintendoLetters.value));
 /** What is held right now, for the button help to light up. */
 export const heldControls = shallowRef<ReadonlySet<PadControl>>(new Set());
 /** The button help. While it is open the buttons can be tried out: they do nothing else. */
@@ -38,7 +42,7 @@ export const isControllerHelpOpen = ref(false);
 
 const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 const previousButtons = new Map<number, Set<PadButton>>();
-const direction = createDirectionRepeater(key => sendKey(key, () => moveHighlight(key)));
+const direction = createDirectionRepeater((key, isRepeat) => sendButton(DIRECTIONS[key], key, () => moveHighlight(key), isRepeat));
 let leavePage: () => void = () => {};
 let frame: number | null = null;
 let started = false;
@@ -50,18 +54,19 @@ function escapeOr(action: () => void) {
 }
 
 /** Offers the page the button itself; if it has no use for it, presses the usual key. */
-function sendButton(name: 'PadX' | 'PadY' | 'PadSelect', usualKey: string) {
-    sendKey(name, () => { sendKey(usualKey); return true; });
+function sendButton(button: PadControl, usualKey: string, fallback?: () => boolean, repeat = false) {
+    const name = `Pad${button[0].toUpperCase()}${button.slice(1)}`;
+    sendKey(name, () => { sendKey(usualKey, fallback, repeat); return true; }, repeat);
 }
 
 const ACTIONS: Record<PadButton, () => void> = {
-    a: () => sendKey('Enter', () => pressHighlighted() || moveHighlight('ArrowDown')),
-    b: () => sendKey('Delete'),
-    x: () => sendButton('PadX', 'p'),
-    y: () => sendButton('PadY', 'o'),
+    a: () => sendButton('a', 'Enter', () => pressHighlighted() || moveHighlight('ArrowDown')),
+    b: () => sendButton('b', 'Delete'),
+    x: () => sendButton('x', 'p'),
+    y: () => sendButton('y', 'o'),
     r: () => sendKey('o', pressHighlighted),
     l: () => escapeOr(leavePage),
-    select: () => escapeOr(() => sendButton('PadSelect', 'Escape')),
+    select: () => escapeOr(() => sendButton('select', 'Escape')),
     start: () => { isControllerHelpOpen.value = true; },
 };
 const CLOSES_HELP: ReadonlySet<PadButton> = new Set(['l', 'select', 'start']);
@@ -85,8 +90,10 @@ function poll() {
         previousButtons.clear();
         showHeld(new Set());
         gamepadName.value = null;
+        gamepadGone();
         return; // the next gamepadconnected event starts polling again
     }
+    const isNew = gamepadName.value === null;
     gamepadName.value = readableGamepadName(pads[0].id);
     gamepadHasNintendoLetters.value = hasNintendoLetters(pads[0]);
 
@@ -103,7 +110,8 @@ function poll() {
         for (const button of buttons) if (!before.has(button)) newlyPressed.push(button);
         heldDirection ??= readDirection(pad, isAndroid);
     }
-    if (heldDirection) held.add('move');
+    if (heldDirection) held.add('move').add(DIRECTIONS[heldDirection]);
+    if (isNew || held.size) gamepadUsed();
     showHeld(held);
     direction.hold(isControllerHelpOpen.value ? null : heldDirection);
     // Last, so that a handler that throws cannot stop the polling.

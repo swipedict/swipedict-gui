@@ -17,7 +17,7 @@
     <div v-else-if="isFinished" class="text-center space-y-4 p-10">
       <p class="text-lg font-semibold text-green-700 dark:text-green-400">{{ $t('audioReview.done') }}</p>
       <button @click="restart" class="px-5 py-2.5 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 text-sm font-semibold">
-        {{ $t('audioReview.restart') }}
+        {{ $t('audioReview.restart') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" />
       </button>
     </div>
 
@@ -33,69 +33,37 @@
         </div>
       </div>
 
-      <!-- The word. Large enough to check at a glance without being the main channel. -->
-      <div class="text-center py-8 px-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/60 min-h-[15rem] flex flex-col justify-center">
-        <p class="text-4xl font-bold text-indigo-900 dark:text-indigo-100 break-words leading-tight">{{ currentItem?.headword ?? '…' }}</p>
-        <p class="mt-2 text-xl text-indigo-700 dark:text-indigo-300 break-words">{{ currentItem?.translation }}</p>
+      <!-- The word. Large enough to check at a glance without being the main channel. What is
+           being said stands out from the rest. -->
+      <div class="text-center pt-6 pb-4 px-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900/60 flex flex-col">
+        <p class="text-4xl font-bold text-indigo-900 dark:text-indigo-100 break-words leading-tight transition-opacity" :class="dimUnlessSaid(0, 'original')" :lang="word?.pairs[0].original?.lang">{{ word?.headword ?? '…' }}</p>
+        <p class="mt-2 text-xl text-indigo-700 dark:text-indigo-300 break-words transition-opacity" :class="dimUnlessSaid(0, 'translation')" :lang="word?.pairs[0].translation?.lang">{{ word?.translation }}</p>
 
-        <!-- Which of this word's clips is sounding. -->
-        <div v-if="clipCount" class="mt-5 flex justify-center gap-1.5">
-          <span
-            v-for="n in clipCount"
-            :key="n"
-            class="h-1.5 rounded-full transition-all"
-            :class="n - 1 === clipIndex ? 'w-6 bg-indigo-500' : 'w-1.5 bg-indigo-300/60 dark:bg-indigo-700/60'"
-          ></span>
+        <!-- The space is kept free, so that the word does not jump when an example appears. -->
+        <div class="mt-4 pt-3 min-h-[8.25rem] border-t border-indigo-200/70 dark:border-indigo-900/60">
+          <template v-if="example && line">
+            <p class="text-[11px] font-semibold text-indigo-700/80 dark:text-indigo-300/80">{{ $t('audioReview.exampleOf', { current: line.pair, total: exampleCount }) }}</p>
+            <p class="mt-1 text-lg leading-snug font-medium text-indigo-950 dark:text-indigo-50 break-words transition-opacity" :class="dimUnlessSaid(line.pair, 'original')" :lang="example.original?.lang">{{ example.original?.text }}</p>
+            <p v-if="isTranslationShown" class="mt-1 text-base leading-snug text-indigo-700 dark:text-indigo-300 break-words transition-opacity" :class="dimUnlessSaid(line.pair, 'translation')" :lang="example.translation?.lang">{{ example.translation?.text }}</p>
+          </template>
         </div>
-
-        <p v-if="currentClip" class="mt-4 text-sm text-indigo-800/80 dark:text-indigo-200/70 break-words min-h-[3rem]">
-          <span class="inline-block px-2 py-0.5 mb-1 rounded-full bg-indigo-200/70 dark:bg-indigo-900/70 uppercase tracking-wide text-[10px] font-semibold">
-            {{ $t(`audioReview.role.${currentClip.role}`) }}
-          </span><br>
-          {{ currentClip.text }}
-        </p>
       </div>
 
-      <div class="text-center">
-        <button type="button" @click="openDetails" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold text-gray-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
-          {{ $t('general.details') }} <KeyHint pad="r" keyboard="O" class="ml-1" />
-        </button>
-      </div>
-
-      <!-- Laid out as a d-pad so the arrow keys map onto it without thinking. -->
-      <div class="grid grid-cols-3 grid-rows-3 gap-2.5 max-w-md mx-auto">
-        <button @click="again" class="col-start-2 row-start-1 py-4 rounded-xl text-white font-bold shadow transition bg-slate-600 hover:bg-slate-700">
-          <span class="block text-sm">{{ $t('audioReview.again') }}</span>
-          <kbd class="block mt-0.5 text-[10px] font-normal opacity-70">↑</kbd>
-        </button>
-
-        <button @click="previous" :disabled="cursor === 0" class="col-start-1 row-start-2 py-4 rounded-xl text-white font-bold shadow transition bg-slate-600 hover:bg-slate-700 disabled:opacity-40">
-          <span class="block text-sm">{{ $t('audioReview.previous') }}</span>
-          <kbd class="block mt-0.5 text-[10px] font-normal opacity-70">←</kbd>
-        </button>
-
-        <!-- While stepping by key this is "next line"; there is nothing to pause. -->
+      <!-- In the middle and around it a d-pad: the arrow keys and a gamepad's cross map onto it
+           without thinking. In its corners what a gamepad has letters for. -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
         <button
-          @click="primaryAction"
-          class="col-start-2 row-start-2 py-4 rounded-xl text-white font-bold shadow transition"
-          :class="[
-            isRunning && !stepsByKey ? 'bg-rose-600 hover:bg-rose-700' : 'bg-green-600 hover:bg-green-700',
-            { 'ring-4 ring-green-300 dark:ring-green-400/60': isWaitingForKey },
-          ]"
+          v-for="control in controls"
+          :key="control.pad"
+          type="button"
+          @click="control.act"
+          :disabled="control.disabled"
+          class="min-h-[4rem] px-1 py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-sm font-bold leading-tight transition disabled:opacity-40"
+          :class="[control.look, { 'ring-4 ring-indigo-300 dark:ring-indigo-400/60': heldControls.has(control.pad) || (control.pad === 'a' && isWaitingForKey) }]"
         >
-          <span v-if="isRunning && stepsByKey" class="block text-sm leading-7">{{ $t('audioReview.continue') }}</span>
-          <span v-else class="block text-lg">{{ isRunning ? '❚❚' : '▶' }}</span>
-          <KeyHint pad="a" keyboard="Space" class="mt-0.5" />
-        </button>
-
-        <button @click="next" class="col-start-3 row-start-2 py-4 rounded-xl text-white font-bold shadow transition bg-blue-600 hover:bg-blue-700">
-          <span class="block text-sm">{{ $t('audioReview.next') }}</span>
-          <kbd class="block mt-0.5 text-[10px] font-normal opacity-70">→</kbd>
-        </button>
-
-        <button @click="skip" class="col-start-2 row-start-3 py-4 rounded-xl text-white font-bold shadow transition bg-amber-600 hover:bg-amber-700">
-          <span class="block text-sm">{{ $t('audioReview.skip') }}</span>
-          <kbd class="block mt-0.5 text-[10px] font-normal opacity-70">↓</kbd>
+          <component :is="control.icon" v-if="control.icon" class="h-7 w-7" aria-hidden="true" />
+          <span :class="{ 'sr-only': control.icon }">{{ control.label }}</span>
+          <KeyHint :pad="control.pad" :keyboard="control.key" />
         </button>
       </div>
 
@@ -124,9 +92,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onActivated, onDeactivated, onMounted, onUnmounted, watch } from 'vue';
+import { ref, computed, onActivated, onDeactivated, onMounted, onUnmounted, watch, type Component } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { PauseIcon, PlayIcon } from '@heroicons/vue/24/solid';
 import { useSettingsStore } from '@/stores/settingsStore';
 import type { AudioReviewPause } from '@/types';
 import { db } from '@/services/db';
@@ -134,7 +103,10 @@ import { isStrugglingCard } from '@/services/srsService';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { usePageKeys } from '@/composables/usePageKeys';
-import { buildWordAudio, createClipPlayer, type Clip, type WordAudioItem } from '@/services/audioReviewService';
+import { createClipPlayer, spokenWord, withExamples, type WordAudioItem } from '@/services/audioReviewService';
+import { lineAfter, type Clip, type Line } from '@/services/spokenLines';
+import { heldControls } from '@/services/gamepadService';
+import type { PadControl } from '@/services/controllerLayout';
 import KeyHint from '@/components/KeyHint.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
@@ -165,14 +137,25 @@ function pauseText(option: AudioReviewPause): string {
 const isLoading = ref(true);
 const queue = ref<string[]>([]);
 const cursor = ref(0);
-const currentItem = ref<WordAudioItem | null>(null);
-const currentClip = ref<Clip | null>(null);
-const clipIndex = ref(0);
+const word = ref<WordAudioItem | null>(null);
+/** The line being said, or the last one that was. */
+const line = ref<Line | null>(null);
+const isSpeaking = ref(false);
+/** An example's translation stays hidden until it is said: first try to understand the sentence. */
+const isTranslationShown = ref(false);
+/** Where reading goes on within the word: the line it was stopped in, or the one after a line asked for. */
+let nextLine = 0;
 const isRunning = ref(false);
 const isFinished = ref(false);
 const skippedCount = ref(0);
 
-const clipCount = computed(() => currentItem.value?.clips.length ?? 0);
+const exampleCount = computed(() => Math.max(0, (word.value?.pairs.length ?? 0) - 1));
+const example = computed(() => (line.value?.pair ? word.value?.pairs[line.value.pair] : undefined));
+
+function dimUnlessSaid(pair: number, side: Line['side']): string {
+    const said = line.value;
+    return isSpeaking.value && said && (said.pair !== pair || said.side !== side) ? 'opacity-50' : '';
+}
 
 const player = createClipPlayer();
 /** Every control press invalidates the run in flight; the loop checks this and bows out. */
@@ -185,6 +168,7 @@ function halt() {
     goOn = null;
     isWaitingForKey.value = false;
     player.stop();
+    isSpeaking.value = false;
     isRunning.value = false;
 }
 
@@ -195,12 +179,24 @@ let armGap: (() => void) | null = null;
 let gapTimer = 0;
 const isWaitingForKey = ref(false);
 
-/** Plays one line. Resolves true if the learner went on before it was over. */
-function playLine(clip: Clip): Promise<boolean> {
-    return new Promise(resolve => {
+/** Says one line. Resolves true if the learner went on before it was over. */
+async function say(what: Line): Promise<boolean> {
+    const clip: Clip | undefined = word.value?.pairs[what.pair]?.[what.side];
+    if (!clip) return true;
+    const token = runToken;
+    if (what.pair !== line.value?.pair) isTranslationShown.value = false;
+    if (what.side === 'translation') isTranslationShown.value = true;
+    line.value = what;
+    isSpeaking.value = true;
+    const wentOn = await new Promise<boolean>(resolve => {
         goOn = () => { player.stop(); resolve(true); };
         player.play(clip).then(() => resolve(false));
     });
+    if (token === runToken) {
+        goOn = null;
+        isSpeaking.value = false;
+    }
+    return wentOn;
 }
 
 /** The silence after a line: a timer, or open-ended until a key press calls goOn. */
@@ -226,54 +222,83 @@ function gap(): Promise<void> {
 // Changing the pause during one applies to it, so leaving "wait for a key" does not leave it stuck.
 watch(pause, () => armGap?.());
 
+let examplesLoaded: Promise<void> = Promise.resolve();
+
+/** Puts a word on the page without reading it. Resolves once its examples are there, too: false if
+ *  a button was pressed meanwhile. */
+async function showWord(index: number): Promise<boolean> {
+    const token = runToken;
+    cursor.value = index;
+    if (word.value?.wordId !== queue.value[index]) {
+        const shown = spokenWord(queue.value[index]);
+        word.value = shown;
+        line.value = null;
+        nextLine = 0;
+        examplesLoaded = !shown ? Promise.resolve() : withExamples(shown, props.dictionaryPath).then(complete => {
+            if (word.value?.wordId === complete.wordId) word.value = complete;
+        });
+    }
+    await examplesLoaded;
+    return token === runToken;
+}
+
 /**
- * Reads the queue aloud from `index` onwards until it runs out or a control interrupts.
+ * Reads the queue aloud from a word (and one of its lines) onwards until it runs out or a control
+ * interrupts.
  *
  * One loop rather than a chain of callbacks: the sequence is genuinely linear, and the token
  * check after every await is what makes the buttons feel instant — a press abandons the run
  * at the next boundary instead of waiting for the current word to finish.
  */
-async function runFrom(index: number) {
+async function runFrom(index: number, fromLine = 0) {
     halt();
-    const token = ++runToken;
-
-    if (index >= queue.value.length) {
-        isFinished.value = true;
-        return;
-    }
-
+    const token = runToken;
     isRunning.value = true;
-    cursor.value = index;
-    currentClip.value = null;
 
-    while (index < queue.value.length) {
-        if (token !== runToken) return;
-        cursor.value = index;
-        currentClip.value = null;
-        clipIndex.value = 0;
-
-        const item = await buildWordAudio(props.dictionaryPath, queue.value[index]);
-        if (token !== runToken) return;
-        currentItem.value = item;
-
-        const clips = item?.clips ?? [];
-        for (let i = 0; i < clips.length; i++) {
+    for (; index < queue.value.length; index++, fromLine = 0) {
+        if (!await showWord(index)) return;
+        const lines = word.value?.lines ?? [];
+        for (nextLine = fromLine; nextLine < lines.length;) {
+            const wentOn = await say(lines[nextLine]);
             if (token !== runToken) return;
-            clipIndex.value = i;
-            currentClip.value = clips[i];
-            const wentOn = await playLine(clips[i]);
-            if (token !== runToken) return;
-            goOn = null;
-            const isLastLine = i === clips.length - 1 && index === queue.value.length - 1;
+            nextLine++;
+            const isLastLine = nextLine === lines.length && index === queue.value.length - 1;
             // Going on early already says "ready for the next line", so no gap on top.
-            if (!wentOn && !isLastLine) await gap();
+            if (wentOn || isLastLine) continue;
+            await gap();
+            if (token !== runToken) return;
         }
-        index++;
     }
 
-    if (token !== runToken) return;
     isRunning.value = false;
     isFinished.value = true;
+}
+
+/** Says one line because it was asked for. Reading stops there and goes on with the line after it. */
+function sayOnRequest(what: Line) {
+    if (!word.value?.pairs[what.pair]?.[what.side]) return;
+    halt();
+    nextLine = lineAfter(word.value.lines, what);
+    say(what);
+}
+
+/** The last line once more. While the queue is being read it carries on from there. */
+function hearAgain() {
+    const last = line.value ?? { pair: 0, side: 'original' };
+    const index = word.value?.lines.findIndex(({ pair, side }) => pair === last.pair && side === last.side) ?? -1;
+    if (isRunning.value && index >= 0) runFrom(cursor.value, index);
+    else sayOnRequest(last);
+}
+
+/** The first example, then one after the other, and round again. */
+function nextExample() {
+    if (exampleCount.value) sayOnRequest({ pair: (line.value?.pair ?? 0) % exampleCount.value + 1, side: 'original' });
+}
+
+const otherSide = computed<Line['side']>(() => (line.value?.side === 'translation' ? 'original' : 'translation'));
+/** The same in the other language: the word or the example said last. */
+function otherLanguage() {
+    sayOnRequest({ pair: line.value?.pair ?? 0, side: otherSide.value });
 }
 
 function next() {
@@ -284,7 +309,7 @@ function previous() {
     runFrom(Math.max(0, cursor.value - 1));
 }
 
-function again() {
+function fromTheTop() {
     runFrom(cursor.value);
 }
 
@@ -299,7 +324,7 @@ function skip() {
 
 function togglePlay() {
     if (isRunning.value) halt();
-    else runFrom(cursor.value);
+    else runFrom(cursor.value, nextLine);
 }
 
 /** A button clicked with the mouse keeps the focus, and Enter would then press it again instead
@@ -325,6 +350,43 @@ function openDetails() {
     router.push({ name: 'detail', params: { dictionaryPath: props.dictionaryPath, wordId: queue.value[cursor.value] } });
 }
 
+interface Control {
+    pad: PadControl;
+    key: string;
+    label: string;
+    act: () => void;
+    look: string;
+    icon?: Component;
+    disabled?: boolean;
+}
+
+/** Row by row. */
+const controls = computed<Control[]>(() => {
+    const corner = 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200 dark:bg-indigo-900/50 dark:text-indigo-100 dark:hover:bg-indigo-900/80';
+    const arm = 'text-white shadow bg-slate-600 hover:bg-slate-700';
+    const steps = isRunning.value && stepsByKey.value;
+    const pauses = isRunning.value && !stepsByKey.value;
+    return [
+        { pad: 'x', key: 'P', label: t('audioReview.hearAgain'), act: hearAgain, look: corner },
+        { pad: 'up', key: '↑', label: t('audioReview.fromTheTop'), act: fromTheTop, look: arm },
+        { pad: 'y', key: 'E', label: t('audioReview.example'), act: nextExample, look: corner, disabled: !exampleCount.value },
+
+        { pad: 'left', key: '←', label: t('audioReview.previous'), act: previous, look: arm, disabled: cursor.value === 0 },
+        // While stepping by key this is "next line"; there is nothing to pause.
+        {
+            pad: 'a', key: 'Enter', act: primaryAction,
+            label: steps ? t('audioReview.continue') : pauses ? t('audioReview.pause') : t('audioReview.play'),
+            icon: steps ? undefined : pauses ? PauseIcon : PlayIcon,
+            look: `text-white shadow ${pauses ? 'bg-rose-600 hover:bg-rose-700' : 'bg-green-600 hover:bg-green-700'}`,
+        },
+        { pad: 'right', key: '→', label: t('audioReview.next'), act: next, look: arm },
+
+        { pad: 'b', key: 'T', label: otherSide.value === 'translation' ? t('audioReview.translation') : t('audioReview.original'), act: otherLanguage, look: corner },
+        { pad: 'down', key: '↓', label: t('audioReview.skip'), act: skip, look: arm },
+        { pad: 'r', key: 'O', label: t('general.details'), act: openDetails, look: corner },
+    ];
+});
+
 let resumeOnReturn = false;
 onDeactivated(() => {
     resumeOnReturn = isRunning.value;
@@ -332,52 +394,43 @@ onDeactivated(() => {
     stopWordAudio();
 });
 onActivated(() => {
-    if (resumeOnReturn) runFrom(cursor.value);
+    if (resumeOnReturn) runFrom(cursor.value, nextLine);
     resumeOnReturn = false;
 });
 
 /**
- * Keyboard control, mapped onto the d-pad above.
+ * Keyboard and gamepad control; `controls` shows which is which.
  *
  * The real reason this matters beyond convenience: a key press counts as a user gesture, so
  * driving the session from the keyboard satisfies the autoplay and speech-synthesis policies
  * that would otherwise silence a run started any other way.
  */
+const KEYS: Record<string, () => void> = {
+    enter: primaryAction, ' ': primaryAction, spacebar: primaryAction,
+    arrowleft: previous, arrowright: next, arrowup: fromTheTop, arrowdown: skip,
+    p: hearAgain, padx: hearAgain, padselect: hearAgain,
+    e: nextExample, pady: nextExample,
+    t: otherLanguage, padb: otherLanguage,
+    r: fromTheTop, s: skip, o: openDetails,
+};
+
 function onKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     // Never swallow typing, even though this page has no fields today.
     const target = event.target as HTMLElement | null;
     if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-    if (isLoading.value || isFinished.value || queue.value.length === 0) return;
-    // A real Enter on a focused button or link presses that. A controller's Enter cannot (it is
-    // synthetic), so there it always means the main action.
-    if (event.key === 'Enter' && event.isTrusted && target?.closest('a, button')) return;
+    if (isLoading.value || queue.value.length === 0) return;
 
-    const action: Record<string, () => void> = {
-        ' ': primaryAction,
-        Spacebar: primaryAction,
-        Enter: primaryAction,
-        ArrowLeft: previous,
-        ArrowRight: next,
-        ArrowUp: again,
-        ArrowDown: skip,
-        r: again,
-        R: again,
-        s: skip,
-        S: skip,
-        // p plays in the word lists too, so a controller's play button works on both pages.
-        p: primaryAction,
-        P: primaryAction,
-        o: openDetails,
-        O: openDetails,
-    };
-
-    const handler = action[event.key];
+    const handler = isFinished.value ? { enter: restart, ' ': restart }[event.key.toLowerCase()] : KEYS[event.key.toLowerCase()];
     if (!handler) return;
+    // A real Enter on a focused button or link presses that, and so does a gamepad's on the one it
+    // has highlighted. Any other Enter means the main action.
+    const chosen = target?.closest<HTMLElement>('a, button');
+    if (event.key === 'Enter' && chosen && (event.isTrusted || chosen.dataset.padFocus !== undefined)) return;
     // Space scrolls the page and the arrows move focus; both would fight the session.
     event.preventDefault();
-    // Holding the key down must not race through the lines or flicker between play and pause.
-    if (event.repeat && handler === primaryAction) return;
+    // Only stepping through the words may be held down; anything else would race or flicker.
+    if (event.repeat && handler !== previous && handler !== next) return;
     handler();
 }
 
@@ -397,6 +450,7 @@ onMounted(async () => {
     } finally {
         isLoading.value = false;
     }
+    if (queue.value.length) await showWord(0);
 });
 
 // Leaving the page must not leave a voice talking in the background.

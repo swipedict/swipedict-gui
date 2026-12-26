@@ -410,7 +410,7 @@
     "leechDetected": "\"{word}\" willst du einfach nicht behalten — öffne es und füge eine Zeichnung, ein Bild oder eine Aufnahme hinzu.",
     "repeatSoon": "\"{word}\" wird bald wiederholt.",
     "rateError": "Fehler beim Bewerten: {error}",
-    "keyboardHint": "Tasten: Leertaste deckt auf, dann „gut“ · ⌫ „nochmal“ · 1–4 bewerten · P anhören · O Details"
+    "reveal": "Aufdecken"
   },
   "learningSummary": {
     "pageTitle": "Lernfortschritt",
@@ -722,24 +722,25 @@
     "done": "Durch. Alle Problemwörter gehört.",
     "restart": "Nochmal von vorne",
     "progress": "{current} von {total}",
-    "previous": "◀ Zurück",
-    "again": "↻ Nochmal",
-    "next": "Vor ▶",
+    "previous": "Voriges",
+    "next": "Nächstes",
     "skip": "Überspringen",
     "skipped": "{count} übersprungen",
-    "skipHint": "Tastatur: Leertaste = Start/Pause, ← → = Wort zurück/vor, ↑ = nochmal, ↓ = überspringen. „Überspringen\" nimmt das Wort für diese Sitzung ganz aus der Liste, „Vor\" behält es.",
-    "role": {
-      "headword": "Wort",
-      "translation": "Übersetzung",
-      "example": "Beispiel",
-      "exampleTranslation": "Beispiel (Übersetzung)"
-    },
+    "skipHint": "„Überspringen“ nimmt das Wort für diese Sitzung aus der Liste, „Nächstes“ behält es.",
     "continue": "Weiter",
     "pauseLabel": "Pause nach jeder Zeile",
     "pauseShort": "Kurz",
     "pauseSeconds": "{seconds} s",
     "pauseKey": "Auf Taste warten",
-    "pauseKeyHint": "Leertaste, Enter, „Weiter“ oder A am Gamepad (PlayStation: ✕) geht zur nächsten Zeile."
+    "pauseKeyHint": "Nach jeder Zeile wartet die App, bis du auf „Weiter“ drückst.",
+    "hearAgain": "Nochmal",
+    "fromTheTop": "Von vorn",
+    "example": "Beispiel",
+    "translation": "Übersetzung",
+    "original": "Original",
+    "play": "Vorlesen",
+    "pause": "Pause",
+    "exampleOf": "Beispiel {current} von {total}"
   },
   "conversation": {
     "pageTitle": "Sprechen üben",
@@ -833,8 +834,7 @@
     "clozeShowTranslation": "Übersetzung zeigen",
     "clozeHideTranslation": "Übersetzung ausblenden",
     "clozeAgain": "Nochmal üben",
-    "clozeBackToStory": "Zurück zur Geschichte",
-    "clozeKeysHint": "Tastatur: 1–4 = Antwort, ↑ ↓ und Enter = auswählen, P = Satz anhören, Entf = weiß ich nicht."
+    "clozeBackToStory": "Zurück zur Geschichte"
   },
   "controller": {
     "gamepadLabel": "Gamepad",
@@ -845,7 +845,7 @@
     "gamepadHint": "Gamepad verbinden und eine Taste drücken – erst dann meldet der Browser es, und oben in der Leiste erscheint ein Symbol. Dieser erste Druck löst nichts aus.",
     "connectedToast": "{name} erkannt",
     "topBarTitle": "{name}: Tastenbelegung",
-    "reviewNote": "In der Wiederholung deckt jede der vier Tasten zuerst die Karte auf, erst dann bewertet sie.",
+    "reviewNote": "In den Übungen steht direkt auf den Knöpfen, welche Taste sie drückt. Select spricht das Wort dort noch einmal.",
     "tryOut": "Zum Ausprobieren: Gedrückte Tasten leuchten hier auf. L, Select oder Start schließt.",
     "letter": {
       "move": "Steuerkreuz",
@@ -871,13 +871,13 @@
     },
     "action": {
       "move": "Karte wählen, auf anderen Seiten Knöpfe und Links",
-      "a": "Wort behalten, Auswahl drücken (Wiederholung: „gut“)",
-      "b": "Wort ignorieren (Wiederholung: „nochmal“)",
-      "x": "Aussprache abspielen (Wiederholung: „leicht“)",
-      "y": "Details öffnen (Wiederholung: „schwer“)",
+      "a": "Wort behalten oder Auswahl drücken",
+      "b": "Wort ignorieren",
+      "x": "Aussprache abspielen",
+      "y": "Details öffnen",
       "r": "Hinein: Details des Wortes oder gewählten Link öffnen",
       "l": "Zurück, eine Seite nach außen",
-      "select": "Schließen, Auswahl aufheben (Wiederholung: Aussprache)",
+      "select": "Schließen, Auswahl aufheben",
       "start": "Diese Übersicht"
     }
   },
@@ -942,7 +942,6 @@
     "missedTitle": "Diese Wörter kommen bald wieder dran:",
     "playWord": "Wort anhören",
     "nextRound": "Nächste Runde",
-    "keysHint": "Tastatur: 1–4 = Antwort, ↑ ↓ und Enter = auswählen, P = nochmal anhören, Entf = weiß ich nicht.",
     "srsHint": "Falsche Antworten holen das Wort bald in die Wiederholung zurück. Richtige zählen als Wiederholung, wenn das Wort heute fällig ist."
   }
 }

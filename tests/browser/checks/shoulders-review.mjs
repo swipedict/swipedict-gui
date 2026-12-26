@@ -50,9 +50,9 @@ export default async function (page, check) {
 
   await page.open('/listening-quiz/ms-de-ro');
   const question = () => number(/Frage (\d+)/);
-  await page.press('b', { settle: 500 });
+  await page.press('down', { settle: 500 });
   await page.press('a', { settle: 700 });
-  await page.press('b', { settle: 500 });
+  await page.press('down', { settle: 500 });
   const solution = await page.run(() => document.querySelector('.text-3xl').innerText);
   check('quiz: R opens the details', (await page.pressUntilPath('r', '/detail')).startsWith('/detail/ms-de-ro/'));
   check('of the word asked for', (await page.text()).includes(solution));
