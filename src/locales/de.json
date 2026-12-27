@@ -894,8 +894,18 @@
       "r2": "Aussprache abspielen, deine eigene Aufnahme zuerst",
       "l2": "Deine Zeichnung oder dein Bild zum Wort zeigen",
       "select": "In den Übungen nochmal hören, sonst schließen oder Auswahl aufheben",
-      "start": "Diese Übersicht"
+      "start": "Diese Übersicht; in Hörübungen gedrückt halten: Taschenmodus"
     }
+  },
+  "pocketMode": {
+    "title": "Taschenmodus",
+    "hold": "halten",
+    "onlyPad": "Nur das Gamepad wirkt, Berührungen nicht.",
+    "noTouch": "Berührungen wirken nicht.",
+    "slide": "Zum Beenden schieben",
+    "orHold": "oder {button} gedrückt halten",
+    "end": "Taschenmodus beenden",
+    "padGone": "Gamepad getrennt"
   },
   "setup": {
     "stepOf": "Schritt {current} von {total}",

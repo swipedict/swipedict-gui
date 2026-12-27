@@ -152,6 +152,19 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key, windowsVirtualKeyCode });
       await settled(settle);
     },
+    /** A finger on the screen, unlike clickText(), which reaches a button even under something else. */
+    async swipe(from, to, steps = 8) {
+      const at = i => [{ x: from[0] + (to[0] - from[0]) * i / steps, y: from[1] + (to[1] - from[1]) * i / steps }];
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let i = 1; i <= steps; i++) await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await settled(150);
+    },
+    async tap(x, y) {
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await settled(60);
+    },
     hold: async (button, down) => { await run((...args) => window.__pad.hold(...args), button, down); await frames(); },
     /** One press; `settle` is the time the app gets to react. */
     async press(button, { ms = 0, settle = 250 } = {}) {

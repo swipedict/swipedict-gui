@@ -894,8 +894,18 @@
       "r2": "Play the pronunciation, your own recording first",
       "l2": "Show your drawing or picture of the word",
       "select": "Hear it again when practising, otherwise close or clear the selection",
-      "start": "This overview"
+      "start": "This overview; held in exercises by ear: pocket mode"
     }
+  },
+  "pocketMode": {
+    "title": "Pocket mode",
+    "hold": "hold",
+    "onlyPad": "Only the gamepad works, touches do not.",
+    "noTouch": "Touches do nothing.",
+    "slide": "Slide to end",
+    "orHold": "or hold {button}",
+    "end": "End pocket mode",
+    "padGone": "Gamepad disconnected"
   },
   "setup": {
     "stepOf": "Step {current} of {total}",

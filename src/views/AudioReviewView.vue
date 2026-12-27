@@ -92,6 +92,8 @@
         </div>
       </div>
 
+      <div class="text-center empty:hidden"><PocketModeButton :without-pad="!stepsByKey" /></div>
+
       <p class="text-xs text-center text-gray-500 dark:text-slate-400 max-w-md mx-auto">{{ $t('audioReview.skipHint') }}</p>
     </div>
   </PageWrapper>
@@ -109,13 +111,16 @@ import { hardestFirst, isStrugglingCard } from '@/services/srsCards';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { usePageKeys } from '@/composables/usePageKeys';
-import { useScreenAwake } from '@/composables/useScreenAwake';
+import { usePocketExercise } from '@/composables/usePocketExercise';
 import { createClipPlayer, spokenWord, withExamples, type WordAudioItem } from '@/services/audioReviewService';
 import { lineAfter, linesToRead, type Clip, type Line } from '@/services/spokenLines';
 import { EXAMPLE_OPTIONS, PAUSE_OPTIONS, loadListeningSettings, saveListeningSettings, type ListeningSettings } from '@/services/listeningSettings';
+import { announce } from '@/services/announce';
 import { heldControls } from '@/services/gamepadService';
+import { isPocketModeOn } from '@/services/pocketMode';
 import type { PadControl } from '@/services/controllerLayout';
 import KeyHint from '@/components/KeyHint.vue';
+import PocketModeButton from '@/components/PocketModeButton.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 
@@ -279,6 +284,7 @@ async function runFrom(index: number, fromLine = 0) {
 
     isRunning.value = false;
     isFinished.value = true;
+    if (isPocketModeOn.value) announce(t('audioReview.done'));
 }
 
 /** Says one line because it was asked for. Reading stops there and goes on with the line after it. */
@@ -449,7 +455,11 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 usePageKeys(onKeydown);
-useScreenAwake(() => queue.value.length > 0 && !isFinished.value);
+usePocketExercise({
+    isActive: () => queue.value.length > 0 && !isFinished.value,
+    runsByItself: () => isRunning.value && !stepsByKey.value,
+    onPocketed: () => { if (!isRunning.value) runFrom(cursor.value, nextLine); },
+});
 
 onMounted(async () => {
     try {

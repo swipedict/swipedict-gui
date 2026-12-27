@@ -54,6 +54,7 @@
       <RatingButtons v-else :disabled="isRating" @rate="rate" />
 
       <p class="text-xs text-gray-500 dark:text-slate-400 text-center">{{ $t('practice.countsHint') }}</p>
+      <div class="text-center empty:hidden"><PocketModeButton /></div>
     </div>
   </AppDialog>
 </template>
@@ -64,6 +65,7 @@ import { SpeakerWaveIcon } from '@heroicons/vue/24/outline';
 import AppDialog from '@/components/AppDialog.vue';
 import KeyHint from '@/components/KeyHint.vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
+import PocketModeButton from '@/components/PocketModeButton.vue';
 import RatingButtons from '@/components/RatingButtons.vue';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';

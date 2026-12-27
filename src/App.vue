@@ -34,6 +34,7 @@
      </transition>
 
       <ControllerHelp />
+      <PocketMode />
 
       <transition name="slide-up">
          <div
@@ -63,6 +64,7 @@ import { goBack } from '@/utils/goBack';
 import { useI18n } from 'vue-i18n';
 import TopBar from '@/components/TopBar.vue';
 import ControllerHelp from '@/components/ControllerHelp.vue';
+import PocketMode from '@/components/PocketMode.vue';
 import emitter from '@/services/emitter';
 import { startGamepadSupport, gamepadName } from '@/services/gamepadService';
 import { followInputMode } from '@/services/inputMode';

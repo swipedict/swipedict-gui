@@ -1,18 +1,12 @@
 import { computed, onMounted, onUnmounted, watch } from 'vue';
 import { usePageShown } from '@/composables/usePageShown';
-import { inputMode } from '@/services/inputMode';
 
-/**
- * Keeps the screen on while an exercise is done with a gamepad. Nobody touches the phone then, and
- * once its screen goes off the browser reports no more buttons.
- *
- * It ends by itself: a gamepad left alone switches off, and the screen follows.
- */
-export function useScreenAwake(isWanted: () => boolean = () => true) {
+/** Keeps the screen on while the page is shown and wants it. */
+export function useScreenAwake(isWanted: () => boolean) {
     if (!('wakeLock' in navigator)) return;
 
     const isShown = usePageShown();
-    const isNeeded = computed(() => isShown.value && inputMode.value === 'gamepad' && isWanted());
+    const isNeeded = computed(() => isShown.value && isWanted());
     let lock: WakeLockSentinel | null = null;
     let isAsking = false;
 

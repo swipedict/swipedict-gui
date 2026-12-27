@@ -29,6 +29,7 @@
                 {{ $t('srsFastReview.remainingCardsOfInitial', { count: displayedCardsSrs.length, initialCount: initialCardCount }) }}
                 <span v-if="newCardsShownInSession > 0"> | {{ $t('srsFastReview.newCardsInSession', { count: newCardsShownInSession }) }}</span>
                 </p>
+                <div class="mt-1.5 text-center empty:hidden"><PocketModeButton /></div>
             </div>
         </template>
         <template #empty-actions>
@@ -65,6 +66,7 @@ import { usePageKeys } from '@/composables/usePageKeys';
 import { inputMode } from '@/services/inputMode';
 import { isRevealKey, ratingForKey } from '@/services/padRatings';
 import BackButton from '@/components/BackButton.vue';
+import PocketModeButton from '@/components/PocketModeButton.vue';
 import type { WordEntry, SrsRating, SrsData } from '@/types';
 import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload } from '@/types/interactiveCard';
 import emitter from '@/services/emitter';

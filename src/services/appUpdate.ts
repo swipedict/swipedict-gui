@@ -5,9 +5,12 @@
  * itself, but only once the browser looks for one — and an installed PWA that comes back from
  * the background never navigates, so it could keep running old JavaScript for days. So this
  * also asks on every return to the foreground and once an hour. When the new worker takes
- * over, the plugin reloads the page, and the new code runs.
+ * over, the page is reloaded, and the new code runs. Not in the pocket: that would end the exercise
+ * and let touches through.
  */
+import { watch } from 'vue';
 import { registerSW } from 'virtual:pwa-register';
+import { isPocketModeOn } from './pocketMode';
 
 /** The version of the code running right now (cicd.json on the server may already be newer). */
 export const RUNNING_VERSION = __APP_VERSION__;
@@ -18,6 +21,10 @@ export function startAppUpdates(): void {
     if (!('serviceWorker' in navigator)) return;
     registerSW({
         immediate: true,
+        onNeedReload() {
+            if (isPocketModeOn.value) watch(isPocketModeOn, () => window.location.reload(), { once: true });
+            else window.location.reload();
+        },
         onRegisteredSW(_url, registration) {
             if (!registration) return;
             const check = () => { if (navigator.onLine) registration.update().catch(() => { /* offline or server busy: next time */ }); };

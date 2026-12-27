@@ -8,7 +8,8 @@
  *     R2 (RT)            → p (play)           L2 (LT)           → h (the learner's drawing or picture)
  *     A (bottom on Xbox) → Enter (keep)       B (right on Xbox) → Delete (ignore)
  *     X (left on Xbox)   → p (play)           Y (top on Xbox)   → o (open details)
- *     Select             → Escape             Start             → what the buttons do
+ *     Select             → Escape             Start             → what the buttons do;
+ *                                                                 held: pocket mode (pocketMode.ts)
  *
  * Letters, Select and directions arrive as "PadA", "PadSelect", "PadUp" … first, for pages that
  * need them for something else: the review rates with the four letters, the quizzes answer with
@@ -25,9 +26,12 @@ import { sendKey, createDirectionRepeater } from './controllerKeys';
 import { DIRECTIONS, hasNintendoLetters, lettersByPosition, readButtons, readDirection, readableGamepadName, type PadButton, type PadControl } from './controllerLayout';
 import { moveHighlight, openDialog, pressHighlighted } from './controllerFocus';
 import { gamepadGone, gamepadUsed } from './inputMode';
+import { canUsePocketMode, isPocketModeOn, togglePocketMode } from './pocketMode';
 
 /** Browsers do not always announce a gamepad that comes back after sleeping or being out of range. */
 const LOOK_FOR_PAD_MS = 5000;
+/** Holding Start this long is not a press any more. */
+const HOLD_MS = 800;
 
 export const isGamepadSupported = typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
 /** Name of the gamepad in use; null until the browser reports one. */
@@ -43,7 +47,7 @@ export const isControllerHelpOpen = ref(false);
 
 const isAndroid = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 const previousButtons = new Map<number, Set<PadButton>>();
-const direction = createDirectionRepeater((key, isRepeat) => sendButton(DIRECTIONS[key], key, () => moveHighlight(key), isRepeat));
+const direction = createDirectionRepeater((key, isRepeat) => sendButton(DIRECTIONS[key], key, ifSeen(() => moveHighlight(key)), isRepeat));
 let leavePage: () => void = () => {};
 let frame: number | null = null;
 let started = false;
@@ -54,8 +58,13 @@ function sendButton(button: PadControl, usualKey: string, fallback?: () => boole
     sendKey(name, () => { sendKey(usualKey, fallback, repeat); return true; }, repeat);
 }
 
-const ACTIONS: Record<PadButton, () => void> = {
-    a: () => sendButton('a', 'Enter', () => pressHighlighted() || moveHighlight('ArrowDown')),
+/** Links and buttons cannot be chosen blindly: with the phone in the pocket only the exercise gets keys. */
+function ifSeen(action: () => boolean): () => boolean {
+    return () => isPocketModeOn.value || action();
+}
+
+const ACTIONS: Record<Exclude<PadButton, 'start'>, () => void> = {
+    a: () => sendButton('a', 'Enter', ifSeen(() => pressHighlighted() || moveHighlight('ArrowDown'))),
     b: () => sendButton('b', 'Delete'),
     x: () => sendButton('x', 'p'),
     y: () => sendButton('y', 'o'),
@@ -63,14 +72,34 @@ const ACTIONS: Record<PadButton, () => void> = {
     l: () => { if (openDialog()) sendKey('Escape'); else leavePage(); },
     r2: () => sendKey('p'),
     l2: () => sendKey('h'),
-    select: () => sendKey('PadSelect', () => { sendKey('Escape'); return true; }),
-    start: () => { isControllerHelpOpen.value = true; },
+    select: () => sendKey('PadSelect', ifSeen(() => { sendKey('Escape'); return true; })),
 };
-const CLOSES_HELP: ReadonlySet<PadButton> = new Set(['l', 'select', 'start']);
+const CLOSES_HELP: ReadonlySet<PadButton> = new Set(['l', 'select']);
+/** They open or close pages and pictures. */
+const NEEDS_EYES: ReadonlySet<PadButton> = new Set(['l', 'r', 'l2']);
+
+/** In the pocket with the exercise over: the page or list underneath must not get its buttons. */
+const isLocked = computed(() => isPocketModeOn.value && !canUsePocketMode.value);
 
 function press(button: PadButton) {
+    if (button === 'start' || isLocked.value || (isPocketModeOn.value && NEEDS_EYES.has(button))) return;
     if (!isControllerHelpOpen.value) ACTIONS[button]();
     else if (CLOSES_HELP.has(button)) isControllerHelpOpen.value = false;
+}
+
+let startHeldSince: number | null = null;
+/** Start acts when it is let go, because it might be held. */
+function followStart(isHeld: boolean, isPressed: boolean) {
+    if (isPressed) startHeldSince = performance.now();
+    if (startHeldSince === null) return;
+    if (!isHeld) {
+        startHeldSince = null;
+        if (!isPocketModeOn.value) isControllerHelpOpen.value = !isControllerHelpOpen.value;
+    } else if (performance.now() - startHeldSince >= HOLD_MS && (isPocketModeOn.value || canUsePocketMode.value)) {
+        startHeldSince = null;
+        isControllerHelpOpen.value = false;
+        togglePocketMode();
+    }
 }
 
 function showHeld(controls: Set<PadControl>) {
@@ -85,6 +114,7 @@ function poll() {
     if (pads.length === 0) {
         direction.stop();
         previousButtons.clear();
+        startHeldSince = null;
         showHeld(new Set());
         gamepadName.value = null;
         gamepadGone();
@@ -110,9 +140,10 @@ function poll() {
     if (heldDirection) held.add('move').add(DIRECTIONS[heldDirection]);
     if (isNew || held.size) gamepadUsed();
     showHeld(held);
-    direction.hold(isControllerHelpOpen.value ? null : heldDirection);
+    direction.hold(isControllerHelpOpen.value || isLocked.value ? null : heldDirection);
     // Last, so that a handler that throws cannot stop the polling.
     frame = requestAnimationFrame(poll);
+    followStart(held.has('start'), newlyPressed.includes('start'));
     newlyPressed.forEach(press);
 }
 

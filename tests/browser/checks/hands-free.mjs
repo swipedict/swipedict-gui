@@ -89,10 +89,10 @@ export default async function (page, check) {
   await sleep(1500); // until it has been said
   await page.press('select', { settle: 500 });
   check('hard words: asked in German; Select repeats and does not close', [await said(), await progress()], [['de practice', 'de practice'], '1 von 3']);
-  check('the buttons show how', await buttons(), ['L', 'Nochmal hören −', 'Antwort zeigen A']);
+  check('the buttons show how', await buttons(), ['L', 'Nochmal hören −', 'Antwort zeigen A', 'Taschenmodus + halten']);
   check('the screen stays on there, too', await locks(), 1);
   await page.press('y', { settle: 400 });
-  check('any letter reveals', [await said(), await buttons()], [['ro practice'], ['L', 'Nochmal hören −', 'Nochmal Y', 'Schwer X', 'Gut B', 'Leicht A']]);
+  check('any letter reveals', [await said(), await buttons()], [['ro practice'], ['L', 'Nochmal hören −', 'Nochmal Y', 'Schwer X', 'Gut B', 'Leicht A', 'Taschenmodus + halten']]);
   await page.press('y', { settle: 500 });
   check('a word not known comes back at the end', [await progress(), await said()], ['2 von 4', ['de practice']]);
   await page.press('start');
