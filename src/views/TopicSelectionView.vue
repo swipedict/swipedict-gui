@@ -23,7 +23,7 @@
 
     <!-- Loading -->
     <div v-if="store.isLoadingIndex || isLoadingDueCount" class="flex flex-col items-center justify-center py-10 text-slate-400">
-        <span class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary-500 mb-3"></span>
+        <LoadingSpinner class="h-8 w-8 text-primary-500 mb-3" />
         {{ $t('topicSelection.loadingIndexAndSrs') }}
     </div>
 
@@ -164,6 +164,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, watch, computed } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRouter } from 'vue-router';

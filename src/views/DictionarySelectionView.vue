@@ -16,7 +16,7 @@
     </PageHeader>
 
     <div v-if="appStore.isLoadingGlobalIndex && !appStore.globalIndexLoaded" class="text-gray-500 p-4 my-4">
-      <span class="inline-block animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500 mr-2"></span>
+      <LoadingSpinner class="h-6 w-6 text-blue-500 mr-2" />
       {{ $t('dictionarySelection.loading') }}
     </div>
 
@@ -136,6 +136,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowPathIcon, SpeakerWaveIcon } from '@heroicons/vue/24/outline';
 import { useRouter, RouterLink } from 'vue-router';

@@ -7,7 +7,7 @@
 
     <!-- Loading Indicator -->
     <div v-if="isLoadingMore" class="text-center text-gray-500 py-4">
-      <span class="inline-block animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-blue-500 mr-1"></span>
+      <LoadingSpinner class="h-5 w-5 text-blue-500 mr-1" />
       {{ loadingText }}
     </div>
 
@@ -36,6 +36,7 @@
 
 <script setup lang="ts" generic="T extends { id: string | number }">
 import { ref, onMounted, onUnmounted, watch, nextTick, computed, useTemplateRef } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 
 const {
   items,

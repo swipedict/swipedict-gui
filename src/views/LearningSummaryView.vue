@@ -16,7 +16,7 @@
 
         <!-- Loading State -->
         <div v-if="isLoading" class="text-center text-gray-500 p-10">
-             <span class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500 mr-2"></span>
+             <LoadingSpinner class="h-8 w-8 text-blue-500 mr-2" />
               {{ $t('learningSummary.loadingStatistics') }}
         </div>
         <!-- Error State -->
@@ -189,6 +189,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
 import { useAppStore } from '@/stores/appStore';
@@ -205,7 +206,7 @@ import { pickPracticeWords } from '@/services/ai/practiceTextUtils';
 import { buildStoryMailto, listSavedStories } from '@/services/storyService';
 import { useI18n } from 'vue-i18n';
 import { MATURE_INTERVAL_DAYS, LEECH_THRESHOLD } from '@/services/srsConstants';
-import { isStrugglingCard } from '@/services/srsService'; // <-- MODIFIED: Import constant
+import { hardestFirst, isStrugglingCard } from '@/services/srsCards';
 
 import { Bar, Pie } from 'vue-chartjs';
 import {
@@ -252,7 +253,7 @@ function collectStoryWords(): string[] {
     const entriesById = new Map(dictionaryStore.masterList.map(entry => [entry.id, entry]));
     const candidates = allSrsDataForDict.value
         .filter(isStrugglingCard)
-        .sort((a, b) => (b.lapses - a.lapses) || (a.easeFactor - b.easeFactor))
+        .sort(hardestFirst)
         .map(card => entriesById.get(card.wordId))
         // A card can outlive its index entry; drop those rather than mail a raw wordId.
         .filter((entry): entry is WordEntry => !!entry?.target?.headword)

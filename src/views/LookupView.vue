@@ -21,7 +21,7 @@
 
         <!-- Loading dictionary index -->
         <div v-if="dictionaryStore.isLoadingIndex" class="text-sm text-gray-500 dark:text-slate-400 italic text-center py-6">
-            <span class="inline-block animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500 mr-2 mb-1"></span>
+            <LoadingSpinner class="h-6 w-6 text-blue-500 mr-2 mb-1" />
             <br>{{ $t('lookup.loadingIndex') }}
         </div>
 
@@ -77,7 +77,7 @@
                 ></textarea>
                 <button
                     type="button"
-                    class="w-full py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors"
+                    class="btn-primary w-full"
                     @click="captureCurrentTerm"
                 >
                     {{ $t('lookup.captureButton', { term: trimmedQuery }) }}
@@ -123,7 +123,7 @@
             </button>
 
             <p v-if="isAiLoading" class="text-center text-sm text-gray-500 dark:text-slate-400 py-3">
-                <span class="inline-block animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-primary-500 mr-2 align-middle"></span>
+                <LoadingSpinner class="h-4 w-4 text-primary-500 mr-2" />
                 {{ $t('lookup.aiLoading') }}
             </p>
 
@@ -166,6 +166,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, useTemplateRef } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useDictionaryStore } from '@/stores/dictionaryStore';

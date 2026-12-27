@@ -3,7 +3,7 @@
     <PageHeader :title="$t('userProfile.title')" :back-to="{ name: 'welcome' }" />
 
        <div v-if="appStore.isLoadingUserInfo" class="text-center text-gray-500 dark:text-slate-400 p-6">
-         <span class="inline-block animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500 mr-2"></span>
+         <LoadingSpinner class="h-6 w-6 text-blue-500 mr-2" />
          {{ $t('general.loading') }} Profil...
        </div>
        
@@ -59,6 +59,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRouter } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';

@@ -3,7 +3,7 @@
     <PageHeader :title="$t('userSettings.title')" :back-to="{ name: 'profile' }" :back-label="$t('userSettings.profileLink')" />
 
      <div v-if="settingsStore.isLoading && !areSettingsLoadedOnce" class="text-center text-gray-500 dark:text-slate-400 p-10">
-        <span class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500 mr-2"></span>
+        <LoadingSpinner class="h-8 w-8 text-blue-500 mr-2" />
         {{ $t('userSettings.loading') }}
      </div>
 
@@ -32,6 +32,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { RouterLink } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';

@@ -7,7 +7,7 @@
     />
 
     <div v-if="isLoading" class="text-center text-gray-500 p-10">
-      <span class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-sky-500"></span>
+      <LoadingSpinner class="h-8 w-8 text-sky-500" />
     </div>
 
     <p v-else-if="round.length === 0" class="text-center text-gray-500 dark:text-slate-400 p-10">
@@ -40,7 +40,7 @@
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
-        <button @click="startRound" class="px-5 py-2.5 bg-sky-600 text-white rounded-lg shadow hover:bg-sky-700 text-sm font-semibold">
+        <button @click="startRound" class="btn-primary">
           {{ $t('listeningQuiz.nextRound') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" />
         </button>
         <RouterLink
@@ -108,7 +108,7 @@
           <button
             type="button"
             @click="next"
-            class="px-6 py-2.5 bg-sky-600 text-white rounded-lg shadow hover:bg-sky-700 text-sm font-semibold"
+            class="btn-primary"
           >{{ $t('quiz.next') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" /></button>
         </template>
       </div>
@@ -120,9 +120,11 @@
 
 <script setup lang="ts">
 import { computed, onDeactivated, onMounted, onUnmounted, ref } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { db } from '@/services/db';
-import * as srsService from '@/services/srsService';
+import { isStrugglingCard } from '@/services/srsCards';
+import { answerCard } from '@/services/srsService';
 import emitter from '@/services/emitter';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
@@ -204,7 +206,7 @@ async function startRound() {
     .filter(card => entriesById.has(card.wordId));
   if (cards.length && cards.every(card => asked.has(card.wordId))) asked.clear();
 
-  const picked = pickRoundCards(cards, { isStruggling: srsService.isStrugglingCard, asked, now: Date.now() });
+  const picked = pickRoundCards(cards, { isStruggling: isStrugglingCard, asked, now: Date.now() });
   picked.forEach(card => asked.add(card.wordId));
   round.value = picked.map(card => {
     const wordEntry = entriesById.get(card.wordId)!;
@@ -255,7 +257,7 @@ async function record(card: SrsData, correct: boolean) {
   const rating = ratingForAnswer(card, correct, Date.now());
   if (!rating) return;
   try {
-    await srsService.answerCard(props.dictionaryPath, card.wordId, rating);
+    await answerCard(props.dictionaryPath, card.wordId, rating);
   } catch (error: any) {
     emitter.emit('show-notification', { message: error?.message ?? 'Rating failed', type: 'error' });
   }

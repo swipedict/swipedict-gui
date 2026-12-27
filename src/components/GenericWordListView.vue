@@ -1,7 +1,7 @@
 <template>
   <div ref="rootRef" class="w-full h-full flex flex-col items-center overflow-hidden relative">
     <!-- Slot for custom header/filter controls provided by the parent -->
-    <slot name="header"></slot>
+    <div ref="headerRef" class="contents"><slot name="header"></slot></div>
 
     <!-- SKELETON LOADER STATE -->
     <div v-if="isLoadingInitial" class="flex-grow w-full overflow-hidden p-4">
@@ -79,6 +79,7 @@
 <script setup lang="ts" generic="T extends WordEntry">
 import { ref, reactive, computed } from 'vue';
 import { usePageKeys } from '@/composables/usePageKeys';
+import { clearHighlight, highlighted, moveHighlightWithin } from '@/services/controllerFocus';
 import type { FaceTypeKey } from '@/types';
 import ManagedWordCard from '@/components/ManagedWordCard.vue';
 import InfiniteScroll from '@/components/InfiniteScroll.vue';
@@ -204,6 +205,7 @@ const keyboardFocusedId = ref<string | null>(null);
 // rather than the element id because listKeyPrefixForScroll embeds a
 // Math.random() suffix that changes whenever that computed re-evaluates.
 const rootRef = ref<HTMLElement | null>(null);
+const headerRef = ref<HTMLElement | null>(null);
 
 function navigableEls(): HTMLLIElement[] {
   const scope: ParentNode = rootRef.value ?? document;
@@ -271,11 +273,31 @@ function showNextHint() {
   if (keyboardFocusedId.value) managedCardRefs[keyboardFocusedId.value]?.showNextHint();
 }
 
+/**
+ * For gamepads, which have no Tab: "up" from the first card leads to the search and the buttons above
+ * the list, "down" from there back to the cards. True while the header has the keys: what this
+ * does not use moves the highlight or presses it (controllerFocus.ts).
+ */
+function isInHeader(e: KeyboardEvent): boolean {
+  if (e.isTrusted) return false;
+  const chosen = highlighted();
+  if (chosen && headerRef.value?.contains(chosen)) {
+    if (e.key === 'ArrowDown' && navigableEls().length) {
+      if (!moveHighlightWithin(headerRef.value, e.key)) focusFirstCard();
+      e.preventDefault();
+    }
+    return true;
+  }
+  // The review has no use for its header: L leaves it.
+  if (e.key !== 'ArrowUp' || !keyboardActions || !keyboardFocusedId.value || keyboardFocusedId.value !== navigableIds()[0]) return false;
+  keyboardFocusedId.value = null;
+  return true;
+}
+
 function handleGlobalKeydown(e: KeyboardEvent) {
   if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (isInHeader(e)) return;
   if (isTypingTarget(e.target)) return;
-  // Let an open drawer or modal keep the keyboard to itself.
-  if (document.querySelector('[role="dialog"]')) return;
   // Nothing to move through: leave the keys to a gamepad's highlight, which reaches the buttons.
   if (e.key !== 'Escape' && !navigableEls().length) return;
 
@@ -301,6 +323,7 @@ usePageKeys(handleGlobalKeydown);
 
 /** Highlight the first card, e.g. after leaving the search field with Enter. */
 function focusFirstCard() {
+  clearHighlight();
   keyboardFocusedId.value = null;
   moveKeyboardFocus(0);
 }
@@ -309,6 +332,7 @@ defineExpose({
   scrollToTop,
   focusFirstCard,
   getManagedCardRef: (id: string) => managedCardRefs[id],
+  focusedId: keyboardFocusedId,
   /** For views with keys of their own (SRS review): the highlighted card, highlighting the first if none is. */
   ensureKeyboardFocus: (): string | null => {
     if (!keyboardFocusedId.value) moveKeyboardFocus(0);

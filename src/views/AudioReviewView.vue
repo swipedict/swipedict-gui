@@ -7,7 +7,7 @@
     />
 
     <div v-if="isLoading" class="text-center text-gray-500 p-10">
-      <span class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></span>
+      <LoadingSpinner class="h-8 w-8 text-blue-500" />
     </div>
 
     <p v-else-if="queue.length === 0" class="text-center text-gray-500 dark:text-slate-400 p-10">
@@ -16,7 +16,7 @@
 
     <div v-else-if="isFinished" class="text-center space-y-4 p-10">
       <p class="text-lg font-semibold text-green-700 dark:text-green-400">{{ $t('audioReview.done') }}</p>
-      <button @click="restart" class="px-5 py-2.5 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 text-sm font-semibold">
+      <button @click="restart" class="btn-primary">
         {{ $t('audioReview.restart') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" />
       </button>
     </div>
@@ -99,15 +99,17 @@
 
 <script setup lang="ts">
 import { ref, computed, reactive, onActivated, onDeactivated, onMounted, onUnmounted, watch, type Component } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { PauseIcon, PlayIcon } from '@heroicons/vue/24/solid';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { db } from '@/services/db';
-import { isStrugglingCard } from '@/services/srsService';
+import { hardestFirst, isStrugglingCard } from '@/services/srsCards';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { usePageKeys } from '@/composables/usePageKeys';
+import { useScreenAwake } from '@/composables/useScreenAwake';
 import { createClipPlayer, spokenWord, withExamples, type WordAudioItem } from '@/services/audioReviewService';
 import { lineAfter, linesToRead, type Clip, type Line } from '@/services/spokenLines';
 import { EXAMPLE_OPTIONS, PAUSE_OPTIONS, loadListeningSettings, saveListeningSettings, type ListeningSettings } from '@/services/listeningSettings';
@@ -447,6 +449,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 usePageKeys(onKeydown);
+useScreenAwake(() => queue.value.length > 0 && !isFinished.value);
 
 onMounted(async () => {
     try {
@@ -455,9 +458,7 @@ onMounted(async () => {
         const cards = await db.srsData.where('dictionaryPath').equals(props.dictionaryPath).toArray();
         queue.value = cards
             .filter(isStrugglingCard)
-            // Hardest first: most lapses, then lowest ease as the tiebreak — the same order the
-            // practice queue uses, so both modes agree on what "worst" means.
-            .sort((a, b) => (b.lapses - a.lapses) || (a.easeFactor - b.easeFactor))
+            .sort(hardestFirst)
             .map(card => card.wordId);
     } finally {
         isLoading.value = false;

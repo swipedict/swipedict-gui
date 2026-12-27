@@ -2,12 +2,7 @@
   <PageWrapper size="lg">
     <!-- Header / Nav -->
     <div class="flex items-center justify-between mb-6">
-       <button @click="goBack" class="page-back-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4">
-             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-          {{ t('general.back') }} <KeyHint pad="l" />
-       </button>
+       <BackButton @click="goBack" />
     </div>
 
     <!-- Main Content Card -->
@@ -154,7 +149,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import KeyHint from '@/components/KeyHint.vue';
+import BackButton from '@/components/BackButton.vue';
 import VersionInfo from '@/components/VersionInfo.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import { 

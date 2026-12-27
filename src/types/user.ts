@@ -75,6 +75,8 @@ export interface StateExportManifest {
     appSettings?: AppSettings;
     userProgress: { [dictionaryPath: string]: UserProgressMap };
     srsData: import('./srs').SrsData[];
+    /** Since 2026-12-27; older backups lack it. */
+    reviewLog?: import('./srs').ReviewLogEntry[];
     allMedia?: import('./components').WordMediaData[];
     mediaManifest: Array<Partial<import('./components').WordMediaData>>;
     capturedWords?: CapturedWord[];

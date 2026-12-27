@@ -310,7 +310,6 @@
   },
   "filterDrawer": {
     "title": "Filter Dictionary",
-    "close": "Close Filters",
     "status": "Status",
     "srsStatus": "SRS Learning Status",
     "otherTags": "Other Tags",
@@ -329,13 +328,14 @@
   },
   "imageEditor": {
     "title": "Crop & Adjust Image",
-    "rotate": "Rotate 90°"
+    "rotate": "Rotate"
   },
   "srs": {
     "again": "Again",
     "hard": "Hard",
     "good": "Good",
-    "easy": "Easy"
+    "easy": "Easy",
+    "hearAgain": "Hear it again"
   },
   "feedbackEditor": {
     "title": "Propose Correction for: {term}",
@@ -569,7 +569,7 @@
     "loadingStatistics": "Loading learning statistics...",
     "errorLoadingStatistics": "Error loading statistics: {error}",
     "noSrsDataMessage": "No SRS data found for this dictionary. Add words via the 'Keep' status and review them in Fast Review.",
-    "goToTopics": "To Topic Selection",
+    "goToTopics": "Topics",
     "dueToday": "Due Today",
     "newCards": "New Cards",
     "learningCards": "Learning",
@@ -602,7 +602,15 @@
     "nextReview": "Next Review:",
     "interval": "Interval:",
     "intervalUnit": "{count} day | {count} days",
-    "easeFactor": "Ease Factor:",
+    "underOneDay": "less than a day",
+    "states": {
+      "new": "New",
+      "learning": "Being learned",
+      "review": "Learned",
+      "lapsed": "Forgotten, being learned again"
+    },
+    "recall": "Still known today:",
+    "recallPercent": "with a probability of about {percent}%",
     "lapses": "Lapses:",
     "lastReview": "Last Review:",
     "resetSrs": "Reset SRS for this word",
@@ -707,10 +715,6 @@
     "title": "Practice hard words",
     "empty": "Nothing to practise — no words are giving you trouble right now.",
     "reveal": "Show answer",
-    "again": "Again",
-    "hard": "Hard",
-    "good": "Good",
-    "easy": "Easy",
     "progress": "{current} of {total}",
     "lapses": "{count}x forgotten",
     "countsHint": "Your answer updates the normal review schedule.",
@@ -889,7 +893,7 @@
       "l": "Back, one page out",
       "r2": "Play the pronunciation, your own recording first",
       "l2": "Show your drawing or picture of the word",
-      "select": "Close, clear the selection",
+      "select": "Hear it again when practising, otherwise close or clear the selection",
       "start": "This overview"
     }
   },

@@ -23,6 +23,7 @@
     "jszip": "^3.10.2",
     "mitt": "^3.0.1",
     "pinia": "^4.1.1",
+    "ts-fsrs": "^6.0.1",
     "vue": "^3.5.48",
     "vue-advanced-cropper": "^2.8.9",
     "vue-chartjs": "^5.3.7",

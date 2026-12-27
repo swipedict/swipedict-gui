@@ -2,7 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type {
     GlobalIndex, CachedGlobalIndex, CachedDictionaryIndexTimestamp,
     UserProgressMap, WordMediaData, UserInfo, AppSettings, CachedAppSettings,
-    SrsData, ImageThumbnail, DictionaryIndexContent, CapturedWord
+    SrsData, ReviewLogEntry, ImageThumbnail, DictionaryIndexContent, CapturedWord
 } from '@/types';
 import { clearAudioCache } from '@/composables/useAudioPlayer';
 
@@ -59,6 +59,7 @@ export class SwipeDictDexie extends Dexie {
   userSettings!: Table<CachedAppSettings, 'user'>;
   userInfo!: Table<UserInfo & { id: 'currentUser' }, 'currentUser'>;
   srsData!: Table<SrsData, string>; 
+  reviewLog!: Table<ReviewLogEntry, [string, number]>;
   introducedToday!: Table<{ wordId: string; dateIntroduced: string; dictionaryPath: string }, string>;
   imageThumbnails!: Table<ImageThumbnail, string>;
   cachedIndexes!: Table<CachedDictionaryIndex, string>;
@@ -113,6 +114,11 @@ export class SwipeDictDexie extends Dexie {
     // would re-upload every dialogue ever spoken, forever.
     this.version(5).stores({
       ttsCache: '&id, createdAt',
+    });
+
+    // v6: every answer given, additive. Keyed so that restoring a backup twice changes nothing.
+    this.version(6).stores({
+      reviewLog: '&[wordId+reviewedAt], wordId',
     });
   }
 }
@@ -217,8 +223,19 @@ export async function getSrsData(wordId: string): Promise<SrsData | undefined> {
 export async function saveSrsData(data: SrsData): Promise<void> {
     await db.srsData.put(data);
 }
+/** An answered card and the answer, both or neither. */
+export async function saveReview(card: SrsData, answer: ReviewLogEntry): Promise<void> {
+    await db.transaction('rw', db.srsData, db.reviewLog, async () => {
+        await db.srsData.put(card);
+        await db.reviewLog.put(answer);
+    });
+}
+/** The history goes, too: if the word is learned again, it starts anew. */
 export async function deleteSrsData(wordId: string): Promise<void> {
-    await db.srsData.delete(wordId);
+    await db.transaction('rw', db.srsData, db.reviewLog, async () => {
+        await db.srsData.delete(wordId);
+        await db.reviewLog.where('wordId').equals(wordId).delete();
+    });
 }
 export async function getDueSrsCardsForSession(dictionaryPath: string, now: number, newCardLimit: number): Promise<SrsData[]> {
     const reviewAndLapsedCards = await db.srsData.where('dictionaryPath').equals(dictionaryPath).and(card => (card.state === 'review' || card.state === 'learning' || card.state === 'lapsed') && card.nextReviewDate <= now).sortBy('nextReviewDate');
@@ -284,7 +301,7 @@ export async function clearAllLocalData(): Promise<void> {
     await Promise.all([
         db.userProgress.clear(), db.wordMedia.clear(), db.userInfo.clear(),
         db.userSettings.clear(), db.globalDictionaries.clear(),
-        db.dictionaryIndexTimestamps.clear(), db.srsData.clear(),
+        db.dictionaryIndexTimestamps.clear(), db.srsData.clear(), db.reviewLog.clear(),
         db.introducedToday.clear(), db.imageThumbnails.clear(),
         db.cachedIndexes.clear(), db.capturedWords.clear(),
     ]);

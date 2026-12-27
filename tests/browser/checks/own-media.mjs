@@ -39,7 +39,7 @@ export default async function (page, check) {
     const card = document.querySelector('.kbd-focused');
     const image = card.querySelector('.card-hint-face img');
     if (image) return image.naturalWidth === 600 ? 'drawing' : 'picture';
-    return card.querySelector('.srs-button') ? 'answer' : 'question';
+    return card.querySelector('[data-rating]') ? 'answer' : 'question';
   });
   const symbols = () => page.run(() => [...document.querySelectorAll('.kbd-focused .card-shell-overlays-container .card-pad-hint')].filter(el => el.checkVisibility()).map(el => el.textContent));
   const fits = () => page.run(() => {

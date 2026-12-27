@@ -12,8 +12,8 @@ const MARGIN_PX = 16;
 const OUTLINE_PX = 5;
 
 export function openDialog(): HTMLElement | null {
-    // The last one is on top.
-    return Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).pop() ?? null;
+    // The last one is on top. One that is just fading out no longer counts.
+    return Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]:not(.dialog-leave-active)')).pop() ?? null;
 }
 
 function focusables(scope: Element | null): HTMLElement[] {
@@ -24,7 +24,8 @@ function focusables(scope: Element | null): HTMLElement[] {
     });
 }
 
-function highlighted(): HTMLElement | null {
+/** What the gamepad has highlighted. Not the word cards: their list keeps that itself. */
+export function highlighted(): HTMLElement | null {
     const el = document.activeElement as HTMLElement | null;
     return el?.dataset.padFocus !== undefined ? el : null;
 }
@@ -40,14 +41,26 @@ function clipsOutline(el: HTMLElement): boolean {
     return false;
 }
 
+export function clearHighlight() {
+    for (const old of document.querySelectorAll<HTMLElement>('[data-pad-focus]')) {
+        delete old.dataset.padFocus;
+        old.blur();
+    }
+}
+
 function highlight(el: HTMLElement) {
     for (const old of document.querySelectorAll<HTMLElement>('[data-pad-focus]')) delete old.dataset.padFocus;
     el.dataset.padFocus = clipsOutline(el) ? 'inside' : '';
     el.focus({ preventScroll: true });
 }
 
+/** Within this one, like the loudspeaker in a search result. */
+function encloses(outer: DOMRect, inner: DOMRect): boolean {
+    return outer.left <= inner.left && outer.right >= inner.right && outer.top <= inner.top && outer.bottom >= inner.bottom;
+}
+
 /** How far `to` is from `from` in that direction; null if it lies elsewhere. */
-function distance(from: DOMRect, to: DOMRect, key: string): number | null {
+function distance(from: DOMRect, to: DOMRect, key: string): { along: number; across: number } | null {
     const vertical = key === 'ArrowDown' || key === 'ArrowUp';
     const forward = key === 'ArrowDown' || key === 'ArrowRight';
     const [fromStart, fromEnd, toStart, toEnd] = vertical
@@ -55,22 +68,35 @@ function distance(from: DOMRect, to: DOMRect, key: string): number | null {
     const [crossFromStart, crossFromEnd, crossToStart, crossToEnd] = vertical
         ? [from.left, from.right, to.left, to.right] : [from.top, from.bottom, to.top, to.bottom];
 
+    // A button within an entry lies to the side its middle is on, and the entry on the other.
+    const isNested = !vertical && (encloses(from, to) || encloses(to, from));
+    if (isNested) return (toStart + toEnd > fromStart + fromEnd) === forward ? { along: 0, across: 0 } : null;
+
     const along = forward ? toStart - fromEnd : fromStart - toEnd;
     // Overlapping by up to half still counts as next to each other, more is the same row.
     if (along < -Math.min(fromEnd - fromStart, toEnd - toStart) / 2) return null;
     const across = Math.max(0, crossToStart - crossFromEnd, crossFromStart - crossToEnd);
     if (!vertical && across > 0) return null; // left and right stay in the row
-    return Math.max(0, along) + across * 2 + Math.abs(crossToStart - crossFromStart) * 0.01;
+    return { along: Math.max(0, along), across: across + Math.abs(crossToStart - crossFromStart) * 0.01 };
 }
 
+/** Up and down go to the next row, never past one, and there to what lies closest. */
 function nearest(from: DOMRect, candidates: HTMLElement[], key: string): HTMLElement | null {
-    let best: HTMLElement | null = null;
-    let bestDistance = Infinity;
-    for (const el of candidates) {
-        const d = distance(from, el.getBoundingClientRect(), key);
-        if (d !== null && d < bestDistance) { best = el; bestDistance = d; }
-    }
-    return best;
+    const found = candidates.flatMap(el => {
+        const rect = el.getBoundingClientRect();
+        const way = distance(from, rect, key);
+        return way ? [{ el, rect, ...way }] : [];
+    });
+    if (!found.length) return null;
+    const first = found.reduce((a, b) => (b.along < a.along ? b : a));
+    const isUpOrDown = key === 'ArrowDown' || key === 'ArrowUp';
+    const row = found.filter(({ rect, along }) => {
+        if (!isUpOrDown) return along === first.along;
+        const middle = (rect.top + rect.bottom) / 2;
+        const firstMiddle = (first.rect.top + first.rect.bottom) / 2;
+        return (middle >= first.rect.top && middle <= first.rect.bottom) || (firstMiddle >= rect.top && firstMiddle <= rect.bottom);
+    });
+    return row.reduce((a, b) => (b.across < a.across ? b : a)).el;
 }
 
 function scrollerOf(el: Element): Element {
@@ -116,6 +142,14 @@ export function moveHighlight(key: string): boolean {
     return true;
 }
 
+/** The same among the controls of one part of the page only. False if there is nothing further. */
+export function moveHighlightWithin(scope: Element, key: string): boolean {
+    const current = highlighted();
+    const next = current && nearest(current.getBoundingClientRect(), focusables(scope).filter(el => el !== current), key);
+    if (next) reveal(next, key);
+    return !!next;
+}
+
 function scrollStep(scroller: Element, key: string) {
     const step = scroller.clientHeight * SCROLL_STEP;
     scroller.scrollBy({ top: key === 'ArrowUp' ? -step : step, behavior: 'smooth' });
@@ -137,16 +171,20 @@ function reveal(el: HTMLElement, key: string) {
     highlight(el);
 }
 
-/** Fallback for Enter: presses the highlighted link or button. */
+/** Fallback for Enter: presses the highlighted link or button, or takes the next option of a dropdown. */
 export function pressHighlighted(): boolean {
     const el = highlighted();
     if (!el) return false;
-    el.click();
+    if (el instanceof HTMLSelectElement) chooseNextOption(el);
+    else el.click();
     return true;
 }
 
-/** Closes the dialog on top the way a tap beside it would; some also listen for Escape. */
-export function closeDialog(dialog: HTMLElement, sendEscape: () => void) {
-    sendEscape();
-    if (dialog.isConnected) dialog.click();
+/** The list a browser opens for a dropdown does not listen to a gamepad. */
+function chooseNextOption(select: HTMLSelectElement) {
+    const options = Array.from(select.options);
+    const next = [...options.slice(select.selectedIndex + 1), ...options].find(option => !option.disabled);
+    if (!next) return;
+    select.selectedIndex = next.index;
+    for (const type of ['input', 'change']) select.dispatchEvent(new Event(type, { bubbles: true }));
 }

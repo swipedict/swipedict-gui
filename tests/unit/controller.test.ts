@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createDirectionRepeater, stickDirection } from '@/services/controllerKeys';
 import { hasNintendoLetters, readButtons, readDirection, readableGamepadName, type PadSnapshot } from '@/services/controllerLayout';
 import { gamepadHasNintendoLetters } from '@/services/gamepadService';
-import { letterForRating, ratingForPadKey } from '@/services/padRatings';
+import { isRevealKey, letterForRating, ratingForKey } from '@/services/padRatings';
 
 const MICRO = '8BitDo Micro gamepad (Vendor: 2dc8 Product: 9020)';
 const XBOX = 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)';
@@ -81,7 +81,12 @@ it('rates by where a letter lies: "again" left, "easy" right, "good" at the bott
   for (const [isNintendo, letters] of [[true, ['y', 'a', 'b', 'x']], [false, ['x', 'b', 'a', 'y']]] as const) {
     gamepadHasNintendoLetters.value = isNintendo;
     expect(ratings.map(letterForRating)).toEqual(letters);
-    expect(letters.map(letter => ratingForPadKey(`Pad${letter.toUpperCase()}`))).toEqual(ratings);
+    expect(letters.map(letter => ratingForKey(`Pad${letter.toUpperCase()}`))).toEqual(ratings);
   }
-  expect(['PadSelect', 'Enter', 'a'].map(ratingForPadKey)).toEqual([undefined, undefined, undefined]);
+  expect(['PadSelect', 'PadR', 'a'].map(ratingForKey)).toEqual([undefined, undefined, undefined]);
+});
+
+it('rates by keyboard too, but a number only once the answer has been seen', () => {
+  expect(['1', '2', '3', '4', 'Enter', ' ', 'Backspace'].map(ratingForKey)).toEqual(['again', 'hard', 'good', 'easy', 'good', 'good', 'again']);
+  expect(['Enter', 'PadY', 'Delete', '3', 'p'].map(isRevealKey)).toEqual([true, true, true, false, false]);
 });

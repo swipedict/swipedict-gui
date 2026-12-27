@@ -3,36 +3,30 @@
        <!-- Loading Indicator & Error States -->
        <div v-if="isLoadingPageData" class="absolute inset-0 bg-white/75 dark:bg-[#0d0d26]/80 flex items-center justify-center z-20 rounded-lg">
            <div class="text-center">
-               <span class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500 mb-2"></span>
+               <LoadingSpinner class="h-8 w-8 text-blue-500 mb-2" />
                <p class="text-gray-500 text-lg">{{ $t('detailView.loadingDetails') }}</p>
            </div>
        </div>
-       <div v-else-if="pageError" class="text-center text-red-500 p-6">
-            <p class="font-semibold">{{ $t('detailView.errorLoading') }}</p>
-           <p class="text-sm mb-4">{{ $t('detailView.errorGeneric', { error: pageError }) }}</p>
-           <button @click="goBack" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm flex items-center justify-center mx-auto">
-             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 mr-1.5"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" /></svg>
-             {{ $t('detailView.backButton') }}
-           </button>
-       </div>
-       <div v-else-if="!wordDetailData" class="text-center text-gray-500 p-6">
-           <p class="font-semibold">{{ $t('detailView.errorNotFound') }}</p>
-           <p class="text-sm mb-4">{{ $t('detailView.errorNotFoundMessage', { wordId: props.wordId }) }}</p>
-            <button @click="goBack" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm flex items-center justify-center mx-auto">
-             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 mr-1.5"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" /></svg>
-             {{ $t('detailView.backButton') }}
-           </button>
-       </div>
+       <DetailMessage
+           v-else-if="pageError"
+           class="text-red-500 dark:text-red-400"
+           :title="$t('detailView.errorLoading')"
+           :message="$t('detailView.errorGeneric', { error: pageError })"
+           @back="goBack"
+       />
+       <DetailMessage
+           v-else-if="!wordDetailData"
+           class="text-gray-500 dark:text-slate-400"
+           :title="$t('detailView.errorNotFound')"
+           :message="$t('detailView.errorNotFoundMessage', { wordId: props.wordId })"
+           @back="goBack"
+       />
 
       <!-- Main Content Area -->
       <div v-else class="space-y-6">
          <!-- Header Section with Buttons -->
          <div class="flex items-center w-full gap-2 min-w-0">
-            <button @click="goBack" class="flex-shrink-0 text-blue-600 dark:text-blue-400 hover:underline flex items-center text-sm -ml-2 p-1 rounded-full hover:bg-blue-50 dark:hover:bg-blue-900/30">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5 mr-0.5"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" /></svg>
-                {{ $t('detailView.backButton') }}
-                <KeyHint pad="l" keyboard="Esc" class="ml-1.5" />
-            </button>
+            <BackButton @click="goBack" keyboard="Esc" class="shrink-0 -ml-2">{{ $t('detailView.backButton') }}</BackButton>
             <div class="flex-grow"></div>
             <div class="flex items-center justify-end flex-wrap gap-x-3 gap-y-2 min-w-0">
                  <div class="flex items-center gap-1">
@@ -104,7 +98,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, toRefs, onMounted, onUnmounted } from 'vue';
+import { ref, watch, computed, toRefs } from 'vue';
+import { usePageKeys } from '@/composables/usePageKeys';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline';
 import { useRouter, RouterLink } from 'vue-router';
@@ -123,7 +119,8 @@ import DetailHandwriting from './DetailHandwriting.vue';
 import DetailUserAudio from './DetailUserAudio.vue';
 import DetailUserTextNote from './DetailUserTextNote.vue';
 import DetailImageAssociation from './DetailImageAssociation.vue';
-import KeyHint from '@/components/KeyHint.vue';
+import BackButton from '@/components/BackButton.vue';
+import DetailMessage from '@/components/detail/DetailMessage.vue';
 import FeedbackEditorModal from '@/components/FeedbackEditorModal.vue';
 import TextPairDisplay from '@/components/TextPairDisplay.vue';
 import DetailSensesSection from './DetailSensesSection.vue';
@@ -305,15 +302,12 @@ function playEtymologyAudio(languageType: 'source' | 'target') {
 }
 
 // P plays the word here as it does in the lists, for keyboards and gamepads.
-function handleKeydown(event: KeyboardEvent) {
+usePageKeys(event => {
     if (event.key.toLowerCase() !== 'p' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
     if ((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-    if (document.querySelector('[role="dialog"]')) return;
     event.preventDefault();
     playHeadwordAudio('target');
-}
-onMounted(() => document.addEventListener('keydown', handleKeydown));
-onUnmounted(() => document.removeEventListener('keydown', handleKeydown));
+});
 
 function hasContent(arr: any[] | undefined): boolean { return Array.isArray(arr) && arr.length > 0; }
 </script>

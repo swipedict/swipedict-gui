@@ -5,7 +5,7 @@
     Props:
       title       – page title text
       backTo      – vue-router `to` object or string; if omitted uses $router.back()
-      backLabel   – accessible label for back button (default 'Back')
+      backLabel   – text of the back button (default 'Back')
 
     Slots:
       #action     – optional right-side content (refresh button, etc.)
@@ -14,29 +14,9 @@
   <div class="flex items-center gap-3 mb-5 sm:mb-6">
     <!-- Back button (or invisible spacer when hideBack) -->
     <div class="shrink-0">
-      <template v-if="!hideBack">
-        <RouterLink
-          v-if="backTo"
-          :to="backTo"
-          class="page-back-btn"
-          :aria-label="backLabel"
-        >
-          <ChevronLeftIcon class="h-4 w-4" />
-          <span>{{ backLabel }}</span>
-          <KeyHint pad="l" />
-        </RouterLink>
-        <button
-          v-else
-          @click="backFn ? backFn() : $router.back()"
-          class="page-back-btn"
-          :aria-label="backLabel"
-        >
-          <ChevronLeftIcon class="h-4 w-4" />
-          <span>{{ backLabel }}</span>
-          <KeyHint pad="l" />
-        </button>
-      </template>
-      <div v-else style="min-width: 2.5rem;"></div>
+      <div v-if="hideBack" style="min-width: 2.5rem;"></div>
+      <BackButton v-else-if="backTo" :to="backTo">{{ backLabel ?? $t('general.back') }}</BackButton>
+      <BackButton v-else @click="backFn ? backFn() : $router.back()">{{ backLabel ?? $t('general.back') }}</BackButton>
     </div>
 
     <!-- Title -->
@@ -52,12 +32,10 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronLeftIcon } from '@heroicons/vue/24/outline';
-import { RouterLink } from 'vue-router';
-import KeyHint from '@/components/KeyHint.vue';
+import BackButton from '@/components/BackButton.vue';
 import type { RouteLocationRaw } from 'vue-router';
 
-const { backLabel = 'Zurück', hideBack = false } = defineProps<{
+const { hideBack = false } = defineProps<{
   title: string;
   backTo?: RouteLocationRaw;
   backLabel?: string;

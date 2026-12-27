@@ -136,6 +136,9 @@
    CSS CUSTOM PROPERTIES — design tokens for light / dark
    ─────────────────────────────────────────────────────────────────────────── */
 @layer base {
+  /* Since Tailwind 4 a border without a colour of its own is as dark as the text. */
+  *, ::before, ::after, ::backdrop, ::file-selector-button { border-color: var(--border-color); }
+
   :root {
     --bg-main: #f1f5f9;
     --bg-card: rgba(255,255,255,0.78);
@@ -282,16 +285,17 @@ svg + .card-pad-hint {
 @layer components {
   /* ── Buttons ── */
   .btn-primary {
-    @apply px-5 py-2.5 rounded-full bg-gradient-to-r from-primary-600 to-primary-500 text-white text-sm font-semibold shadow-md shadow-primary-500/30
+    @apply inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-primary-600 to-primary-500 text-white text-sm font-semibold shadow-md shadow-primary-500/30
            hover:shadow-lg hover:shadow-primary-500/40 hover:from-primary-500 hover:to-primary-400
            active:scale-95 transition-all duration-200 ease-out
            disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 disabled:shadow-none;
   }
 
   .btn-secondary {
-    @apply px-4 py-2 rounded-full bg-white dark:bg-white/6 text-slate-700 dark:text-slate-200 text-sm font-medium border border-slate-200 dark:border-white/10 shadow-sm
+    @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-white/6 text-slate-700 dark:text-slate-200 text-sm font-medium border border-slate-200 dark:border-white/10 shadow-sm
            hover:bg-slate-50 dark:hover:bg-white/10 hover:text-primary-600 dark:hover:text-primary-400
-           active:scale-95 transition-all duration-200 ease-out;
+           active:scale-95 transition-all duration-200 ease-out
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
   }
   
   .btn-icon {
@@ -458,10 +462,11 @@ svg + .card-pad-hint {
 .collapse-enter-from, .collapse-leave-to { max-height: 0; opacity: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; margin-bottom: 0; border-top-width: 0; }
 .collapse-enter-to, .collapse-leave-from { opacity: 1; }
 
-.drawer-fade-enter-active, .drawer-fade-leave-active { transition: opacity 0.3s ease-out; }
-.drawer-fade-enter-from, .drawer-fade-leave-to { opacity: 0; }
-.drawer-slide-enter-active, .drawer-slide-leave-active { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-.drawer-slide-enter-from, .drawer-slide-leave-to { transform: translateX(100%); }
+/* AppDialog.vue */
+.dialog-enter-active, .dialog-leave-active { transition: opacity 0.2s ease-out; }
+.dialog-enter-from, .dialog-leave-to { opacity: 0; }
+.dialog-as-drawer .dialog-frame { transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+.dialog-as-drawer:is(.dialog-enter-from, .dialog-leave-to) .dialog-frame { transform: translateX(100%); }
 
 .slide-up-enter-active, .slide-up-leave-active { transition: transform 0.4s ease-out; }
 .slide-up-enter-from, .slide-up-leave-to { transform: translateY(100%); }

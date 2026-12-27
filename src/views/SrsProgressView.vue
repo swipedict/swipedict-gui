@@ -7,19 +7,19 @@
     >
         <PageHeader :title="$t('srsProgress.title')" :back-fn="goBack" />
 
-        <div class="bg-white p-4 sm:p-6 rounded-lg shadow-md">
+        <div class="bg-white dark:bg-surface-800 dark:border dark:border-slate-700 p-4 sm:p-6 rounded-lg shadow-md">
             <div v-if="localIsLoadingSrsData" class="text-sm text-gray-500 italic text-center py-6">
-                <span class="inline-block animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500 mr-2 mb-1"></span>
+                <LoadingSpinner class="h-6 w-6 text-blue-500 mr-2 mb-1" />
                 <br>{{ $t('srsProgress.loading') }}
             </div>
             <div v-else-if="localSrsData" class="text-sm space-y-2">
-                <div class="p-2 bg-gray-50 rounded-md border">
-                    <p><strong>{{ $t('srsProgress.wordId') }}</strong> <span class="font-mono text-xs text-gray-600">{{ props.wordId }}</span></p>
-                    <p><strong>{{ $t('srsProgress.status') }}</strong> <span class="font-semibold" :class="statusTextColor(localSrsData.state)">{{ localSrsData.state.toUpperCase() }}</span></p>
+                <div class="p-2 bg-gray-50 dark:bg-surface-900/50 rounded-md border">
+                    <p><strong>{{ $t('srsProgress.wordId') }}</strong> <span class="font-mono text-xs text-gray-600 dark:text-slate-400">{{ props.wordId }}</span></p>
+                    <p><strong>{{ $t('srsProgress.status') }}</strong> <span class="font-semibold" :class="statusTextColor(localSrsData.state)">{{ $t(`srsProgress.states.${localSrsData.state}`) }}</span></p>
                 </div>
                 <p><strong>{{ $t('srsProgress.nextReview') }}</strong> {{ nextReviewDateFormatted }}</p>
-                <p><strong>{{ $t('srsProgress.interval') }}</strong> {{ localSrsData.interval.toFixed(1) }} {{ $t('srsProgress.intervalUnit', localSrsData.interval) }}</p>
-                <p><strong>{{ $t('srsProgress.easeFactor') }}</strong> {{ localSrsData.easeFactor.toFixed(2) }}</p>
+                <p><strong>{{ $t('srsProgress.interval') }}</strong> {{ intervalFormatted }}</p>
+                <p v-if="recallPercent !== null"><strong>{{ $t('srsProgress.recall') }}</strong> {{ $t('srsProgress.recallPercent', { percent: recallPercent }) }}</p>
                 <p><strong>{{ $t('srsProgress.lapses') }}</strong> {{ localSrsData.lapses }}</p>
                 <p v-if="localSrsData.lastReviewDate"><strong>{{ $t('srsProgress.lastReview') }}</strong> {{ lastReviewDateFormatted }}</p>
 
@@ -29,19 +29,19 @@
                         :disabled="isResetting"
                         class="w-full px-3 py-1.5 bg-orange-500 text-white text-xs font-semibold rounded shadow hover:bg-orange-600 transition disabled:opacity-50 flex items-center justify-center"
                     >
-                        <svg v-if="isResetting" class="animate-spin -ml-1 mr-1 h-4 w-4 " xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <LoadingSpinner v-if="isResetting" class="-ml-1 mr-1 h-4 w-4" />
                         {{ $t('srsProgress.resetSrs') }}
                     </button>
                 </div>
             </div>
-            <div v-else-if="localError" class="text-sm text-red-600 italic text-center py-6 border border-red-200 bg-red-50 p-3 rounded-md">
+            <div v-else-if="localError" class="text-sm text-red-600 italic text-center py-6 border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3 rounded-md">
                 <p class="font-semibold mb-1">{{ $t('srsProgress.errorLoading') }}</p>
                 <p>{{ localError }}</p>
                 <button @click="goBack" class="block mt-3 text-xs text-blue-600 hover:underline">
                     {{ $t('srsProgress.backToDetail') }}
                 </button>
             </div>
-            <div v-else class="text-sm text-gray-500 italic text-center py-6 border border-gray-200 bg-gray-50 p-3 rounded-md">
+            <div v-else class="text-sm text-gray-500 dark:text-slate-400 italic text-center py-6 border bg-gray-50 dark:bg-surface-900/50 p-3 rounded-md">
                 <p>{{ $t('srsProgress.notInSrs') }}</p>
                 <button @click="goBack" class="block mt-3 text-xs text-blue-600 hover:underline">
                     {{ $t('srsProgress.backToDetail') }}
@@ -50,10 +50,10 @@
         </div>
 
         <div class="mt-6 text-center border-t pt-4 space-y-2">
-             <RouterLink :to="{ name: 'srsReview', params: { dictionaryPath: props.dictionaryPath } }" class="text-sm text-blue-600 hover:underline block">
+             <RouterLink :to="{ name: 'srsReview', params: { dictionaryPath: props.dictionaryPath } }" class="text-sm text-primary-600 dark:text-primary-400 hover:underline block">
                  {{ $t('srsFastReview.title') }}
              </RouterLink>
-             <RouterLink :to="{ name: 'learningSummary', params: { dictionaryPath: props.dictionaryPath } }" class="text-sm text-indigo-600 hover:underline block">
+             <RouterLink :to="{ name: 'learningSummary', params: { dictionaryPath: props.dictionaryPath } }" class="text-sm text-primary-600 dark:text-primary-400 hover:underline block">
                  {{ $t('srsFastReview.toLearningSummary') }}
              </RouterLink>
          </div>
@@ -63,11 +63,13 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, useTemplateRef } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import type { SrsData } from '@/types';
-import { getSrsData as fetchSrsDataFromDb, saveSrsData } from '@/services/db';
+import { deleteSrsData, getSrsData as fetchSrsDataFromDb, saveSrsData } from '@/services/db';
+import { recallProbability } from '@/services/memoryModel';
 import * as srsService from '@/services/srsService';
 import emitter from '@/services/emitter';
 import { useSwipeInteraction } from '@/composables/useSwipeInteraction';
@@ -121,6 +123,15 @@ const nextReviewDateFormatted = computed(() => {
     return date.toLocaleString([], { year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 });
 
+const intervalFormatted = computed(() => {
+    const days = Math.round(localSrsData.value?.interval ?? 0);
+    return days < 1 ? t('srsProgress.underOneDay') : t('srsProgress.intervalUnit', { count: days }, days);
+});
+const recallPercent = computed(() => {
+    const probability = localSrsData.value && recallProbability(localSrsData.value, Date.now());
+    return probability === null ? null : Math.round(probability * 100);
+});
+
 const lastReviewDateFormatted = computed(() => {
      if (!localSrsData.value?.lastReviewDate) return 'N/A';
     const date = new Date(localSrsData.value.lastReviewDate);
@@ -128,13 +139,13 @@ const lastReviewDateFormatted = computed(() => {
 });
 
 function statusTextColor(status: SrsData['state'] | undefined): string {
-    if (!status) return 'text-gray-700';
+    if (!status) return 'text-gray-700 dark:text-slate-300';
     switch (status) {
-        case 'new': return 'text-blue-600';
-        case 'learning': return 'text-yellow-600';
-        case 'review': return 'text-green-600';
-        case 'lapsed': return 'text-red-600';
-        default: return 'text-gray-700';
+        case 'new': return 'text-blue-600 dark:text-blue-400';
+        case 'learning': return 'text-yellow-600 dark:text-yellow-400';
+        case 'review': return 'text-green-600 dark:text-green-400';
+        case 'lapsed': return 'text-red-600 dark:text-red-400';
+        default: return 'text-gray-700 dark:text-slate-300';
     }
 }
 
@@ -173,6 +184,7 @@ async function handleReset() {
     isResetting.value = true;
     try {
         const initialData = srsService.createInitialSrsData(props.dictionaryPath, props.wordId);
+        await deleteSrsData(props.wordId); // with its history
         await saveSrsData(initialData);
         localSrsData.value = initialData;
         emitter.emit('show-notification', { message: t('srsProgress.resetSrsSuccess'), type: 'success' });

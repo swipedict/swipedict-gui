@@ -69,6 +69,7 @@ import type {
 import { WordItemInjectionKey, IsInSrsInjectionKey } from '@/types/interactiveCard';
 import { FaceType, WordListActions, SrsActions } from '@/types/cardConstants';
 import emitter from '@/services/emitter';
+import { askedSide } from '@/services/srsCards';
 import i18n from '@/i18n';
 
 const props = defineProps<ManagedCardProps & {
@@ -135,18 +136,9 @@ const currentComponentToRender = computed(() => {
 });
 
 const activeCardFaceConfigForShell = computed((): CardFaceConfig => {
-  // Determine question side based on new app setting
   let determinedQuestionSide: 'sourceOnly' | 'targetOnly' | undefined = undefined;
-  const srsSetting = settingsStore.settings.srsQuestionSide;
-
   if ((uiState.currentFaceType === FaceType.SRS_QUESTION || uiState.currentFaceType === FaceType.SRS_ANSWER) && props.srsData) {
-      if (srsSetting === 'source') {
-          determinedQuestionSide = 'sourceOnly';
-      } else if (srsSetting === 'target') {
-          determinedQuestionSide = 'targetOnly';
-      } else { // 'mixed' or default
-          determinedQuestionSide = ((props.srsData.lapses || 0) + (props.srsData.learningStep || 0)) % 2 === 0 ? 'sourceOnly' : 'targetOnly';
-      }
+      determinedQuestionSide = `${askedSide(props.srsData, settingsStore.settings.srsQuestionSide)}Only`;
   }
 
   const baseProps: BaseFaceComponentProps = {

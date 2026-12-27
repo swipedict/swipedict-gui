@@ -4,7 +4,7 @@ import { sleep } from '../driver.mjs';
 export default async function (page, check) {
   const number = async pattern => Number((await page.text()).match(pattern)?.[1]);
   const left = () => number(/(\d+) verbleibend/);
-  const ratings = () => page.run(() => [...document.querySelectorAll('.srs-button')].map(button => button.innerText.replace(/\s+/g, ' ')));
+  const ratings = () => page.run(() => [...document.querySelectorAll('[data-rating]')].map(button => button.innerText.replace(/\s+/g, ' ')));
 
   await page.go('/explore/ms-de-ro/level:a1');
   await page.connectPad();
@@ -27,14 +27,17 @@ export default async function (page, check) {
   await page.press('x', { settle: 900 });
   check('X first only reveals', [await left(), await page.path()], [3, '/srs-review/ms-de-ro']);
   await page.press('x', { settle: 600 });
-  check('X rates "hard"', await left(), 2);
-  await page.press('y', { settle: 900 });
-  await page.press('y', { settle: 900 });
+  check('X rates "hard": a new word comes back in this session', await left(), 3);
+  for (let i = 0; i < 2; i++) {
+    await page.press('y', { settle: 900 });
+    await page.press('a', { settle: 900 });
+  }
+  check('A on the others: that one is left', await left(), 1);
 
   await page.open('/explore/ms-de-ro/level:a1');
   for (let i = 0; i < 2; i++) await page.press('a', { settle: 600 });
   await page.open('/srs-review/ms-de-ro');
-  check('the next review has the words kept since', await left(), 3);
+  check('the next review has the words kept since', await left(), 2);
 
   await page.open('/audio-review/ms-de-ro');
   await page.run(() => { window.__played = 0; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__played++; return play.call(this); }; });

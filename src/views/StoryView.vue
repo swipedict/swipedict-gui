@@ -7,7 +7,7 @@
     />
 
     <p v-if="isLoading" class="text-sm text-gray-500 dark:text-slate-400 py-10 text-center">
-      <span class="inline-block animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-primary-500 mr-2 align-middle"></span>
+      <LoadingSpinner class="h-5 w-5 text-primary-500 mr-2" />
       {{ $t('story.loading') }}
     </p>
 
@@ -44,7 +44,7 @@
         <button
           type="button"
           @click="playAll"
-          class="px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition"
+          class="btn-primary"
         >
           {{ isPlayingAll ? $t('story.stopAudio') : $t('story.playAll') }}
         </button>
@@ -115,6 +115,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useI18n } from 'vue-i18n';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';

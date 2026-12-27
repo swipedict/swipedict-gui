@@ -31,7 +31,8 @@ export default async function (page, check) {
   await page.press('y', { settle: 600 });
   await page.press('b', { settle: 600 });
   await page.press('b', { settle: 600 });
-  check('then Y is "again" and B is "good"', await left(), 6);
+  const grades = await page.run(async () => (await (await import('/src/services/db.ts')).db.reviewLog.orderBy('[wordId+reviewedAt]').toArray()).sort((a, b) => a.reviewedAt - b.reviewedAt).map(({ grade }) => grade));
+  check('then Y is "again" and B is "good"; both new words come back later', [grades, await left()], [[1, 3], 7]);
 
   await page.go('/audio-review/ms-de-ro');
   check('the forgotten word is in the listening mode', /1 von \d/.test(await page.text()));

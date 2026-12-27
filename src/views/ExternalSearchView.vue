@@ -3,12 +3,7 @@
         <!-- Header -->
         <header class="flex-shrink-0 bg-white shadow-sm z-10">
             <div class="w-full max-w-5xl mx-auto p-3 flex items-center justify-between gap-2">
-                <button @click="goBack(router)" class="text-blue-600 hover:underline flex items-center text-sm p-2 -ml-2 rounded-full hover:bg-blue-50 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                    </svg>
-                    {{ $t('general.back') }} <KeyHint pad="l" class="ml-1" />
-                </button>
+                <BackButton @click="goBack(router)" />
                 
                 <!-- Title is now just a title, not a link -->
                 <div class="flex-grow min-w-0 text-center group">
@@ -50,7 +45,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline';
-import KeyHint from '@/components/KeyHint.vue';
+import BackButton from '@/components/BackButton.vue';
 import { goBack } from '@/utils/goBack';
 
 const props = defineProps<{

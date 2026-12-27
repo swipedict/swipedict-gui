@@ -19,13 +19,11 @@
         <template #header>
             <div class="w-full px-3 sm:px-4 pt-2 pb-2 sticky top-0 z-20 border-b border-slate-200 dark:border-slate-700
                         bg-white/80 dark:bg-surface-900/80 backdrop-blur-md supports-[backdrop-filter]:bg-white/70">
-                <div class="flex items-center justify-between">
-                    <h1 class="text-lg sm:text-xl font-heading font-bold text-slate-800 dark:text-slate-100 truncate pr-2">
-                        {{ $t('srsFastReview.title') }}: {{ dictionaryTitle }}
+                <div class="flex items-center gap-2">
+                    <BackButton :to="{ name: 'topicSelection', params: { dictionaryPath: currentDictionaryPath } }" class="shrink-0">{{ $t('srsFastReview.toTopicsLink') }}</BackButton>
+                    <h1 class="text-lg sm:text-xl font-heading font-bold text-slate-800 dark:text-slate-100 truncate min-w-0">
+                        {{ $t('srsFastReview.title') }}
                     </h1>
-                    <RouterLink :to="{ name: 'topicSelection', params: { dictionaryPath: currentDictionaryPath } }" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap">
-                        {{ $t('srsFastReview.toTopicsLink') }} <KeyHint pad="l" />
-                    </RouterLink>
                 </div>
                 <p class="text-xs text-slate-400 dark:text-slate-500 text-center mt-1">
                 {{ $t('srsFastReview.remainingCardsOfInitial', { count: displayedCardsSrs.length, initialCount: initialCardCount }) }}
@@ -59,12 +57,14 @@ import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useCustomMediaStore } from '@/stores/customMediaStore';
 import { getDueSrsCardsForSession } from '@/services/db';
-import * as srsService from '@/services/srsService';
+import { askedSide, isBeingLearned } from '@/services/srsCards';
+import { answerCard } from '@/services/srsService';
 import { playSoundForItem } from '@/composables/useWordAudio';
+import { useHandsFree } from '@/composables/useHandsFree';
 import { usePageKeys } from '@/composables/usePageKeys';
 import { inputMode } from '@/services/inputMode';
-import { ratingForPadKey } from '@/services/padRatings';
-import KeyHint from '@/components/KeyHint.vue';
+import { isRevealKey, ratingForKey } from '@/services/padRatings';
+import BackButton from '@/components/BackButton.vue';
 import type { WordEntry, SrsRating, SrsData } from '@/types';
 import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload } from '@/types/interactiveCard';
 import emitter from '@/services/emitter';
@@ -86,7 +86,6 @@ const customMediaStore = useCustomMediaStore();
 const isLoadingInitialData = ref(true);
 const loadError = ref<string | null>(null);
 const currentDictionaryPath = ref(route.params.dictionaryPath as string || appStore.selectedDictionaryPath || '');
-const dictionaryTitle = computed(() => appStore.availableDictionaries.find(d => d.path === currentDictionaryPath.value)?.message || currentDictionaryPath.value);
 
 const allDueSrsItems = ref<SrsCardDisplayItem[]>([]);
 const displayedCardsSrs = ref<SrsCardDisplayItem[]>([]);
@@ -228,9 +227,7 @@ async function handleHintRequestFromManagedCard(payload: CardHintRequestPayload)
         const cardItemForAnswer = allDueSrsItems.value.find(c => c.srsInfo.wordId === payload.wordId);
         if (cardItemForAnswer) {
              cardRef.commandFaceChange(FaceType.SRS_ANSWER, 'face-flip-3d');
-             const questionSide = cardRef.activeCardFaceConfigForShell.props.questionSide;
-             const audioSideToPlay = questionSide === 'sourceOnly' ? 'target' : 'source';
-             playSoundForItem(cardItemForAnswer.wordEntry, audioSideToPlay, 'srs-answer');
+             playSoundForItem(cardItemForAnswer.wordEntry, questionSide(cardItemForAnswer) === 'source' ? 'target' : 'source', 'srs-answer');
         }
     }
   } catch (error) {
@@ -241,7 +238,10 @@ async function handleHintRequestFromManagedCard(payload: CardHintRequestPayload)
 
 async function handleRateSrsCard(srsInfoToRate: SrsData, rating: SrsRating) {
     const cardWordId = srsInfoToRate.wordId;
-    const cardRef = genericListRef.value?.getManagedCardRef(srsInfoToRate.wordId);
+    const list = genericListRef.value;
+    const cardRef = list?.getManagedCardRef(srsInfoToRate.wordId);
+    // Also after a tap on a rating, or the keys would go on acting on a card that is gone.
+    if (list?.focusedId === cardWordId) list.focusSuccessorOf(cardWordId);
 
     if (cardRef) {
       cardRef.commandFaceChange(FaceType.SRS_QUESTION, 'list'); 
@@ -249,7 +249,7 @@ async function handleRateSrsCard(srsInfoToRate: SrsData, rating: SrsRating) {
     }
 
     try {
-        const updatedSrsData = await srsService.answerCard(srsInfoToRate.dictionaryPath, srsInfoToRate.wordId, rating);
+        const updatedSrsData = await answerCard(srsInfoToRate.dictionaryPath, srsInfoToRate.wordId, rating);
 
         // Tell the user once, on the review that tips the card over the leech threshold.
         if (!srsInfoToRate.isLeech && updatedSrsData.isLeech) {
@@ -269,7 +269,8 @@ async function handleRateSrsCard(srsInfoToRate: SrsData, rating: SrsRating) {
 
         const currentDisplayIndex = displayedCardsSrs.value.findIndex(c => c.srsInfo.wordId === cardWordId);
 
-        if (rating === 'again') {
+        // Until it is recalled, twice for a new word, it goes to the back of the session.
+        if (isBeingLearned(updatedSrsData)) {
             emitter.emit('show-notification', { message: t('srsFastReview.repeatSoon', { word: srsInfoToRate.wordId.split(/[-_]/).pop() }), type: 'success', duration: 1500 });
             if (currentDisplayIndex > -1) {
                 const cardToMove = displayedCardsSrs.value.splice(currentDisplayIndex, 1)[0];
@@ -291,6 +292,8 @@ async function handleRateSrsCard(srsInfoToRate: SrsData, rating: SrsRating) {
         emitter.emit('show-notification', { message: t('srsFastReview.rateError', { error: e.message }), type: 'error' });
         if (cardRef) cardRef.commandFaceChange(FaceType.SRS_ANSWER, 'face-flip-3d');
     }
+    // The only card left, asked once more, is its own successor.
+    if (inputMode.value !== 'touch' && displayedCardsSrs.value.length) genericListRef.value?.ensureKeyboardFocus();
 }
 
 async function loadSessionData() {
@@ -334,22 +337,32 @@ async function loadSessionData() {
 // --- Keyboard and controllers ---
 // Before the card is revealed, Enter/Space and Delete both reveal it; after, Enter/Space rates
 // "good" and Delete "again". 1–4 give the full scale. So do a controller's four letters: each
-// reveals, then they rate by where they lie (padRatings.ts); Select plays.
+// reveals, then they rate by where they lie (padRatings.ts); Select says the card again.
 // Arrows, Home/End and Escape stay with the list (choose a card, clear).
 const REVEAL_FACES = new Set<string>([FaceType.SRS_QUESTION, FaceType.HINT_DRAWING, FaceType.HINT_IMAGE]);
-const RATING_KEYS: Record<string, SrsRating> = {
-    '1': 'again', '2': 'hard', '3': 'good', '4': 'easy',
-    Backspace: 'again', Delete: 'again', Enter: 'good', ' ': 'good',
-};
 const OTHER_KEYS = new Set(['p', 'PadSelect', 'o']);
+
+function isRevealed(wordId: string): boolean {
+    return !REVEAL_FACES.has(genericListRef.value?.getManagedCardRef(wordId)?.getCurrentFaceType());
+}
+
+function questionSide(item: SrsCardDisplayItem) {
+    return askedSide(item.srsInfo, settingsStore.settings.srsQuestionSide);
+}
+
+/** Its question; once revealed, its answer. */
+function sayCard(item: SrsCardDisplayItem) {
+    const asked = questionSide(item);
+    if (isRevealed(item.srsInfo.wordId)) playSoundForItem(item.wordEntry, asked === 'source' ? 'target' : 'source', 'srs-answer');
+    else playSoundForItem(item.wordEntry, asked, 'srs-question');
+}
 
 function handleSrsKeydown(e: KeyboardEvent) {
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
     const target = e.target as HTMLElement | null;
     if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
-    if (document.querySelector('[role="dialog"]')) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    const rating = RATING_KEYS[key] ?? ratingForPadKey(key);
+    const rating = ratingForKey(key);
     if (!rating && !OTHER_KEYS.has(key)) return;
 
     const list = genericListRef.value;
@@ -360,23 +373,36 @@ function handleSrsKeydown(e: KeyboardEvent) {
     // Captured ahead of the list, which would otherwise run its own swipe mapping on these keys.
     e.preventDefault();
 
-    const revealed = !REVEAL_FACES.has(cardRef.getCurrentFaceType());
-    if (key === 'p' || key === 'PadSelect') {
+    const revealed = isRevealed(wordId);
+    if (key === 'p') {
         playSoundForItem(item.wordEntry, 'target', revealed ? 'srs-answer' : 'srs-question');
+    } else if (key === 'PadSelect') {
+        sayCard(item);
     } else if (key === 'o') {
         router.push({ name: 'detail', params: { dictionaryPath: item.srsInfo.dictionaryPath, wordId } });
     } else if (!revealed) {
-        if (/^[1-4]$/.test(key)) return; // rate only what has been seen
-        // What a tap on the question does: flip, and say the answer.
+        if (!isRevealKey(key)) return;
         cardRef.commandFaceChange(FaceType.SRS_ANSWER, 'face-flip-3d');
-        playSoundForItem(item.wordEntry, 'target', 'srs-answer');
+        // Like a tap on the question it says the Romanian word. By ear, where that may have been
+        // the question, it says the answer.
+        if (inputMode.value === 'gamepad') sayCard(item);
+        else playSoundForItem(item.wordEntry, 'target', 'srs-answer');
     } else if (rating) {
-        list.focusSuccessorOf(wordId);
         void handleRateSrsCard(item.srsInfo, rating);
     }
 }
 
 usePageKeys(handleSrsKeydown, { capture: true });
+
+useHandsFree({
+    cardOnTurn: () => genericListRef.value?.focusedId,
+    sayCard: () => {
+        const item = displayedCardsSrs.value.find(({ srsInfo }) => srsInfo.wordId === genericListRef.value?.focusedId);
+        if (item) sayCard(item);
+    },
+    isFinished: () => initialCardCount.value > 0 && displayedCardsSrs.value.length === 0,
+    doneText: () => srsCompletionMessage.value,
+});
 
 // The highlighted card shows which key does what, so there is one from the start.
 watch([inputMode, isLoadingInitialData], async ([mode, isLoading]) => {

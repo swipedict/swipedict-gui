@@ -7,31 +7,25 @@
     >
         <!-- Loading Indicator (Initial Page Load / Prop Change) -->
         <div v-if="isLoadingPage" class="flex items-center justify-center min-h-[200px] text-gray-500 dark:text-slate-400 p-4">
-            <span class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500 mr-2"></span>
+            <LoadingSpinner class="h-8 w-8 text-blue-500 mr-2" />
             {{ $t('detailView.loadingDetails') }}
         </div>
         <!-- Error State (Initial Page Load / Prop Change) -->
-        <div v-else-if="pageError" class="p-4 md:p-6 text-center text-red-500 dark:text-red-400">
-            <p class="font-semibold">{{ $t('detailView.errorLoading') }}</p>
-            <p class="text-sm mb-4">{{ $t('detailView.errorGeneric', { error: pageError }) }}</p>
-            <button @click="goBack" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm flex items-center justify-center mx-auto">
-                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 mr-1.5">
-                   <path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" />
-                 </svg>
-                {{ $t('detailView.backButton') }}
-            </button>
-        </div>
+        <DetailMessage
+            v-else-if="pageError"
+            class="text-red-500 dark:text-red-400"
+            :title="$t('detailView.errorLoading')"
+            :message="$t('detailView.errorGeneric', { error: pageError })"
+            @back="goBack"
+        />
         <!-- Data Not Ready State (Word ID not found in index after dictionary load) -->
-        <div v-else-if="!isWordIdValid" class="p-4 md:p-6 text-center text-gray-500 dark:text-slate-400">
-             <p class="font-semibold">{{ $t('detailView.errorNotFound') }}</p>
-             <p class="text-sm mb-4">{{ $t('detailView.errorNotFoundMessage', { wordId: props.wordId }) }}</p>
-             <button @click="goBack" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm flex items-center justify-center mx-auto">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4 mr-1.5">
-                   <path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" />
-                 </svg>
-                {{ $t('detailView.backButton') }}
-             </button>
-        </div>
+        <DetailMessage
+            v-else-if="!isWordIdValid"
+            class="text-gray-500 dark:text-slate-400"
+            :title="$t('detailView.errorNotFound')"
+            :message="$t('detailView.errorNotFoundMessage', { wordId: props.wordId })"
+            @back="goBack"
+        />
 
         <!-- Main Content Area (Render DetailViewContent if initial checks pass) -->
         <DetailViewContent v-else
@@ -44,6 +38,9 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, useTemplateRef } from 'vue';
+import { usePageKeys } from '@/composables/usePageKeys';
+import DetailMessage from '@/components/detail/DetailMessage.vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useRouter } from 'vue-router';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { stopAudio } from '@/composables/useAudioPlayer';
@@ -123,15 +120,12 @@ async function performInitialChecks() {
 onMounted(performInitialChecks);
 
 // Esc goes back to the list: for keyboards, and for Select/Back on a gamepad.
-function handleKeydown(event: KeyboardEvent) {
+usePageKeys(event => {
     if (event.key !== 'Escape' || event.defaultPrevented) return;
     const target = event.target as HTMLElement | null;
     if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return; // a dialog closes first
     goBack();
-}
-onMounted(() => document.addEventListener('keydown', handleKeydown));
-onUnmounted(() => document.removeEventListener('keydown', handleKeydown));
+});
 
 watch(() => [props.dictionaryPath, props.wordId], (newVal, oldVal) => {
     if (newVal[0] !== oldVal[0] || newVal[1] !== oldVal[1]) { 

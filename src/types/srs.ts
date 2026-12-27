@@ -20,8 +20,15 @@ export interface SrsData {
      *  re-pathing or retiring a dictionary cannot orphan a single review record. */
     dictionaryPath: string;
     nextReviewDate: number;
+    /** Days between the last review and the next; 0 while the word is being learned. */
     interval: number;
+    /** Only for cards from before 2026-12-27: their `memory` is worked out from it. */
     easeFactor: number;
+    /** What is remembered of the word, as of the review at `at` (= lastReviewDate). */
+    memory?: MemoryState & { at: number };
+    /** Answers so far, counted since 2026-12-27. */
+    reps?: number;
+    /** How often it was forgotten after having been known. */
     lapses: number;
     state: 'new' | 'learning' | 'review' | 'lapsed';
     learningStep: number;
@@ -29,4 +36,25 @@ export interface SrsData {
     /** Set once `lapses` reaches LEECH_THRESHOLD. Not indexed — no Dexie migration needed. */
     isLeech?: boolean;
 }
+
+/** FSRS-7, see memoryModel.ts. */
+export interface MemoryState {
+    /** How long the memory lasts, in days. */
+    stability: number;
+    /** The same for what was learned within a day. */
+    stabilityFast: number;
+    /** 1 (easy) to 10. */
+    difficulty: number;
+}
+
+/** One answer. Not used for scheduling yet: from the history FSRS can work out parameters of one's own. */
+export interface ReviewLogEntry {
+    wordId: string;
+    reviewedAt: number;
+    /** 1 again, 2 hard, 3 good, 4 easy. */
+    grade: 1 | 2 | 3 | 4;
+    /** Of the card before the answer. */
+    state: SrsData['state'];
+}
+
 export type SrsRating = 'again' | 'hard' | 'good' | 'easy';

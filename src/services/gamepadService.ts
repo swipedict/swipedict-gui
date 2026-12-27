@@ -23,7 +23,7 @@
 import { computed, ref, shallowRef } from 'vue';
 import { sendKey, createDirectionRepeater } from './controllerKeys';
 import { DIRECTIONS, hasNintendoLetters, lettersByPosition, readButtons, readDirection, readableGamepadName, type PadButton, type PadControl } from './controllerLayout';
-import { closeDialog, moveHighlight, openDialog, pressHighlighted } from './controllerFocus';
+import { moveHighlight, openDialog, pressHighlighted } from './controllerFocus';
 import { gamepadGone, gamepadUsed } from './inputMode';
 
 /** Browsers do not always announce a gamepad that comes back after sleeping or being out of range. */
@@ -48,12 +48,6 @@ let leavePage: () => void = () => {};
 let frame: number | null = null;
 let started = false;
 
-function escapeOr(action: () => void) {
-    const dialog = openDialog();
-    if (dialog) closeDialog(dialog, () => sendKey('Escape'));
-    else action();
-}
-
 /** Offers the page the button itself; if it has no use for it, presses the usual key. */
 function sendButton(button: PadControl, usualKey: string, fallback?: () => boolean, repeat = false) {
     const name = `Pad${button[0].toUpperCase()}${button.slice(1)}`;
@@ -66,10 +60,10 @@ const ACTIONS: Record<PadButton, () => void> = {
     x: () => sendButton('x', 'p'),
     y: () => sendButton('y', 'o'),
     r: () => sendKey('o', pressHighlighted),
-    l: () => escapeOr(leavePage),
+    l: () => { if (openDialog()) sendKey('Escape'); else leavePage(); },
     r2: () => sendKey('p'),
     l2: () => sendKey('h'),
-    select: () => escapeOr(() => sendButton('select', 'Escape')),
+    select: () => sendKey('PadSelect', () => { sendKey('Escape'); return true; }),
     start: () => { isControllerHelpOpen.value = true; },
 };
 const CLOSES_HELP: ReadonlySet<PadButton> = new Set(['l', 'select', 'start']);

@@ -9,7 +9,7 @@
     <main class="app-main-content">
       <RouterView v-slot="{ Component, route }">
          <div v-if="!initialLoadComplete && route.name !== 'register' && !appStore.isUserRegistered" class="w-full h-full flex items-center justify-center text-gray-500">
-                <span class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-blue-500 mr-2"></span>
+                <LoadingSpinner class="h-10 w-10 text-blue-500 mr-2" />
                 {{ $t('app.loadingApp') }}
            </div>
         <template v-else>
@@ -56,6 +56,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted, watch } from 'vue';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { RouterView, useRoute, useRouter, RouterLink } from 'vue-router';
 import { hasCookie, setCookie } from '@/utils/cookieUtils';
 import { goBack } from '@/utils/goBack';

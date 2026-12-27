@@ -21,6 +21,7 @@ async function gatherFullStateData(): Promise<Omit<StateExportManifest, 'mediaMa
     const appSettings = await db.userSettings.get('user');
     const allProgressRecords = await db.userProgress.toArray();
     const allSrsData = await db.srsData.toArray();
+    const reviewLog = await db.reviewLog.toArray();
     const allMediaData = await db.wordMedia.toArray();
     const allCapturedWords = await db.capturedWords.toArray();
 
@@ -39,6 +40,7 @@ async function gatherFullStateData(): Promise<Omit<StateExportManifest, 'mediaMa
         appSettings: appSettings?.settings,
         userProgress: progressByDictionary,
         srsData: allSrsData,
+        reviewLog,
         allMedia: allMediaData,
         capturedWords: allCapturedWords,
     };
@@ -256,6 +258,9 @@ export async function importStateFromZip(zipFile: File, onProgress: ImportProgre
 
             if (itemsToPut.length > 0) await db.srsData.bulkPut(itemsToPut);
         }
+
+        // Two devices each know the answers given on them; together that is the whole history.
+        if (manifest.reviewLog?.length) await db.reviewLog.bulkPut(manifest.reviewLog);
 
         // 2b. Merge captured words (added in format 1.2; keyed by id, put is idempotent).
         // Not filtered by dictionary — captures must survive even if their dictionary is gone.

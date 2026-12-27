@@ -6,6 +6,7 @@
  * Free of runtime imports beyond other pure helpers, so it can be checked with plain Node.
  */
 import type { SrsData, SrsRating } from '@/types';
+import { hardestFirst } from '../srsCards';
 import { normalizeHeadword } from '../ai/practiceTextUtils';
 import { OPTIONS_PER_QUESTION, placeAnswer, shuffle } from './quizCommon';
 
@@ -21,7 +22,7 @@ export interface QuizEntry {
     tags?: string[];
 }
 
-export type QuizCard = Pick<SrsData, 'wordId' | 'state' | 'lapses' | 'easeFactor' | 'nextReviewDate'>;
+export type QuizCard = Pick<SrsData, 'wordId' | 'state' | 'lapses' | 'easeFactor' | 'memory' | 'nextReviewDate'>;
 
 /**
  * The cards one round asks, in the order it asks them.
@@ -53,7 +54,7 @@ export function pickRoundCards<T extends QuizCard>(
         else if (card.nextReviewDate <= now) due.push(card);
         else reviewed.push(card);
     }
-    struggling.sort((a, b) => (b.lapses - a.lapses) || (a.easeFactor - b.easeFactor));
+    struggling.sort(hardestFirst);
     const ordered = [...struggling, ...shuffle(due, random), ...shuffle(reviewed, random), ...shuffle(unseen, random)];
 
     const pick = ordered.filter(card => !asked.has(card.wordId)).slice(0, size);

@@ -12,12 +12,12 @@
             <!-- Actions -->
             <div class="flex items-center gap-1.5 shrink-0">
                 <!-- "+ Wort vorschlagen": show icon-only on xs, full label on sm+ -->
-                <button @click="$emit('propose-new-word')"
+                <button @click="$emit('propose-new-word')" :aria-label="$t('dictionaryList.proposeWord')"
                     class="text-xs font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/50 hover:bg-primary-100 dark:hover:bg-primary-900 px-2 sm:px-3 py-1.5 rounded-lg transition-colors flex items-center whitespace-nowrap active:scale-95">
                     <PlusIcon class="w-3.5 h-3.5 sm:mr-1.5 shrink-0" />
                     <span class="hidden sm:inline">{{ $t('dictionaryList.proposeWord') }}</span>
                 </button>
-                <button @click="toggleFilterBarVisibility" class="p-1.5 text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-surface-800 rounded-md transition-colors active:scale-95 shrink-0">
+                <button @click="toggleFilterBarVisibility" :aria-label="$t('filterDrawer.title')" :title="$t('filterDrawer.title')" class="p-1.5 text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-surface-800 rounded-md transition-colors active:scale-95 shrink-0">
                     <AdjustmentsHorizontalIcon class="w-5 h-5" />
                 </button>
             </div>

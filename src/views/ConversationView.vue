@@ -10,7 +10,7 @@
       <!-- The in-app call runs on the learner's own OpenAI key; the ChatGPT route below does not. -->
       <div v-if="!apiKey" class="text-center space-y-3 p-5 rounded-2xl border border-gray-200 dark:border-slate-700">
         <p class="text-sm text-gray-600 dark:text-slate-300">{{ $t('conversation.noKey') }}</p>
-        <RouterLink :to="{ name: 'settings' }" class="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 text-sm font-semibold">
+        <RouterLink :to="{ name: 'settings' }" class="btn-primary">
           {{ $t('conversation.openSettings') }}
         </RouterLink>
       </div>
@@ -177,7 +177,7 @@ import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/appStore';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { db } from '@/services/db';
-import { isStrugglingCard } from '@/services/srsService';
+import { hardestFirst, isStrugglingCard } from '@/services/srsCards';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { languageName, pickPracticeWords } from '@/services/ai/practiceTextUtils';
@@ -431,7 +431,7 @@ onMounted(async () => {
     const entriesById = new Map(store.masterList.map(entry => [entry.id, entry]));
     words.value = pickPracticeWords(cards
       .filter(isStrugglingCard)
-      .sort((a, b) => (b.lapses - a.lapses) || (a.easeFactor - b.easeFactor))
+      .sort(hardestFirst)
       .map(card => entriesById.get(card.wordId))
       .filter((entry): entry is WordEntry => !!entry?.target?.headword)
       .map(entry => ({ headword: entry.target.headword, partOfSpeech: entry.part_of_speech })));
