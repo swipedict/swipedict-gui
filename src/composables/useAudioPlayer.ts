@@ -4,6 +4,7 @@ import { getLanguageCode } from '@/utils/languageUtils';
 import emitter from '@/services/emitter';
 import i18n from '@/i18n';
 import { MEDIA_BASE_URL } from '@/config';
+import { anyVersion, keep } from '@/services/keptFiles';
 
 const AUDIO_CACHE_NAME = 'swipedict-audio-cache-v1';
 const MAX_FETCH_RETRIES = 2; 
@@ -152,7 +153,7 @@ async function getPlayableUrl(sourceUrl: string, identifier: string): Promise<st
                 
                 console.log(`[AudioPlayer - ${identifier}] Fetch attempt ${attempt} SUCCESSFUL. Caching response.`);
                 const responseForCache = response.clone();
-                cache.put(sourceUrl, responseForCache).catch(err => console.error("Cache put error:", err));
+                keep(cache, sourceUrl, responseForCache).catch(err => console.error("Cache put error:", err));
                 
                 const blob = await response.blob();
                 return URL.createObjectURL(blob);
@@ -173,7 +174,9 @@ async function getPlayableUrl(sourceUrl: string, identifier: string): Promise<st
         throw new Error("Exhausted all fetch retries.");
 
     } catch (error: any) {
-        if (error.name !== 'AbortError') {
+        if (!signal.aborted && error.name !== 'AbortError') {
+            const former = await caches.open(AUDIO_CACHE_NAME).then(cache => anyVersion(cache, sourceUrl)).catch(() => undefined);
+            if (former) return URL.createObjectURL(await former.blob());
             console.error(`[AudioPlayer - ${identifier}] FINAL ERROR after retries for ${sourceUrl}:`, error.message);
         } else {
             console.log(`[AudioPlayer - ${identifier}] Fetch process was aborted.`);

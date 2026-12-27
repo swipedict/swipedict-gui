@@ -1,6 +1,7 @@
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import { BASE_SERVER_URL, MEDIA_BASE_URL } from '@/config';
 import type { DictionaryMeta } from '@/types';
+import { forgetFormerVersions } from './keptFiles';
 
 const AUDIO_CACHE_NAME = 'swipedict-audio-cache-v1';
 const DETAILS_CACHE_NAME = 'swipedict-details-cache-v1';
@@ -31,6 +32,7 @@ export async function downloadDictionaryAudio(
         .map(relativeUrl => `${MEDIA_BASE_URL}${relativeUrl}`);
 
     const cache = await caches.open(AUDIO_CACHE_NAME);
+    const renewed: string[] = [];
     let completed = 0;
     let skipped = 0;
     let errors = 0;
@@ -49,6 +51,7 @@ export async function downloadDictionaryAudio(
                 const response = await fetch(url, { signal });
                 if (response.ok) {
                     await cache.put(url, response);
+                    renewed.push(url);
                 } else if (response.status !== 404) {
                     errors++;
                 }
@@ -61,6 +64,7 @@ export async function downloadDictionaryAudio(
         completed += batch.length;
         onProgress({ current: completed, total: audioUrls.length, type: 'audio' });
     }
+    await forgetFormerVersions(cache, renewed);
     return { success: completed - skipped - errors, skipped, errors };
 }
 
@@ -80,17 +84,16 @@ export async function downloadDictionaryDetails(
 
     const words = dictionaryStore.masterList;
     
-    // --- THIS IS THE CORRECTED AND SIMPLIFIED LOGIC ---
-    // The filename from the index already contains the version. No need to add it as a query parameter.
+    // The filename from the index carries a hash of the content.
     const detailUrls = words.map(word => {
         const wordIndexInfo = dictionaryStore.getFilenameForWord(word.id);
         if (!wordIndexInfo) return null;
         // Construct the full, absolute URL to the static file
         return `${BASE_SERVER_URL}/${dictionary.path}/${wordIndexInfo.filename}`;
     }).filter((url): url is string => !!url); // Filter out any nulls if a word wasn't found
-    // --- END CORRECTION ---
 
     const cache = await caches.open(DETAILS_CACHE_NAME);
+    const renewed: string[] = [];
     let completed = 0;
     let skipped = 0;
     let errors = 0;
@@ -109,6 +112,7 @@ export async function downloadDictionaryDetails(
                 const response = await fetch(url, { signal });
                 if (response.ok) {
                     await cache.put(url, response);
+                    renewed.push(url);
                 } else {
                     errors++;
                 }
@@ -121,5 +125,6 @@ export async function downloadDictionaryDetails(
         completed += batch.length;
         onProgress({ current: completed, total: detailUrls.length, type: 'details' });
     }
+    await forgetFormerVersions(cache, renewed);
     return { success: completed - skipped - errors, skipped, errors };
 }

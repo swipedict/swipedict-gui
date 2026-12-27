@@ -238,9 +238,8 @@ function playHeadwordAudio(languageType: 'source' | 'target') {
     if (!headword || !langSimple) return;
     
     // Prefer the index's URL. The index is re-fetched on every load and its URLs carry a content
-    // hash (?v=…), so a re-recorded clip is picked up; a detail file comes from a cache keyed by
-    // its content version, which a re-recording does not bump, and may still hold the old URL —
-    // that cached old clip is what kept "independent" sounding English after the fix.
+    // hash (?v=…), so a re-recorded clip is picked up even while the details shown are a former
+    // version (see keptFiles.ts).
     const indexEntry = dictionaryStore.currentDictionaryPath === props.dictionaryPath
         ? dictionaryStore.masterList.find(w => w.id === props.wordId)
         : undefined;

@@ -10,6 +10,7 @@
 import { useDictionaryStore } from '@/stores/dictionaryStore';
 import type { WordDetail } from '@/types';
 import { BASE_SERVER_URL } from '@/config';
+import { anyVersion, keep } from './keptFiles';
 
 const DETAILS_CACHE_NAME = 'swipedict-details-cache-v1';
 
@@ -39,14 +40,19 @@ export async function fetchWordDetail(
     const wordIndexInfo = dictionaryStore.getFilenameForWord(wordId);
     if (!wordIndexInfo) throw new Error(`Word ID "${wordId}" not found in the current dictionary index.`);
 
-    // The filename from the index already carries the version; no cache-busting query needed.
+    // The filename from the index carries a hash of the content.
     const detailUrl = `${BASE_SERVER_URL}/${dictionaryPath}/${wordIndexInfo.filename}`;
 
     const cache = await caches.open(DETAILS_CACHE_NAME);
     let response = await cache.match(detailUrl);
     if (!response) {
-        response = await fetch(detailUrl, { signal });
-        if (response.ok) cache.put(detailUrl, response.clone());
+        try {
+            response = await fetch(detailUrl, { signal });
+            if (response.ok) keep(cache, detailUrl, response.clone()).catch(error => console.warn('Word detail not kept:', error));
+        } catch (error) {
+            response = signal?.aborted ? undefined : await anyVersion(cache, detailUrl);
+            if (!response) throw error;
+        }
     }
 
     if (!response.ok) throw new Error(`HTTP ${response.status} fetching word detail`);
