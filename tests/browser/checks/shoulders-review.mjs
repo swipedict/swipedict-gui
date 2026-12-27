@@ -78,7 +78,7 @@ export default async function (page, check) {
   check('and L does not lead there again', await page.pressUntilPath('l', '/dictionary'), '/dictionary/ms-de-ro');
 
   const withoutSymbol = [];
-  for (const to of ['/explore/ms-de-ro/level:a1', '/srs-review/ms-de-ro', '/audio-review/ms-de-ro', '/listening-quiz/ms-de-ro', '/summary/ms-de-ro', '/detail/ms-de-ro/ms-de-ro-aber', '/search/casa', '/about']) {
+  for (const to of ['/explore/ms-de-ro/level:a1', '/srs-review/ms-de-ro', '/audio-review/ms-de-ro', '/listening-quiz/ms-de-ro', '/detail/ms-de-ro/ms-de-ro-aber', '/search/casa', '/about']) {
     await page.open(to);
     if (!await page.run(() => [...document.querySelectorAll('.app-main-content a, .app-main-content button')].some(el => el.checkVisibility() && /(^|\s)L$/.test(el.innerText.trim())))) withoutSymbol.push(to);
   }

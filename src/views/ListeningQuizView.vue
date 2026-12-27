@@ -2,8 +2,8 @@
   <PageWrapper size="xl">
     <PageHeader
       :title="$t('listeningQuiz.pageTitle')"
-      :back-to="{ name: 'learningSummary', params: { dictionaryPath } }"
-      :back-label="$t('listeningQuiz.back')"
+      :back-to="{ name: 'topicSelection', params: { dictionaryPath } }"
+      :back-label="$t('topicSelection.title')"
     />
 
     <div v-if="isLoading" class="text-center text-gray-500 p-10">
@@ -44,9 +44,9 @@
           {{ $t('listeningQuiz.nextRound') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" />
         </button>
         <RouterLink
-          :to="{ name: 'learningSummary', params: { dictionaryPath } }"
+          :to="{ name: 'topicSelection', params: { dictionaryPath } }"
           class="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-semibold text-gray-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-        >{{ $t('listeningQuiz.back') }}</RouterLink>
+        >{{ $t('topicSelection.title') }}</RouterLink>
       </div>
     </div>
 

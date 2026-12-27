@@ -12,7 +12,7 @@
     </button>
     <transition name="collapse">
         <div v-show="isOpen" :id="`collapsible-content-${uid}`" class="p-3 border-t border-gray-200 dark:border-slate-700 text-gray-700 dark:text-slate-300 text-sm">
-        <slot></slot> <!-- Content goes here -->
+        <slot v-if="!lazy || wasOpened"></slot>
         </div>
     </transition>
   </div>
@@ -21,18 +21,22 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const { title, startOpen = false, headerClass = '' } = defineProps<{
+const { title, startOpen = false, headerClass = '', lazy = false } = defineProps<{
   title: string
   startOpen?: boolean
   headerClass?: string
+  /** Create the content only once it is opened. */
+  lazy?: boolean
 }>()
 
 const isOpen = ref(startOpen)
+const wasOpened = ref(startOpen)
 // Generate a simple unique ID for aria-controls
 const uid = Math.random().toString(36).substring(2, 9);
 
 function toggle() {
   isOpen.value = !isOpen.value
+  wasOpened.value = true
 }
 </script>
 

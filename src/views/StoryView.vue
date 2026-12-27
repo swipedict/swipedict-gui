@@ -165,7 +165,7 @@ const createdLabel = computed(() => story.value
 
 /** Back to the learning summary the story belongs to, when this device is registered. */
 const backTo = computed(() => story.value?.dictionaryPath && appStore.isUserRegistered
-  ? { name: 'learningSummary', params: { dictionaryPath: story.value.dictionaryPath } }
+  ? { name: 'topicSelection', params: { dictionaryPath: story.value.dictionaryPath } }
   : { name: 'root' });
 
 async function load(id: string) {

@@ -11,8 +11,8 @@ const DIALOGS = [
     data.items.add(new File([Uint8Array.fromBase64('R0lGODlhAQABAIAAAAAAAP///yH5BAAAAAAALAAAAAABAAEAAAIBRAA7')], 'x.gif', { type: 'image/gif' }));
     document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   })],
-  ['/summary/ms-de-ro', 'Problemwörter', page => page.clickText('Liste anzeigen')],
-  ['/summary/ms-de-ro', 'Schwierige Wörter', page => page.clickText('Diese Wörter üben')],
+  ['/topics/ms-de-ro', 'Problemwörter', page => page.clickText('Problemwörter')],
+  ['/topics/ms-de-ro', 'Schwierige Wörter', page => page.clickText('Schwierige Wörter üben')],
 ];
 
 export default async function (page, check) {

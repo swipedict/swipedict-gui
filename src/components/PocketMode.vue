@@ -55,7 +55,7 @@ import { useRouter } from 'vue-router';
 import { ChevronRightIcon, DevicePhoneMobileIcon } from '@heroicons/vue/24/outline';
 import PadIcon from '@/components/PadIcon.vue';
 import { gamepadName } from '@/services/gamepadService';
-import { isPocketModeOn, togglePocketMode } from '@/services/pocketMode';
+import { isPocketModeOn, mayLeavePage, togglePocketMode } from '@/services/pocketMode';
 
 const SHOWN_MS = 5000;
 
@@ -107,7 +107,7 @@ watch(isPocketModeOn, isOn => {
 });
 
 // The system's back gesture must not end the exercise.
-onUnmounted(useRouter().beforeEach(() => !isPocketModeOn.value));
+onUnmounted(useRouter().beforeEach(mayLeavePage));
 
 function onKeydown(event: KeyboardEvent) {
     if (!isPocketModeOn.value || !event.isTrusted || event.key !== 'Escape') return;

@@ -53,8 +53,8 @@
              <RouterLink :to="{ name: 'srsReview', params: { dictionaryPath: props.dictionaryPath } }" class="text-sm text-primary-600 dark:text-primary-400 hover:underline block">
                  {{ $t('srsFastReview.title') }}
              </RouterLink>
-             <RouterLink :to="{ name: 'learningSummary', params: { dictionaryPath: props.dictionaryPath } }" class="text-sm text-primary-600 dark:text-primary-400 hover:underline block">
-                 {{ $t('srsFastReview.toLearningSummary') }}
+             <RouterLink :to="{ name: 'topicSelection', params: { dictionaryPath: props.dictionaryPath } }" class="text-sm text-primary-600 dark:text-primary-400 hover:underline block">
+                 {{ $t('topicSelection.title') }}
              </RouterLink>
          </div>
 

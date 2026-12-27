@@ -97,18 +97,28 @@ export default async function (page, check) {
   check('and pulling the knob all the way ends it', await isOn(), false);
   await toggle();
   for (let i = 0; i < 24 && await left(); i++) await page.press('b', { settle: 700 });
-  check('done in the pocket: said, still locked, the screen may go off', [(await said()).at(-1).startsWith('Alle Karten'), await isOn(), await locks()], [true, true, 0]);
+  check('done in the pocket: said, and it goes on from there', [(await said()).at(-1).startsWith('Alle Karten'), await isOn(), await locks()], [true, true, 1]);
+  await page.press('down', { settle: 500 });
+  await page.press('b', { settle: 500 });
+  check('only A does something', [await page.path(), await page.run(() => !!document.querySelector('[data-pad-focus]'))], ['/srs-review/ms-de-ro', false]);
+  await page.run(() => localStorage.setItem('swipedict_listeningMode', '{"pause":0.5,"examples":0,"words":"hard"}'));
+  await page.press('a', { settle: 1200 });
+  check('A reads the words of today, still in the pocket', [await page.path(), await isOn(), await locks(), await page.run(() => document.querySelector('[aria-pressed="true"]').innerText)], ['/audio-review/ms-de-ro', true, 1, 'Heute gelernt (3)']);
+  await page.run(() => history.back());
+  await page.until(() => document.querySelector('.app-main-content').innerText.includes('Durch.'), 'the end');
+  await sleep(300);
+  check('up to the end, which is said; the screen may go off', [(await said()).at(-1).startsWith('Durch.'), await isOn(), await locks()], [true, true, 0]);
   await page.press('a', { settle: 500 });
   await page.press('down', { settle: 500 });
-  check('then the buttons do nothing any more', [await page.path(), await page.run(() => !!document.querySelector('[data-pad-focus]'))], ['/srs-review/ms-de-ro', false]);
+  check('then the buttons do nothing any more', [await page.path(), await page.run(() => !document.querySelector('.app-main-content').innerText.includes('Durch.') || !!document.querySelector('[data-pad-focus]'))], ['/audio-review/ms-de-ro', false]);
   await page.key('Escape', { settle: 500 });
   check('Escape on a keyboard ends it', await isOn(), false);
 
   // --- Hard words ---
   await makeHard();
-  await page.open('/summary/ms-de-ro');
+  await page.open('/topics/ms-de-ro');
   await page.press('b'); // the gamepad again
-  await page.clickText('Diese Wörter üben');
+  await page.clickText('Schwierige Wörter üben');
   await page.until(() => document.querySelector('[role="dialog"] p.font-mono'), 'the first hard word');
   const progress = () => page.run(() => document.querySelector('[role="dialog"] p.font-mono')?.innerText.match(/\d+ von \d+/)?.[0]);
   await sleep(500);
@@ -120,7 +130,7 @@ export default async function (page, check) {
   await page.press('b', { settle: 500 });
   check('its buttons work, L and touches do not', await progress(), '2 von 3');
   for (let i = 0; i < 10; i++) await page.press('b', { settle: 400 });
-  check('at the end the dialog stays, and nothing underneath reacts', [(await said()).at(-1), await page.run(() => !!document.querySelector('[role="dialog"]')), await page.path()], ['Sitzung abgeschlossen', true, '/summary/ms-de-ro']);
+  check('at the end the dialog stays, and nothing underneath reacts', [(await said()).at(-1), await page.run(() => !!document.querySelector('[role="dialog"]')), await page.path()], ['Sitzung abgeschlossen', true, '/topics/ms-de-ro']);
   await toggle();
   check('then it ends as well', await isOn(), false);
   await page.press('l', { settle: 500 });

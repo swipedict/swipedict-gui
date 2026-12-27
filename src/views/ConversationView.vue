@@ -2,8 +2,8 @@
   <PageWrapper size="xl">
     <PageHeader
       :title="$t('conversation.pageTitle')"
-      :back-to="{ name: 'learningSummary', params: { dictionaryPath } }"
-      :back-label="$t('general.back')"
+      :back-to="{ name: 'topicSelection', params: { dictionaryPath } }"
+      :back-label="$t('topicSelection.title')"
     />
 
     <div class="space-y-5">

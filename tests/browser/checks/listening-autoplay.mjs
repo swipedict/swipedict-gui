@@ -23,7 +23,7 @@ export default async function (page, check) {
     select.selectedIndex = [...select.options].findIndex(option => option.text === label);
     select.dispatchEvent(new Event('change', { bubbles: true }));
   }, label);
-  const chosen = () => page.run(() => [document.querySelector('#examples-select').selectedOptions[0].text, document.querySelector('[aria-pressed="true"]').innerText]);
+  const chosen = () => page.run(() => [document.querySelector('#examples-select').selectedOptions[0].text, [...document.querySelectorAll('[aria-pressed="true"]')].at(-1).innerText]);
   const untilWord = n => page.until(n => document.querySelector('.app-main-content').innerText.includes(`${n} von 3`), `word ${n}`, n);
 
   await page.go('/audio-review/ms-de-ro');

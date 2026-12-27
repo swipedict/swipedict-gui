@@ -12,7 +12,7 @@ vi.mock('@/services/db', () => ({
 
 const { answerCard, createInitialSrsData } = await import('@/services/srsService');
 const { recallProbability } = await import('@/services/memoryModel');
-const { askedSide, hardestFirst, isStrugglingCard } = await import('@/services/srsCards');
+const { askedSide, hardestFirst, isStrugglingCard, lastLearned } = await import('@/services/srsCards');
 const { LEECH_THRESHOLD, MAX_INTERVAL_DAYS, MIN_EASE_FACTOR, TARGET_RECALL } = await import('@/services/srsConstants');
 
 const MINUTE = 60_000;
@@ -179,6 +179,14 @@ it('sorts the hardest first, cards with and without a memory', () => {
   const memory = (difficulty: number) => ({ stability: 5, stabilityFast: 5, difficulty, at: 0 });
   const cards = [card('usual', {}), card('hard', { memory: memory(8) }), card('easy', { memory: memory(1) }), card('forgotten', { lapses: 2 }), card('old hard', { easeFactor: 1.3 })];
   expect(cards.sort(hardestFirst).map(({ wordId }) => wordId)).toEqual(['forgotten', 'old hard', 'hard', 'usual', 'easy']);
+});
+
+it('finds what was learned last: the whole latest day, nothing if nothing was', () => {
+  const at = (day: number, hour: number) => ({ lastReviewDate: new Date(2026, 11, day, hour).getTime() });
+  const [never, before, morning, evening] = [{}, at(26, 23), at(27, 0), at(27, 20)];
+  expect(lastLearned([never, before, evening, morning])).toEqual([evening, morning]);
+  expect(lastLearned([never, before])).toEqual([before]);
+  expect(lastLearned([never])).toEqual([]);
 });
 
 it('asks both sides in turn if wanted', () => {

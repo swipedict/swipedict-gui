@@ -20,3 +20,17 @@ export function togglePocketMode() {
     isPocketModeOn.value = !isPocketModeOn.value;
     navigator.vibrate?.(60); // to be felt in the pocket, too
 }
+
+let isMovingOn = false;
+
+/** From one exercise to the next. Any other way off the page is a touch or a gesture (PocketMode.vue). */
+export async function moveOn(go: () => Promise<unknown>) {
+    isMovingOn = true;
+    try {
+        await go();
+    } finally {
+        isMovingOn = false;
+    }
+}
+
+export const mayLeavePage = () => !isPocketModeOn.value || isMovingOn;

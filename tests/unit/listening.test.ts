@@ -35,13 +35,13 @@ afterEach(() => { vi.unstubAllGlobals(); });
 it('remembers how it reads, and takes over the pause chosen earlier', () => {
   const stored = new Map<string, string>();
   vi.stubGlobal('localStorage', { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value) });
-  expect(loadListeningSettings()).toEqual({ pause: 2, examples: 2 });
-  expect(loadListeningSettings('key')).toEqual({ pause: 'key', examples: 2 });
-  saveListeningSettings({ pause: 0.5, examples: 0 });
-  expect(loadListeningSettings('key')).toEqual({ pause: 0.5, examples: 0 });
-  for (const broken of ['{', 'null', '{"pause":3,"examples":"many"}']) {
+  expect(loadListeningSettings()).toEqual({ pause: 2, examples: 2, words: 'hard' });
+  expect(loadListeningSettings('key')).toEqual({ pause: 'key', examples: 2, words: 'hard' });
+  saveListeningSettings({ pause: 0.5, examples: 0, words: 'recent' });
+  expect(loadListeningSettings('key')).toEqual({ pause: 0.5, examples: 0, words: 'recent' });
+  for (const broken of ['{', 'null', '{"pause":3,"examples":"many","words":1}']) {
     stored.forEach((_, key) => stored.set(key, broken));
-    expect(loadListeningSettings()).toEqual({ pause: 2, examples: 2 });
+    expect(loadListeningSettings()).toEqual({ pause: 2, examples: 2, words: 'hard' });
   }
 });
 

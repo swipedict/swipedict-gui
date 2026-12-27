@@ -225,7 +225,7 @@
     "deviceNamePlaceholder": "e.g. Galaxy Pad",
     "deviceNameSaved": "Device name saved.",
     "storyByMailLabel": "Stories by mail",
-    "storyByMailDescription": "Shows a button on the learning summary that sends your hard words to SwipeDict’s story mailbox with the subject \"makeStory\". The reply contains the story with audio and a link into the app. Works only for senders that mailbox allows.",
+    "storyByMailDescription": "Shows a button on the page “Learn” that sends your hard words to SwipeDict’s story mailbox with the subject \"makeStory\". The reply contains the story with audio and a link into the app. Works only for senders that mailbox allows.",
     "driveChecking": "Looking for a newer state on Google Drive …",
     "driveNewer": "Google Drive holds a newer state from {date}. Loading it replaces what is on this device.",
     "driveNewerFirstSync": "Google Drive holds a SwipeDict state from {date}, but this device has never synced. Loading it replaces what is on this device.",
@@ -417,28 +417,13 @@
     "feedback": "Feedback"
   },
   "topicSelection": {
-    "title": "Start Learning",
-    "subtitle": "Pick a set of flashcards to practice",
-    "studyByFilter": "or study a specific subset:",
-    "backToDictionariesTitle": "Back to Dictionary Selection",
-    "changeDictionary": "Change Dictionary",
+    "title": "Learn",
     "loadingIndexAndSrs": "Loading Index & SRS Status...",
     "errorLoadingDictionary": "Error loading dictionary",
-    "srsFastReview": {
-      "title": "SRS Fast Review",
-      "cardsDue": "Cards due",
-      "noneDue": "No cards due!",
-      "checking": "Checking..."
-    },
-    "learningSummary": {
-      "linkText": "Learning Summary",
-      "description": "Statistics & Charts"
-    },
     "allWords": "All Words",
     "allWordsNew": "{count} new words",
     "noWordsOrTopicsFound": "No words or topics found in the index for '{dict}'.",
     "tryAgain": "Try again",
-    "otherTopics": "Other Topics",
     "moreTopics": "{count} More Topics",
     "shuffle": "Shuffle",
     "shuffleTooltip": "Shuffle new words in this list",
@@ -446,8 +431,17 @@
     "groups": {
       "level": "Language Level (A1-C2)",
       "pos": "Parts of Speech",
-      "etymology": "Etymology"
-    }
+      "etymology": "Etymology",
+      "topic": "Topics",
+      "register": "Register",
+      "property": "Properties"
+    },
+    "dictionaries": "Dictionaries",
+    "newWords": "New words",
+    "allDone": "Done for today!",
+    "due": "Due now",
+    "dueWithNew": "Due now, {count} of them new",
+    "nothingKept": "No words to learn yet. Choose a group below and keep some words, then the app asks them here."
   },
   "dictionaryList": {
     "searchPlaceholder": "Search in {source}/{target}...",
@@ -549,50 +543,51 @@
     "dictionaryNotLoaded": "Dictionary not loaded …"
   },
   "srsFastReview": {
-    "title": "SRS Fast Review",
+    "title": "Today’s review",
     "remainingCardsOfInitial": "{count} remaining (of {initialCount})",
     "newCardsInSession": "{count} new",
     "errorLoadingSession": "Error loading SRS session: {error}",
     "allSessionCardsDone": "All cards for this session completed! Well done!",
     "noCardsDueOrNew": "No cards currently due or scheduled as new for today.",
-    "toTopicsLink": "To Topic Selection",
-    "toLearningSummary": "To Learning Summary",
     "leechDetected": "\"{word}\" keeps slipping — open it and add a drawing, image or recording to anchor it.",
     "repeatSoon": "\"{word}\" will come up again shortly.",
     "rateError": "Rating failed: {error}",
-    "reveal": "Reveal"
+    "reveal": "Reveal",
+    "listen": "Hear them again",
+    "listenHint": "Reads today’s words to you with examples, the hardest first.",
+    "listenWithA": "Press A to hear them again.",
+    "listenWithBottomButton": "Press the bottom button to hear them again.",
+    "moreExercises": "More exercises"
   },
-  "learningSummary": {
-    "pageTitle": "Learning Progress",
-    "dictionaryContext": "(Dictionary: {title})",
-    "updateButtonTitle": "Refresh data",
-    "loadingStatistics": "Loading learning statistics...",
-    "errorLoadingStatistics": "Error loading statistics: {error}",
-    "noSrsDataMessage": "No SRS data found for this dictionary. Add words via the 'Keep' status and review them in Fast Review.",
-    "goToTopics": "Topics",
-    "dueToday": "Due Today",
-    "newCards": "New Cards",
-    "learningCards": "Learning",
-    "matureCards": "Mature (> {days}d)",
-    "totalActiveCards": "Total active SRS cards:",
-    "forecastTitle": "Due Forecast (7 days)",
-    "dueCardsAxisLabel": "Due Cards",
-    "distributionTitle": "Card Distribution",
-    "noDataForForecast": "No cards due in the next 7 days.",
-    "noDataForDistribution": "No cards to analyze distribution.",
-    "startReviewButtonText": "Start Fast Review ({count})",
-    "leechCards": "Problem words",
-    "leechHint": "Words forgotten {count} or more times. Open one and add a drawing, image or recording to make it stick.",
-    "leechShowList": "Show the list →",
-    "leechEmpty": "No problem words right now.",
-    "leechLapses": "{count}× forgotten",
-    "practiceButton": "Practise these words",
-    "audioReviewButton": "Listening mode",
-    "conversationButton": "Practise speaking – talk with the AI",
-    "storyMailButton": "Order a story by mail",
-    "storyMailHint": "Opens a mail with your hardest words. The story with audio comes back as a reply once your PC picks up the mail.",
-    "storiesTitle": "Your stories",
-    "listeningQuizButton": "Listening quiz"
+  "exercises": {
+    "title": "Practise more",
+    "wordCount": "{count} word | {count} words",
+    "listeningHint": "Just listen, on the go too",
+    "quizHint": "Hear it, choose the meaning",
+    "conversationHint": "Talk with the AI",
+    "story": "Order a story",
+    "storyHint": "By mail, with your hardest words",
+    "leechHint": "{count}, often forgotten",
+    "stories": "Your stories ({count})"
+  },
+  "leeches": {
+    "title": "Problem words",
+    "hint": "Words forgotten {count} or more times. Open one and add a drawing, image or recording to make it stick.",
+    "empty": "No problem words right now.",
+    "lapses": "{count}× forgotten"
+  },
+  "statistics": {
+    "heading": "Your progress",
+    "title": "Statistics",
+    "new": "New",
+    "learning": "Learning",
+    "young": "Learned (up to {days} days)",
+    "mature": "Known (from {days} days)",
+    "total": "Words you learn in total:",
+    "forecast": "Due in the next 7 days",
+    "dueWords": "Due words",
+    "noForecast": "No learned word is due in the next 7 days.",
+    "distribution": "Distribution"
   },
   "srsProgress": {
     "title": "SRS Details",
@@ -723,9 +718,8 @@
   },
   "audioReview": {
     "pageTitle": "Listening mode",
-    "back": "Back to progress",
-    "empty": "No words are giving you trouble right now — nothing to read out.",
-    "done": "Done. That was every problem word.",
+    "empty": "Nothing to read out yet. Learn some words first.",
+    "done": "Done. That was every word.",
     "restart": "Start again",
     "progress": "{current} of {total}",
     "previous": "Previous",
@@ -749,7 +743,11 @@
     "original": "Original",
     "play": "Read aloud",
     "pause": "Pause",
-    "exampleOf": "Example {current} of {total}"
+    "exampleOf": "Example {current} of {total}",
+    "wordsLabel": "Which words",
+    "wordsHard": "Hard ones ({count})",
+    "wordsToday": "Learned today ({count})",
+    "wordsRecent": "Learned last ({count})"
   },
   "conversation": {
     "pageTitle": "Speaking practice",
@@ -961,7 +959,6 @@
   },
   "listeningQuiz": {
     "pageTitle": "Listening quiz",
-    "back": "Back to progress",
     "empty": "No words to learn yet. Keep a few words first, then you can quiz yourself on them here.",
     "listen": "Listen again",
     "question": "What does this word mean?",

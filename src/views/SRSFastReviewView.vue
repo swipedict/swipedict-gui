@@ -20,7 +20,7 @@
             <div class="w-full px-3 sm:px-4 pt-2 pb-2 sticky top-0 z-20 border-b border-slate-200 dark:border-slate-700
                         bg-white/80 dark:bg-surface-900/80 backdrop-blur-md supports-[backdrop-filter]:bg-white/70">
                 <div class="flex items-center gap-2">
-                    <BackButton :to="{ name: 'topicSelection', params: { dictionaryPath: currentDictionaryPath } }" class="shrink-0">{{ $t('srsFastReview.toTopicsLink') }}</BackButton>
+                    <BackButton :to="{ name: 'topicSelection', params: { dictionaryPath: currentDictionaryPath } }" class="shrink-0">{{ $t('topicSelection.title') }}</BackButton>
                     <h1 class="text-lg sm:text-xl font-heading font-bold text-slate-800 dark:text-slate-100 truncate min-w-0">
                         {{ $t('srsFastReview.title') }}
                     </h1>
@@ -33,11 +33,16 @@
             </div>
         </template>
         <template #empty-actions>
-             <div class="mt-4 space-y-2" v-if="!isLoadingInitialData && !loadError">
-                <RouterLink :to="{ name: 'learningSummary', params: { dictionaryPath: currentDictionaryPath } }" class="block text-sm text-primary-600 dark:text-primary-400 hover:underline font-medium">
-                    {{ $t('srsFastReview.toLearningSummary') }}
+             <div class="mt-5 space-y-3" v-if="!isLoadingInitialData && !loadError">
+                <template v-if="isFinished">
+                    <button @click="listen" class="btn-primary">
+                        <SpeakerWaveIcon class="h-5 w-5" /> {{ $t('srsFastReview.listen') }} <KeyHint pad="a" keyboard="Enter" class="ml-1" />
+                    </button>
+                    <p class="text-xs">{{ $t('srsFastReview.listenHint') }}</p>
+                </template>
+                <RouterLink :to="{ name: 'topicSelection', params: { dictionaryPath: currentDictionaryPath } }" class="btn-secondary">
+                    {{ $t('srsFastReview.moreExercises') }}
                 </RouterLink>
-                <button @click="goBack" class="block text-sm text-primary-600 dark:text-primary-400 hover:underline">{{ $t('srsFastReview.toTopicsLink') }}</button>
              </div>
              <div v-if="loadError" class="mt-2 text-sm text-red-600">
                 {{ $t('srsFastReview.errorLoadingSession', { error: loadError }) }}
@@ -51,6 +56,7 @@
 import { ref, computed, onMounted, nextTick, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { SpeakerWaveIcon } from '@heroicons/vue/24/outline';
 import GenericWordListView from '@/components/GenericWordListView.vue';
 import { FaceType, SrsActions } from '@/types/cardConstants';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
@@ -65,7 +71,11 @@ import { useHandsFree } from '@/composables/useHandsFree';
 import { usePageKeys } from '@/composables/usePageKeys';
 import { inputMode } from '@/services/inputMode';
 import { isRevealKey, ratingForKey } from '@/services/padRatings';
+import { gamepadHasNintendoLetters } from '@/services/gamepadService';
+import { handOverToListening } from '@/services/listeningSettings';
+import { moveOn } from '@/services/pocketMode';
 import BackButton from '@/components/BackButton.vue';
+import KeyHint from '@/components/KeyHint.vue';
 import PocketModeButton from '@/components/PocketModeButton.vue';
 import type { WordEntry, SrsRating, SrsData } from '@/types';
 import type { FaceInteractionConfig, CardActionEventPayload, CardHintRequestPayload } from '@/types/interactiveCard';
@@ -98,11 +108,11 @@ const newCardsShownInSession = ref(0);
 
 const genericListRef = ref<any>(null) // generic component: InstanceType<> cannot express it;
 
+const isFinished = computed(() => initialCardCount.value > 0 && displayedCardsSrs.value.length === 0);
+
 const srsCompletionMessage = computed(() => {
     if (isLoadingInitialData.value || loadError.value) return '';
-    if (initialCardCount.value > 0 && displayedCardsSrs.value.length === 0) {
-        return t('srsFastReview.allSessionCardsDone');
-    }
+    if (isFinished.value) return t('srsFastReview.allSessionCardsDone');
     if (initialCardCount.value === 0 && displayedCardsSrs.value.length === 0) {
         return t('srsFastReview.noCardsDueOrNew');
     }
@@ -364,6 +374,14 @@ function handleSrsKeydown(e: KeyboardEvent) {
     const target = e.target as HTMLElement | null;
     if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (isFinished.value) {
+        // Enter on a chosen link or button presses that.
+        const chosen = target?.closest<HTMLElement>('a, button');
+        if (key !== 'Enter' || (chosen && (e.isTrusted || chosen.dataset.padFocus !== undefined))) return;
+        e.preventDefault();
+        listen();
+        return;
+    }
     const rating = ratingForKey(key);
     if (!rating && !OTHER_KEYS.has(key)) return;
 
@@ -402,8 +420,9 @@ useHandsFree({
         const item = displayedCardsSrs.value.find(({ srsInfo }) => srsInfo.wordId === genericListRef.value?.focusedId);
         if (item) sayCard(item);
     },
-    isFinished: () => initialCardCount.value > 0 && displayedCardsSrs.value.length === 0,
-    doneText: () => srsCompletionMessage.value,
+    isFinished: () => isFinished.value,
+    doneText: () => `${srsCompletionMessage.value} ${t(gamepadHasNintendoLetters.value ? 'srsFastReview.listenWithA' : 'srsFastReview.listenWithBottomButton')}`,
+    leadsOn: () => isFinished.value,
 });
 
 // The highlighted card shows which key does what, so there is one from the start.
@@ -413,7 +432,12 @@ watch([inputMode, isLoadingInitialData], async ([mode, isLoading]) => {
     genericListRef.value?.ensureKeyboardFocus();
 });
 
-function goBack() { if (currentDictionaryPath.value) router.push({ name: 'topicSelection', params: { dictionaryPath: currentDictionaryPath.value } }); else router.push({ name: 'welcome' }); }
+/** On to hearing the words of this session. In its place, so that back leads out and not to a review
+ *  with nothing left in it. */
+function listen() {
+    handOverToListening();
+    void moveOn(() => router.replace({ name: 'audioReview', params: { dictionaryPath: currentDictionaryPath.value } }));
+}
 
 onMounted(loadSessionData);
 

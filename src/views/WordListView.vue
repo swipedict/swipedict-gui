@@ -45,7 +45,7 @@
             <div v-else class="w-full px-3 sm:px-4 pt-3 pb-2 sticky top-0 z-20 border-b border-slate-200 dark:border-slate-700
                             bg-white/80 dark:bg-surface-900/80 backdrop-blur-md supports-[backdrop-filter]:bg-white/70">
                 <div class="flex items-center mb-3 gap-2">
-                    <BackButton :to="{ name: 'topicSelection', params: { dictionaryPath: props.dictionaryPath } }" class="shrink-0">{{ $t('topicSelection.otherTopics') }}</BackButton>
+                    <BackButton :to="{ name: 'topicSelection', params: { dictionaryPath: props.dictionaryPath } }" class="shrink-0">{{ $t('topicSelection.title') }}</BackButton>
                     <h1 class="text-lg sm:text-xl font-heading font-bold text-slate-800 dark:text-slate-100 truncate min-w-0 flex-1">{{ exploreViewTitle }}</h1>
                 </div>
                 <div class="flex flex-row flex-wrap gap-2 justify-end">

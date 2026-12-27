@@ -3,7 +3,7 @@
  * trouble, which one is harder. Free of runtime imports beyond constants.
  */
 import type { AppSettings, SrsData } from '@/types';
-import { INITIAL_EASE_FACTOR, MIN_EASE_FACTOR } from './srsConstants';
+import { INITIAL_EASE_FACTOR, LEECH_THRESHOLD, MIN_EASE_FACTOR } from './srsConstants';
 
 /** From this difficulty (1–10) on a word was forgotten or found hard more than once … */
 const HARD_FROM = 7;
@@ -38,6 +38,18 @@ export function isStrugglingCard(card: Pick<SrsData, 'state' | 'memory' | 'easeF
     if (card.state !== 'review') return false;
     if (!card.memory) return card.easeFactor < HARD_EASE;
     return card.memory.difficulty >= HARD_FROM && card.memory.stability < SETTLED_AFTER_DAYS;
+}
+
+/** Forgotten again and again. By the count, too: some crossed it before the mark existed. */
+export function isLeech(card: Pick<SrsData, 'isLeech' | 'lapses'>): boolean {
+    return !!card.isLeech || card.lapses >= LEECH_THRESHOLD;
+}
+
+/** The cards of the latest day on which anything was answered. */
+export function lastLearned<T extends Pick<SrsData, 'lastReviewDate'>>(cards: T[]): T[] {
+    const latest = cards.reduce((max, card) => Math.max(max, card.lastReviewDate ?? 0), 0);
+    const day = new Date(latest).setHours(0, 0, 0, 0);
+    return latest ? cards.filter(card => (card.lastReviewDate ?? 0) >= day) : [];
 }
 
 function difficultyOf(card: Pick<SrsData, 'memory' | 'easeFactor'>): number {

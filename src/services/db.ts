@@ -237,6 +237,10 @@ export async function deleteSrsData(wordId: string): Promise<void> {
         await db.reviewLog.where('wordId').equals(wordId).delete();
     });
 }
+/**
+ * What a review serves right now. Count these for the learner, not the cards that are due: new ones
+ * are created due, but only some of them come per day.
+ */
 export async function getDueSrsCardsForSession(dictionaryPath: string, now: number, newCardLimit: number): Promise<SrsData[]> {
     const reviewAndLapsedCards = await db.srsData.where('dictionaryPath').equals(dictionaryPath).and(card => (card.state === 'review' || card.state === 'learning' || card.state === 'lapsed') && card.nextReviewDate <= now).sortBy('nextReviewDate');
     let cardsForSession = [...reviewAndLapsedCards];
@@ -259,18 +263,6 @@ export async function getDueSrsCardsForSession(dictionaryPath: string, now: numb
         }
     }
     return cardsForSession;
-}
-/**
- * How many cards a session would actually serve right now.
- *
- * Deliberately delegates to getDueSrsCardsForSession rather than running its own count query:
- * a plain `nextReviewDate <= now` count includes every new card (they are created due, see
- * srsService.createInitialSrsData) and so ignores the newCardsPerDay cap. That made the review
- * tile promise a backlog the session would never hand out — finishing every offered card still
- * left a non-zero count. Sharing one code path means the two can no longer disagree.
- */
-export async function getDueSrsCardsCount(dictionaryPath: string, now: number, newCardLimit: number): Promise<number> {
-    return (await getDueSrsCardsForSession(dictionaryPath, now, newCardLimit)).length;
 }
 /** Records that a new card was answered for the first time today. Idempotent (keyed put). */
 export async function markCardAsIntroduced(wordId: string, dictionaryPath: string): Promise<void> {

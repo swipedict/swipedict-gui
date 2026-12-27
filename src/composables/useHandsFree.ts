@@ -16,6 +16,8 @@ export function useHandsFree(exercise: {
     isFinished: () => boolean;
     /** Said at the end: silence could also mean that something is broken. */
     doneText: () => string;
+    /** Whether a button now leads on to something else by ear, so that the screen has to stay on. */
+    leadsOn?: () => boolean;
 }) {
     const isShown = usePageShown();
     const isByEar = computed(() => isShown.value && inputMode.value === 'gamepad');
@@ -24,5 +26,5 @@ export function useHandsFree(exercise: {
 
     watch(() => isByEar.value && exercise.isFinished(), isFinished => { if (isFinished) announce(exercise.doneText()); });
 
-    usePocketExercise({ isActive: () => !!exercise.cardOnTurn() });
+    usePocketExercise({ isActive: () => !!exercise.cardOnTurn() || !!exercise.leadsOn?.() });
 }

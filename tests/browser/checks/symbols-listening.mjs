@@ -106,8 +106,8 @@ export default async function (page, check) {
     await page.press('a', { settle: 700 });
   }
   check('the round ends', /richtig/.test(await page.text()) && !await question());
-  for (let i = 0; i < 12 && await page.highlighted() !== 'Zum Lernfortschritt'; i++) await page.press('down');
-  check('A presses what the d-pad chose there', await page.pressUntilPath('a', '/summary'), '/summary/ms-de-ro');
+  for (let i = 0; i < 12 && await page.highlighted() !== 'Lernen'; i++) await page.press('down');
+  check('A presses what the d-pad chose there', await page.pressUntilPath('a', '/topics'), '/topics/ms-de-ro');
   await page.open('/listening-quiz/ms-de-ro');
   for (let i = 0; i < 8 && await question(); i++) {
     await page.press('down', { settle: 300 });

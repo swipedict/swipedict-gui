@@ -192,12 +192,9 @@ const routes: Array<RouteRecordRaw> = [
     beforeEnter: [checkDictionaryContext]
   },
    {
+    // A page of its own until 2026-12-27.
     path: '/summary/:dictionaryPath',
-    name: 'learningSummary',
-    component: () => import('@/views/LearningSummaryView.vue'),
-    props: true,
-    meta: { requiresAuth: true, requiresDictionaryPathInParams: true },
-    beforeEnter: [checkDictionaryContext]
+    redirect: to => ({ name: 'topicSelection', params: to.params }),
   },
   {
     // Opened from the link in a makeStory reply mail. No registration needed: the random id in

@@ -61,7 +61,7 @@ export default async function (page, check) {
   check('recalled twice, every word is done', await left(), 0);
   check('and the end is said', end.at(-1).startsWith('Alle Karten'));
   check('question and answer took turns', end.slice(0, -1).every((line, i) => line === (i % 2 ? 'de srs-question' : 'ro srs-answer')));
-  check('the screen may go off', await locks(), 0);
+  check('and how to hear the words again, so the screen stays on', [end.at(-1).endsWith('Mit A hörst du sie noch einmal.'), await locks()], [true, 1]);
   check('every answer is kept', await page.run(async () => (await (await import('/src/services/db.ts')).db.reviewLog.toArray()).map(({ grade }) => grade)), Array(6).fill(3));
 
   // --- The other way round ---
@@ -83,8 +83,8 @@ export default async function (page, check) {
   // --- Hard words ---
   const progress = async () => page.run(() => document.querySelector('[role="dialog"] p.font-mono')?.innerText.split('\n')[0].match(/\d+ von \d+/)?.[0]);
   const buttons = () => page.run(() => [...document.querySelectorAll('[role="dialog"] button')].map(button => button.innerText.trim().replace(/\s+/g, ' ')).filter(Boolean));
-  await page.open('/summary/ms-de-ro');
-  await page.clickText('Diese Wörter üben');
+  await page.open('/topics/ms-de-ro');
+  await page.clickText('Schwierige Wörter üben');
   await page.until(() => document.querySelector('[role="dialog"] p.font-mono'), 'the first hard word');
   await sleep(1500); // until it has been said
   await page.press('select', { settle: 500 });
@@ -104,7 +104,7 @@ export default async function (page, check) {
   check('the end is said', dialogEnd.at(-1), 'Sitzung abgeschlossen');
   check('counting words, not questions', (await page.run(() => document.querySelector('[role="dialog"]').innerText)).includes('3 Wörter'));
   await page.press('a', { settle: 500 });
-  check('A closes it', [await page.run(() => !!document.querySelector('[role="dialog"]')), await page.path()], [false, '/summary/ms-de-ro']);
+  check('A closes it', [await page.run(() => !!document.querySelector('[role="dialog"]')), await page.path()], [false, '/topics/ms-de-ro']);
   check('and the screen may go off', await locks(), 0);
 
   // --- Without a gamepad ---
@@ -112,8 +112,8 @@ export default async function (page, check) {
   await page.run(async () => { const { db } = await import('/src/services/db.ts'); await db.srsData.toCollection().modify(card => { card.state = 'lapsed'; card.nextReviewDate = Date.now() - 1000; }); });
   await page.open('/srs-review/ms-de-ro');
   check('someone who taps is not talked to', [await said(), await locks()], [[], 0]);
-  await page.open('/summary/ms-de-ro');
-  await page.clickText('Diese Wörter üben');
+  await page.open('/topics/ms-de-ro');
+  await page.clickText('Schwierige Wörter üben');
   await page.until(() => document.querySelector('[role="dialog"] p.font-mono'), 'the first hard word');
   check('nor in the dialog, which shows no keys', [await said(), await buttons()], [[], ['Nochmal hören', 'Antwort zeigen']]);
   await page.key('Enter');

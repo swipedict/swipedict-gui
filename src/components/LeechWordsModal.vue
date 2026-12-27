@@ -1,16 +1,11 @@
 <template>
-  <AppDialog :show="show" :title="$t('learningSummary.leechCards')" @close="close">
+  <AppDialog :show="show" :title="$t('leeches.title')" @close="close">
     <p class="text-xs text-gray-600 dark:text-slate-400 mb-3">
-      {{ $t('learningSummary.leechHint', { count: LEECH_THRESHOLD }) }}
+      {{ $t('leeches.hint', { count: LEECH_THRESHOLD }) }}
     </p>
 
-    <p v-if="isLoadingWords" class="text-sm text-gray-500 dark:text-slate-400 py-6 text-center">
-      <LoadingSpinner class="h-5 w-5 mr-2 text-rose-500" />
-      {{ $t('general.loading') }}
-    </p>
-
-    <p v-else-if="leechWords.length === 0" class="text-sm text-gray-500 dark:text-slate-400 py-6 text-center">
-      {{ $t('learningSummary.leechEmpty') }}
+    <p v-if="leechWords.length === 0" class="text-sm text-gray-500 dark:text-slate-400 py-6 text-center">
+      {{ $t('leeches.empty') }}
     </p>
 
     <ul v-else class="space-y-1.5">
@@ -24,7 +19,7 @@
             <span v-if="word.translation" class="block text-xs text-rose-700/80 dark:text-rose-300/70 break-words">{{ word.translation }}</span>
           </span>
           <span class="text-xs font-mono text-rose-700 dark:text-rose-300 flex-shrink-0 whitespace-nowrap">
-            {{ $t('learningSummary.leechLapses', { count: word.lapses }) }}
+            {{ $t('leeches.lapses', { count: word.lapses }) }}
           </span>
         </button>
       </li>
@@ -33,12 +28,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import AppDialog from '@/components/AppDialog.vue';
-import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import { useDictionaryStore } from '@/stores/dictionaryStore';
-import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
+import { isLeech } from '@/services/srsCards';
 import { LEECH_THRESHOLD } from '@/services/srsConstants';
 import type { SrsData } from '@/types';
 
@@ -52,16 +46,6 @@ const emit = defineEmits<{ (e: 'close'): void }>();
 
 const router = useRouter();
 const store = useDictionaryStore();
-const { isLoadingIndex: isLoadingWords, ensureIndexLoaded } = useDictionaryIndexReady();
-
-
-// LearningSummaryView reads db.srsData directly and never loads the dictionary index, so on a
-// direct navigation to the summary URL masterList is empty and every headword would fall back
-// to its raw wordId. Pull the index in on first open.
-watch(() => props.show, async (isOpen) => {
-  if (!isOpen) return;
-  await ensureIndexLoaded(props.dictionaryPath);
-});
 
 interface LeechWord {
   wordId: string;
@@ -70,11 +54,9 @@ interface LeechWord {
   lapses: number;
 }
 
-// Same rule the summary card counts by (isLeech || lapses >= threshold), so the list length
-// always matches the number shown on the card that opened this dialog.
 const leechWords = computed<LeechWord[]>(() =>
   props.srsData
-    .filter(card => card.isLeech || card.lapses >= LEECH_THRESHOLD)
+    .filter(isLeech)
     .sort((a, b) => b.lapses - a.lapses)
     .map(card => {
       // A leech can outlive its index entry (dictionary updated, word removed). Fall back to

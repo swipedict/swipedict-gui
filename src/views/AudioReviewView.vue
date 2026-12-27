@@ -2,9 +2,27 @@
   <PageWrapper size="xl">
     <PageHeader
       :title="$t('audioReview.pageTitle')"
-      :back-to="{ name: 'learningSummary', params: { dictionaryPath } }"
-      :back-label="$t('audioReview.back')"
+      :back-to="{ name: 'topicSelection', params: { dictionaryPath } }"
+      :back-label="$t('topicSelection.title')"
     />
+
+    <div
+      v-if="queues.hard.length || queues.recent.length"
+      class="mb-3 flex flex-wrap justify-center gap-1.5"
+      role="group"
+      :aria-label="$t('audioReview.wordsLabel')"
+      @click="releaseFocusAfterPointer"
+    >
+      <button
+        v-for="option in WORD_OPTIONS"
+        :key="option"
+        type="button"
+        @click="chooseWords(option)"
+        :disabled="!queues[option].length"
+        :aria-pressed="words === option"
+        :class="[PILL, words === option ? PILL_ON : PILL_OFF]"
+      >{{ wordsText(option) }}</button>
+    </div>
 
     <div v-if="isLoading" class="text-center text-gray-500 p-10">
       <LoadingSpinner class="h-8 w-8 text-blue-500" />
@@ -67,6 +85,8 @@
         </button>
       </div>
 
+      <div class="text-center empty:hidden"><PocketModeButton :without-pad="!stepsByKey" /></div>
+
       <!-- How it reads by itself. -->
       <div class="max-w-md mx-auto text-center">
         <p id="pause-label" class="text-xs font-semibold text-gray-600 dark:text-slate-300 mb-1.5">{{ $t('audioReview.pauseLabel') }}</p>
@@ -77,10 +97,7 @@
             type="button"
             @click="reading.pause = option"
             :aria-pressed="reading.pause === option"
-            class="px-3 py-1.5 rounded-full border text-xs font-semibold transition"
-            :class="reading.pause === option
-              ? 'bg-indigo-600 border-indigo-600 text-white'
-              : 'border-slate-300 dark:border-slate-600 text-gray-700 dark:text-slate-300 hover:border-indigo-400'"
+            :class="[PILL, reading.pause === option ? PILL_ON : PILL_OFF]"
           >{{ pauseText(option) }}</button>
         </div>
         <p v-if="stepsByKey" class="mt-1.5 text-xs text-gray-500 dark:text-slate-400">{{ $t('audioReview.pauseKeyHint') }}</p>
@@ -91,8 +108,6 @@
           </select>
         </div>
       </div>
-
-      <div class="text-center empty:hidden"><PocketModeButton :without-pad="!stepsByKey" /></div>
 
       <p class="text-xs text-center text-gray-500 dark:text-slate-400 max-w-md mx-auto">{{ $t('audioReview.skipHint') }}</p>
     </div>
@@ -107,24 +122,29 @@ import { useI18n } from 'vue-i18n';
 import { PauseIcon, PlayIcon } from '@heroicons/vue/24/solid';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { db } from '@/services/db';
-import { hardestFirst, isStrugglingCard } from '@/services/srsCards';
+import { hardestFirst, isStrugglingCard, lastLearned } from '@/services/srsCards';
 import { useDictionaryIndexReady } from '@/composables/useDictionaryIndexReady';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { usePageKeys } from '@/composables/usePageKeys';
 import { usePocketExercise } from '@/composables/usePocketExercise';
 import { createClipPlayer, spokenWord, withExamples, type WordAudioItem } from '@/services/audioReviewService';
 import { lineAfter, linesToRead, type Clip, type Line } from '@/services/spokenLines';
-import { EXAMPLE_OPTIONS, PAUSE_OPTIONS, loadListeningSettings, saveListeningSettings, type ListeningSettings } from '@/services/listeningSettings';
+import { EXAMPLE_OPTIONS, PAUSE_OPTIONS, WORD_OPTIONS, loadListeningSettings, saveListeningSettings, takeHandOver, type ListeningSettings } from '@/services/listeningSettings';
 import { announce } from '@/services/announce';
 import { heldControls } from '@/services/gamepadService';
 import { isPocketModeOn } from '@/services/pocketMode';
 import type { PadControl } from '@/services/controllerLayout';
+import type { SrsData } from '@/types';
 import KeyHint from '@/components/KeyHint.vue';
 import PocketModeButton from '@/components/PocketModeButton.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 
 const props = defineProps<{ dictionaryPath: string }>();
+
+const PILL = 'px-3 py-1.5 rounded-full border text-xs font-semibold transition disabled:opacity-40';
+const PILL_ON = 'bg-indigo-600 border-indigo-600 text-white';
+const PILL_OFF = 'border-slate-300 dark:border-slate-600 text-gray-700 dark:text-slate-300 hover:border-indigo-400';
 
 const router = useRouter();
 const { ensureIndexLoaded } = useDictionaryIndexReady();
@@ -143,6 +163,17 @@ function pauseText(option: ListeningSettings['pause']): string {
 
 function examplesText(option: ListeningSettings['examples']): string {
     return option === 0 ? t('audioReview.examplesNone') : option === 'all' ? t('audioReview.examplesAll') : String(option);
+}
+
+type Words = ListeningSettings['words'];
+/** What there is to read, as of opening the page. */
+const queues = ref<Record<Words, string[]>>({ hard: [], recent: [] });
+const isRecentToday = ref(false);
+const words = ref<Words>(reading.words);
+
+function wordsText(option: Words): string {
+    const name = option === 'hard' ? 'wordsHard' : isRecentToday.value ? 'wordsToday' : 'wordsRecent';
+    return t(`audioReview.${name}`, { count: queues.value[option].length });
 }
 
 const isLoading = ref(true);
@@ -360,6 +391,24 @@ function primaryAction() {
     else togglePlay();
 }
 
+/** The other words, read from the start if the first ones were being read. */
+function chooseWords(option: Words) {
+    reading.words = option;
+    if (option === words.value) return;
+    const wasRunning = isRunning.value;
+    showWords(option);
+    if (wasRunning) runFrom(0);
+}
+
+function showWords(option: Words) {
+    halt();
+    words.value = option;
+    queue.value = [...queues.value[option]];
+    skippedCount.value = 0;
+    isFinished.value = false;
+    if (queue.value.length) void showWord(0);
+}
+
 function restart() {
     isFinished.value = false;
     runFrom(0);
@@ -466,14 +515,20 @@ onMounted(async () => {
         // Nothing else on this route loads the index, and the queue needs headwords, not wordIds.
         await ensureIndexLoaded(props.dictionaryPath);
         const cards = await db.srsData.where('dictionaryPath').equals(props.dictionaryPath).toArray();
-        queue.value = cards
-            .filter(isStrugglingCard)
-            .sort(hardestFirst)
-            .map(card => card.wordId);
+        const inOrder = (some: SrsData[]) => [...some].sort(hardestFirst).map(card => card.wordId);
+        const recent = lastLearned(cards);
+        queues.value = { hard: inOrder(cards.filter(isStrugglingCard)), recent: inOrder(recent) };
+        isRecentToday.value = recent.some(card => new Date(card.lastReviewDate!).toDateString() === new Date().toDateString());
     } finally {
         isLoading.value = false;
     }
-    if (queue.value.length) await showWord(0);
+    const isHandedOver = takeHandOver();
+    const other: Words = reading.words === 'hard' ? 'recent' : 'hard';
+    showWords(isHandedOver ? 'recent' : queues.value[reading.words].length ? reading.words : other);
+    if (isHandedOver && queue.value.length) {
+        stopWordAudio(); // the review saying that it is over
+        runFrom(0);
+    }
 });
 
 // Leaving the page must not leave a voice talking in the background.

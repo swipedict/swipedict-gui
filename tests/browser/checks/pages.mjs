@@ -2,7 +2,7 @@
 import { sleep } from '../driver.mjs';
 
 const PAGES = [
-  '/profile', '/settings', '/dictionaries', '/topics/ms-de-ro', '/summary/ms-de-ro', '/explore/ms-de-ro/pos:verb', '/dictionary/ms-de-ro',
+  '/profile', '/settings', '/dictionaries', '/topics/ms-de-ro', '/explore/ms-de-ro/pos:verb', '/dictionary/ms-de-ro',
   '/lookup/ms-de-ro?q=haus', '/captures', '/srs-review/ms-de-ro', '/audio-review/ms-de-ro', '/listening-quiz/ms-de-ro',
   '/conversation/ms-de-ro', '/srs-progress/ms-de-ro/ms-de-ro-aber', '/about', '/setup', '/does-not-exist',
 ];
