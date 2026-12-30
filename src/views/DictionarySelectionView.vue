@@ -44,13 +44,8 @@
             </button>
         </div>
 
-       <div v-if="appStore.dictionariesWithUpdates.length > 0" class="p-3 bg-yellow-100 dark:bg-yellow-900/20 border border-yellow-300 dark:border-yellow-700 rounded-md text-sm text-yellow-800 dark:text-yellow-200 shadow">
-           <p class="font-semibold mb-1">{{ $t('dictionarySelection.updatesAvailable', { count: appStore.dictionariesWithUpdates.length }) }}</p>
-           <button @click="applyDiscoveredUpdates" class="mt-1 px-3 py-1 bg-yellow-500 text-white text-xs rounded hover:bg-yellow-600 font-semibold">
-               {{ $t('dictionarySelection.applyUpdatesButton') }}
-           </button>
-       </div>
-       
+       <DictionaryUpdateNotice />
+
        <div v-if="appStore.updateCheckError" class="p-3 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-md text-sm text-red-800 dark:text-red-200 shadow">
            {{ $t('dictionarySelection.errorCheckingUpdates', { error: appStore.updateCheckError }) }}
        </div>
@@ -137,7 +132,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
-import { useI18n } from 'vue-i18n';
 import { ArrowPathIcon, SpeakerWaveIcon } from '@heroicons/vue/24/outline';
 import { useRouter, RouterLink } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
@@ -149,8 +143,8 @@ import MetadataTag from '@/components/MetadataTag.vue';
 import ActionDropdown from '@/components/ActionDropdown.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
+import DictionaryUpdateNotice from '@/components/DictionaryUpdateNotice.vue';
 
-const { t } = useI18n();
 const appStore = useAppStore();
 const router = useRouter();
 const downloader = useDataDownloader();
@@ -173,14 +167,6 @@ function getUpdateInfo(dictionaryPath: string): DictionaryMeta | undefined {
 }
 async function refreshDictionaryList() {
   await appStore.checkForUpdates();
-}
-async function applyDiscoveredUpdates() {
-  const updatesCount = appStore.dictionariesWithUpdates.length;
-  if (updatesCount > 0 && window.confirm(t('dictionarySelection.applyUpdatesConfirm', { count: updatesCount }))) {
-      await appStore.applyDiscoveredUpdates();
-  } else if (updatesCount === 0) {
-      emitter.emit('show-notification', { message: t('dictionarySelection.noUpdatesFound'), type: 'info' });
-  }
 }
 async function forceInitialLoad() {
   appStore.globalIndexLoaded = false;

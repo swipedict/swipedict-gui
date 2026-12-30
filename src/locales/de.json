@@ -246,9 +246,6 @@
     "loading": "Lade Wörterbücher...",
     "errorLoading": "Fehler: Konnte die Liste der Wörterbücher nicht laden.",
     "checkUpdatesTitle": "Auf Updates prüfen",
-    "updatesAvailable": "Updates für {count} Wörterbuch/Wörterbücher verfügbar.",
-    "applyUpdatesButton": "Updates Anwenden",
-    "applyUpdatesConfirm": "Möchtest du {count} Wörterbuch-Update(s) anwenden? Die lokale Liste wird überschrieben.",
     "noUpdatesFound": "Keine neuen Updates gefunden.",
     "errorCheckingUpdates": "Fehler beim Prüfen auf Updates: {error}",
     "prefetchCancel": "Abbrechen",
@@ -265,6 +262,16 @@
     "browseDictionary": "Wörterbuch durchsuchen",
     "browseDictionaryTooltip": "Gesamtes Wörterbuch durchsuchen und filtern",
     "feedback": "Feedback"
+  },
+  "dictionaryUpdate": {
+    "title": "Wörterbuch-Update verfügbar",
+    "version": "{name}, neue Fassung vom {date}",
+    "button": "Jetzt aktualisieren",
+    "running": "Wird aktualisiert … {percent} %",
+    "done": "Das Wörterbuch ist auf dem neuesten Stand.",
+    "failed": "Das Update hat nicht geklappt: {error}",
+    "incomplete": "Einige Dateien fehlen noch. Bitte versuch es noch einmal.",
+    "busy": "Es läuft schon ein Download."
   },
   "topicSelection": {
     "title": "Lernen",

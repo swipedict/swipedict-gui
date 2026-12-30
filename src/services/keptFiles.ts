@@ -4,7 +4,11 @@
  * version kept under the former address then goes. Without a connection it is better than nothing.
  */
 const absolute = (url: string) => new URL(url, window.location.href);
-const withoutHash = ({ origin, pathname }: URL) => origin + pathname;
+/** The file an address stands for, whatever its version: neither the hash nor the count of edits (dose-v3.json). */
+export function fileOf(url: string): string {
+    const { origin, pathname } = absolute(url);
+    return origin + pathname.replace(/-v\d+(?=\.json$)/, '');
+}
 
 /** Keeps a file in place of its former versions. */
 export async function keep(cache: Cache, url: string, response: Response): Promise<void> {
@@ -15,12 +19,15 @@ export async function keep(cache: Cache, url: string, response: Response): Promi
 
 /** The same for many files at once, after they were kept one by one with `cache.put`. */
 export async function forgetFormerVersions(cache: Cache, urls: string[]): Promise<void> {
-    const current = new Map(urls.map(url => [withoutHash(absolute(url)), absolute(url).href]));
-    const outdated = (await cache.keys()).filter(({ url }) => (current.get(withoutHash(new URL(url))) ?? url) !== url);
+    const current = new Map(urls.map(url => [fileOf(url), absolute(url).href]));
+    const outdated = (await cache.keys()).filter(({ url }) => (current.get(fileOf(url)) ?? url) !== url);
     await Promise.all(outdated.map(request => cache.delete(request)));
 }
 
 /** For when the current version cannot be loaded. */
-export function anyVersion(cache: Cache, url: string): Promise<Response | undefined> {
-    return cache.match(url, { ignoreSearch: true });
+export async function anyVersion(cache: Cache, url: string): Promise<Response | undefined> {
+    const sameName = await cache.match(url, { ignoreSearch: true });
+    if (sameName) return sameName;
+    const former = (await cache.keys()).find(request => fileOf(request.url) === fileOf(url));
+    return former && cache.match(former);
 }

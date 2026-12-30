@@ -32,6 +32,7 @@ export const useAppStore = defineStore('app', () => {
     const _lastFetchedRemoteIndex = ref<GlobalIndex | null>(null);
     const isCheckingForUpdates = ref(false);
     const updateCheckError = ref<string | null>(null);
+    const lastUpdateCheck = ref(0);
 
     let _userInfoPromise: Promise<void> | null = null;
     let _globalIndexPromise: Promise<void> | null = null;
@@ -58,13 +59,18 @@ export const useAppStore = defineStore('app', () => {
         }
     });
 
+    /** Servers and copies from before contentHash only have the time of the release to go by. */
+    const isNewer = (remote: DictionaryMeta, local: DictionaryMeta) => remote.contentHash && local.contentHash
+        ? remote.contentHash !== local.contentHash
+        : remote.lastUpdate > (local.lastUpdate || 0);
+
     const dictionariesWithUpdates = computed<DictionaryMeta[]>(() => {
         if (!_lastFetchedRemoteIndex.value?.dictionaries) return [];
         const localMap = new Map(availableDictionaries.value.map(d => [d.path, d]));
         return _lastFetchedRemoteIndex.value.dictionaries.reduce((updates: DictionaryMeta[], remoteDict) => {
             const localDict = localMap.get(remoteDict.path);
             // New dictionary not in local cache, or existing one with newer version
-            if (!localDict || remoteDict.lastUpdate > (localDict.lastUpdate || 0)) {
+            if (!localDict || isNewer(remoteDict, localDict)) {
                 updates.push(remoteDict);
             }
             return updates;
@@ -74,6 +80,7 @@ export const useAppStore = defineStore('app', () => {
     // --- Main Actions ---
 
     async function _fetchRemoteIndex(): Promise<boolean> {
+        lastUpdateCheck.value = Date.now();
         try {
             const url = `${BASE_SERVER_URL}/dictionaries.json?t=${Date.now()}`;
             const response = await fetch(url, { cache: 'no-store' });
@@ -150,9 +157,9 @@ export const useAppStore = defineStore('app', () => {
             globalIndexGeneratedAt.value = newIndexData.generatedAt || null;
             await cacheGlobalDicts(newIndexData);
             _lastFetchedRemoteIndex.value = null;
-            emitter.emit('show-notification', { message: "Wörterbuch-Updates angewendet.", type: 'success' });
+            emitter.emit('show-notification', { message: i18n.global.t('dictionaryUpdate.done'), type: 'success' });
         } catch (error: any) {
-            emitter.emit('show-notification', { message: `Fehler beim Anwenden der Updates: ${error.message}`, type: 'error' });
+            emitter.emit('show-notification', { message: i18n.global.t('dictionaryUpdate.failed', { error: error.message }), type: 'error' });
         }
     }
     
@@ -312,7 +319,7 @@ export const useAppStore = defineStore('app', () => {
         globalIndexServerInfo, globalIndexGeneratedAt,
         currentUserInfo, isLoadingUserInfo, checkedInitialUserStatus,
         apiKeys,
-        isCheckingForUpdates, updateCheckError,
+        isCheckingForUpdates, updateCheckError, lastUpdateCheck,
         selectedDictionary, isUserRegistered, userName, currentLocale,
         dictionariesWithUpdates,
         loadGlobalIndex,

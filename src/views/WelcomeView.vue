@@ -18,6 +18,8 @@
         <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">{{ $t('welcome.subtitle') }}</p>
       </section>
 
+      <DictionaryUpdateNotice />
+
       <!-- 2. Quick Actions Grid -->
       <section class="grid grid-cols-2 gap-2 sm:gap-3">
         <RouterLink :to="{ name: 'profile' }" 
@@ -142,6 +144,7 @@ import {
     UserIcon
 } from '@heroicons/vue/24/outline';
 import SyncStatus from '@/components/SyncStatus.vue';
+import DictionaryUpdateNotice from '@/components/DictionaryUpdateNotice.vue';
 
 const appStore = useAppStore();
 

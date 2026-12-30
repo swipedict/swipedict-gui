@@ -106,6 +106,8 @@ export interface DictionaryMeta {
     path: string;
     version: string;
     buildVersion?: string;
+    /** Changes with any word, text or clip; lastUpdate with every release. */
+    contentHash?: string;
     lastUpdate: number;
     schemaVersion: string;
     feedback?: string;
@@ -125,6 +127,7 @@ export interface DictionaryIndexFileMetadata {
     dictId: string;
     path: string;
     message: string;
+    contentHash?: string;
     lastUpdate: number;
     sourceLanguage: string;
     targetLanguage: string;

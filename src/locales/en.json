@@ -396,9 +396,6 @@
     "loading": "Loading dictionaries...",
     "errorLoading": "Error: Could not load the list of dictionaries.",
     "checkUpdatesTitle": "Check for Updates",
-    "updatesAvailable": "Updates available for {count} dictionary/dictionaries.",
-    "applyUpdatesButton": "Apply Updates",
-    "applyUpdatesConfirm": "Do you want to apply {count} dictionary update(s)? The local list will be overwritten.",
     "noUpdatesFound": "No new updates found.",
     "errorCheckingUpdates": "Error checking for updates: {error}",
     "prefetchCancel": "Cancel",
@@ -415,6 +412,16 @@
     "browseDictionary": "Browse Dictionary",
     "browseDictionaryTooltip": "Browse and filter the entire dictionary",
     "feedback": "Feedback"
+  },
+  "dictionaryUpdate": {
+    "title": "Dictionary update available",
+    "version": "{name}, new version of {date}",
+    "button": "Update now",
+    "running": "Updating … {percent}%",
+    "done": "The dictionary is up to date.",
+    "failed": "The update did not work: {error}",
+    "incomplete": "Some files are still missing. Please try again.",
+    "busy": "A download is already running."
   },
   "topicSelection": {
     "title": "Learn",
