@@ -263,6 +263,11 @@
     "browseDictionaryTooltip": "Gesamtes Wörterbuch durchsuchen und filtern",
     "feedback": "Feedback"
   },
+  "appUpdate": {
+    "title": "App-Update verfügbar",
+    "version": "Neue Version {version}. Die App lädt dafür kurz neu, dein Lernstand bleibt.",
+    "unreachable": "Der Server ist gerade nicht erreichbar. Bitte versuch es später noch einmal."
+  },
   "dictionaryUpdate": {
     "title": "Wörterbuch-Update verfügbar",
     "version": "{name}, neue Fassung vom {date}",

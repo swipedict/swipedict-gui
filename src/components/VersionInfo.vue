@@ -4,8 +4,8 @@
     <div>
       <h3 class="font-semibold text-gray-700 dark:text-slate-200">{{ $t('versionInfo.appVersion') }}</h3>
       <p class="font-mono">{{ RUNNING_VERSION }}</p>
-      <p v-if="serverVersion && serverVersion !== RUNNING_VERSION" class="mt-1 text-amber-700 dark:text-amber-300">
-        {{ $t('versionInfo.serverNewer', { version: serverVersion }) }}
+      <p v-if="serverBuild && isAppOutdated" class="mt-1 text-amber-700 dark:text-amber-300">
+        {{ $t('versionInfo.serverNewer', { version: serverBuild.appVersion }) }}
         <button @click="reload" :disabled="isReloading" class="ml-1 px-2 py-0.5 rounded bg-amber-500 text-white font-semibold hover:bg-amber-600 disabled:opacity-50">{{ $t('versionInfo.updateNow') }}</button>
       </p>
       <p class="mt-1.5">
@@ -37,19 +37,19 @@
 import { ref, onMounted } from 'vue';
 import { useAppStore } from '@/stores/appStore';
 import { formatUnixTimestamp } from '@/utils/dateUtils';
-import { RUNNING_VERSION, fetchServerVersion, reloadFreshApp } from '@/services/appUpdate';
+import { RUNNING_VERSION, isAppOutdated, lookForAppUpdate, reloadFreshApp, serverBuild } from '@/services/appUpdate';
 
 const appStore = useAppStore();
-const serverVersion = ref<string | null>(null);
 const isReloading = ref(false);
 
-function reload() {
+async function reload() {
     isReloading.value = true;
-    void reloadFreshApp();
+    await reloadFreshApp();
+    isReloading.value = false;
 }
 
-onMounted(async () => {
-    serverVersion.value = await fetchServerVersion();
+onMounted(() => {
+    void lookForAppUpdate();
     if (!appStore.globalIndexLoaded) {
         appStore.loadGlobalIndex();
     }

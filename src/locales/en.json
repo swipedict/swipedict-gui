@@ -413,6 +413,11 @@
     "browseDictionaryTooltip": "Browse and filter the entire dictionary",
     "feedback": "Feedback"
   },
+  "appUpdate": {
+    "title": "App update available",
+    "version": "New version {version}. The app reloads for it, your progress stays.",
+    "unreachable": "The server cannot be reached right now. Please try again later."
+  },
   "dictionaryUpdate": {
     "title": "Dictionary update available",
     "version": "{name}, new version of {date}",

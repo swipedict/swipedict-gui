@@ -18,6 +18,7 @@
         <p class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">{{ $t('welcome.subtitle') }}</p>
       </section>
 
+      <AppUpdateNotice />
       <DictionaryUpdateNotice />
 
       <!-- 2. Quick Actions Grid -->
@@ -121,7 +122,7 @@
   <!-- Version badge -->
   <div class="text-center pt-4 pb-2">
     <span class="text-[10px] text-slate-400 dark:text-slate-600 font-mono select-none">
-      <template v-if="buildInfo">{{ buildInfo.appVersion }} &middot; {{ buildInfo.appBuildDate }}</template>
+      {{ RUNNING_VERSION }}<template v-if="serverBuild && !isAppOutdated"> &middot; {{ serverBuild.appBuildDate }}</template>
     </span>
   </div>
 
@@ -129,11 +130,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { computed } from 'vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import { RouterLink } from 'vue-router';
 import { useAppStore } from '@/stores/appStore';
+import { RUNNING_VERSION, isAppOutdated, serverBuild } from '@/services/appUpdate';
 import { 
     UserCircleIcon, 
     InformationCircleIcon, 
@@ -144,17 +146,10 @@ import {
     UserIcon
 } from '@heroicons/vue/24/outline';
 import SyncStatus from '@/components/SyncStatus.vue';
+import AppUpdateNotice from '@/components/AppUpdateNotice.vue';
 import DictionaryUpdateNotice from '@/components/DictionaryUpdateNotice.vue';
 
 const appStore = useAppStore();
 
 const isLoading = computed(() => !appStore.checkedInitialUserStatus || !appStore.globalIndexLoaded);
-
-const buildInfo = ref<{ appVersion: string; appBuildDate: string } | null>(null);
-onMounted(async () => {
-    try {
-        const res = await fetch('/cicd.json?t=' + Date.now());
-        if (res.ok) buildInfo.value = await res.json();
-    } catch { /* ignore */ }
-});
 </script>
