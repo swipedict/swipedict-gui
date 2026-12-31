@@ -10,7 +10,7 @@
 const OPENAI_CHAT_URL = 'https://api.openai.com/v1/chat/completions';
 
 /** Cheap and fast enough for short, structured replies. Overridable per call. */
-export const DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
+export const DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
 
 export interface OpenAiJsonRequest {
     apiKey: string;
@@ -40,6 +40,7 @@ export async function requestJson(req: OpenAiJsonRequest): Promise<any> {
         body: JSON.stringify({
             model: req.model || DEFAULT_OPENAI_MODEL,
             response_format: { type: 'json_object' },
+            reasoning_effort: 'none', // faster, and the model takes a temperature only without reasoning
             temperature: req.temperature,
             messages: [
                 { role: 'system', content: req.systemPrompt },

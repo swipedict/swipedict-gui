@@ -9,8 +9,8 @@
  *
  * So we probe with the smallest possible real completion instead. Unlike `GET /v1/models`,
  * which authenticates but never touches billing, a completion makes OpenAI check quota — which
- * is what separates "key is wrong" from "key is fine but the prepaid balance ran out". At one
- * token on the cheap model the probe costs a small fraction of a cent.
+ * is what separates "key is wrong" from "key is fine but the prepaid balance ran out". At a few
+ * tokens on the cheap model the probe costs a small fraction of a cent.
  */
 
 import { DEFAULT_OPENAI_MODEL } from './openAiChat';
@@ -38,7 +38,8 @@ export async function validateOpenAiKey(apiKey: string): Promise<KeyValidation> 
             },
             body: JSON.stringify({
                 model: DEFAULT_OPENAI_MODEL,
-                max_tokens: 1,
+                reasoning_effort: 'none',
+                max_completion_tokens: 16, // with only one the model refuses
                 messages: [{ role: 'user', content: 'hi' }],
             }),
         });

@@ -1,4 +1,5 @@
 import { requestJson } from './openAiChat';
+import { languageName } from './practiceTextUtils';
 
 /**
  * Optional AI enrichment for the quick-lookup screen.
@@ -7,9 +8,9 @@ import { requestJson } from './openAiChat';
  * fires only on an explicit button press. Lookup is keystroke-driven, so firing per input event
  * would mean a paid request per character typed.
  *
- * The key travels straight from the browser to api.openai.com. That is the same trade the
- * existing image generator already makes — acceptable for a personal, self-hosted app, but it
- * does mean the key is present in the client and should be one the user can revoke cheaply.
+ * The key travels straight from the browser to api.openai.com. That is acceptable for a personal,
+ * self-hosted app, but it does mean the key is present in the client and should be one the user
+ * can revoke cheaply.
  */
 
 export interface AiLookupExample {
@@ -40,14 +41,15 @@ export interface AiLookupRequest {
 }
 
 function buildPrompt(req: AiLookupRequest): string {
+    const learner = languageName(req.sourceLanguage);
     const contextLine = req.context?.trim()
         ? `\nThe learner met it in this context, use it to pick the right sense: "${req.context.trim()}"`
         : '';
 
-    return `You are helping someone learning ${req.targetLanguage} who speaks ${req.sourceLanguage}.
+    return `You are helping someone learning ${languageName(req.targetLanguage)} who speaks ${learner}.
 Explain the word or phrase: "${req.term}"${contextLine}
 
-It may be an inflected form — identify the dictionary form. It may be in either language; work out which and translate into the other.
+It may be an inflected form — identify the dictionary form. It may be in either language; work out which and translate into the other. Write "meaning" and "notes" in ${learner}.
 
 Reply with JSON only, matching exactly:
 {
