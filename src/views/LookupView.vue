@@ -55,54 +55,7 @@
             </li>
         </ul>
 
-        <!-- No results -->
-        <div v-else-if="trimmedQuery" class="text-center py-8 space-y-4">
-            <p class="text-gray-600 dark:text-slate-300">{{ $t('lookup.noResults', { term: trimmedQuery }) }}</p>
-
-            <!-- Capture on miss -->
-            <div v-if="captureStore.isCaptured(trimmedQuery)" class="flex items-center justify-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
-                <CheckCircleIcon class="w-5 h-5" />
-                {{ $t('lookup.alreadyCaptured') }}
-                <router-link :to="{ name: 'captures' }" class="underline hover:text-emerald-500">{{ $t('lookup.viewCaptures') }}</router-link>
-            </div>
-            <div v-else class="max-w-md mx-auto text-left space-y-2 p-4 rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700">
-                <p class="text-sm font-semibold text-gray-700 dark:text-slate-200">{{ $t('lookup.captureTitle') }}</p>
-                <textarea
-                    v-model="captureContext"
-                    rows="2"
-                    :placeholder="$t('lookup.captureContextPlaceholder')"
-                    class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-slate-600
-                           bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100
-                           focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
-                ></textarea>
-                <button
-                    type="button"
-                    class="btn-primary w-full"
-                    @click="captureCurrentTerm"
-                >
-                    {{ $t('lookup.captureButton', { term: trimmedQuery }) }}
-                </button>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
-                <a
-                    :href="`https://dexonline.ro/definitie/${encodeURIComponent(trimmedQuery)}`"
-                    target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 text-sm
-                           text-gray-700 dark:text-slate-200 hover:border-primary-400 dark:hover:border-primary-500 transition-colors"
-                >
-                    <ArrowTopRightOnSquareIcon class="w-4 h-4" /> {{ $t('lookup.searchDexonline') }}
-                </a>
-                <a
-                    :href="`https://ro.wiktionary.org/wiki/${encodeURIComponent(trimmedQuery)}`"
-                    target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 text-sm
-                           text-gray-700 dark:text-slate-200 hover:border-primary-400 dark:hover:border-primary-500 transition-colors"
-                >
-                    <ArrowTopRightOnSquareIcon class="w-4 h-4" /> {{ $t('lookup.searchWiktionary') }}
-                </a>
-            </div>
-        </div>
+        <p v-else-if="trimmedQuery" class="px-1 text-gray-600 dark:text-slate-300 break-words">{{ $t('lookup.noResults', { term: trimmedQuery }) }}</p>
 
         <!-- Empty state -->
         <p v-else class="text-center text-sm text-gray-400 dark:text-slate-500 py-8">
@@ -111,7 +64,7 @@
 
         <!-- AI enrichment. Only rendered when an OpenAI key is stored, and only fires on an
              explicit press — lookup is keystroke-driven, so auto-calling would bill per keystroke. -->
-        <section v-if="isAiLookupAvailable && trimmedQuery" class="mt-6">
+        <section v-if="isAiLookupAvailable && trimmedQuery" class="mt-4">
             <button
                 v-if="!aiResult && !isAiLoading && (results.length > 0 || aiError)"
                 type="button"
@@ -129,7 +82,7 @@
 
             <p v-if="aiError" class="text-sm text-red-600 dark:text-red-400 text-center py-2">{{ aiError }}</p>
 
-            <div v-if="aiResult" class="text-left p-4 rounded-xl bg-white dark:bg-slate-800 border border-primary-200 dark:border-primary-800 space-y-3">
+            <div v-if="aiResult" class="text-left px-3 py-4 rounded-xl bg-white dark:bg-slate-800 border border-primary-200 dark:border-primary-800 space-y-3">
                 <div class="flex items-baseline justify-between gap-2">
                     <p class="font-semibold text-gray-900 dark:text-slate-100 break-words">
                         {{ aiResult.headword }}
@@ -157,6 +110,61 @@
                 </div>
             </div>
         </section>
+
+        <!-- Nothing found: first where the answer is, in rows like the results, then noting the word down. -->
+        <template v-if="isMissing">
+            <section class="mt-6" aria-labelledby="lookup-online">
+                <h2 id="lookup-online" class="px-1 mb-2 text-sm font-semibold text-gray-700 dark:text-slate-200">{{ $t('lookup.online') }}</h2>
+                <ul class="rounded-xl bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 divide-y divide-gray-200 dark:divide-slate-700 overflow-hidden">
+                    <li v-for="source in onlineSources" :key="source.name">
+                        <a
+                            :href="source.url"
+                            target="_blank" rel="noopener noreferrer"
+                            class="group flex items-center gap-3 p-3 hover:bg-primary-50 dark:hover:bg-slate-700/60 transition-colors
+                                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                        >
+                            <span class="flex-1 min-w-0">
+                                <span class="block font-semibold text-gray-900 dark:text-slate-100">{{ source.name }}</span>
+                                <span class="block text-sm text-gray-600 dark:text-slate-300">{{ source.offers }}</span>
+                            </span>
+                            <ArrowTopRightOnSquareIcon class="w-5 h-5 mx-2 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden="true" />
+                        </a>
+                    </li>
+                </ul>
+            </section>
+
+            <p v-if="captureStore.isCaptured(trimmedQuery)" class="mt-6 px-1 flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+                <CheckCircleIcon class="w-5 h-5 shrink-0" />
+                {{ $t('lookup.alreadyCaptured') }}
+            </p>
+            <section v-else class="mt-6" aria-labelledby="lookup-capture">
+                <h2 id="lookup-capture" class="px-1 mb-2 text-sm font-semibold text-gray-700 dark:text-slate-200">{{ $t('lookup.captureTitle') }}</h2>
+                <textarea
+                    v-model="captureContext"
+                    rows="2"
+                    :placeholder="$t('lookup.captureContextPlaceholder')"
+                    :aria-label="$t('lookup.captureContextPlaceholder')"
+                    class="block w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-slate-700
+                           bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 placeholder-gray-500 dark:placeholder-slate-400
+                           focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
+                ></textarea>
+                <button type="button" class="btn-secondary w-full mt-2" @click="captureCurrentTerm">
+                    <span class="truncate">{{ $t('lookup.captureButton', { term: trimmedQuery }) }}</span>
+                </button>
+            </section>
+        </template>
+
+        <!-- Found something, but maybe not the word that was meant. -->
+        <p v-else-if="results.length > 0" class="mt-4 text-center">
+            <a
+                :href="googleUrl"
+                target="_blank" rel="noopener noreferrer"
+                class="inline-flex max-w-full items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-primary-600 dark:text-primary-400 hover:underline"
+            >
+                <span class="truncate">{{ $t('lookup.searchGoogle', { term: trimmedQuery }) }}</span>
+                <ArrowTopRightOnSquareIcon class="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
+        </p>
 
         <!-- Captures link -->
         <p v-if="captureStore.captureCount > 0" class="text-center mt-6">
@@ -188,7 +196,7 @@ const props = defineProps<{ dictionaryPath: string }>();
 
 const route = useRoute();
 const router = useRouter();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const dictionaryStore = useDictionaryStore();
 const captureStore = useCaptureStore();
 const appStore = useAppStore();
@@ -198,6 +206,24 @@ const query = ref(typeof route.query.q === 'string' ? route.query.q : '');
 const captureContext = ref('');
 const searchInput = useTemplateRef('searchInput');
 const trimmedQuery = computed(() => query.value.trim());
+/** Dictionary metadata carries the pair as e.g. "de-ro". */
+const languages = computed(() => {
+    const [source = 'de', target = 'ro'] = (appStore.selectedDictionary?.type ?? 'de-ro').split('-');
+    return [source, target] as const;
+});
+
+// --- Free sources on the web, opened in a tab of their own ---
+/** The languages go with the word: without them Google takes "mare" for the English one. */
+const googleUrl = computed(() => {
+    const names = new Intl.DisplayNames([locale.value], { type: 'language' });
+    const [source, target] = languages.value;
+    return `https://www.google.com/search?q=${encodeURIComponent(`${trimmedQuery.value} ${names.of(target)} ${names.of(source)}`)}`;
+});
+const onlineSources = computed(() => [
+    { name: 'Google', offers: t('lookup.offersGoogle'), url: googleUrl.value },
+    { name: 'dexonline', offers: t('lookup.offersDexonline'), url: `https://dexonline.ro/definitie/${encodeURIComponent(trimmedQuery.value)}` },
+    { name: 'Wiktionary', offers: t('lookup.offersWiktionary'), url: `https://ro.wiktionary.org/w/index.php?search=${encodeURIComponent(trimmedQuery.value)}` },
+]);
 
 // --- Optional AI enrichment ---
 const aiResult = ref<AiLookupResult | null>(null);
@@ -231,8 +257,7 @@ async function runAiLookup() {
     isAiLoading.value = true;
     aiError.value = null;
     try {
-        // Dictionary metadata carries the pair as e.g. "de-ro".
-        const [sourceLanguage = 'de', targetLanguage = 'ro'] = (appStore.selectedDictionary?.type ?? 'de-ro').split('-');
+        const [sourceLanguage, targetLanguage] = languages.value;
         const result = await lookupWordWithAi(apiKey, {
             term,
             sourceLanguage,
@@ -303,6 +328,8 @@ const results = computed<WordEntry[]>(() => {
     ranked.sort((a, b) => a.rank - b.rank || a.entry.target.headword.length - b.entry.target.headword.length);
     return ranked.slice(0, MAX_RESULTS).map(r => r.entry);
 });
+
+const isMissing = computed(() => !!trimmedQuery.value && !dictionaryStore.isLoadingIndex && results.value.length === 0);
 
 // --- Auto-lookup on a dictionary miss ---
 // Fires only when the dictionary returned nothing, and only once typing settles. Words the
