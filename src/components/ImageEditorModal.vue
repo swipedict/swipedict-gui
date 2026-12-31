@@ -8,6 +8,7 @@
         :src="imageUrl"
         :stencil-props="{ aspectRatio: 16 / 9 }"
         :canvas="{ maxWidth: 512 }"
+        :default-size="wholePicture"
         image-restriction="none"
       />
     </div>
@@ -41,6 +42,11 @@ const emit = defineEmits<{
 
 const cropperRef = ref<InstanceType<typeof Cropper> | null>(null);
 const rotation = ref(0);
+
+/** Starts with as much of the picture as fits; the cropper's own default cuts off its edges. */
+function wholePicture({ imageSize }: { imageSize: { width: number; height: number } }) {
+  return { width: imageSize.width, height: imageSize.height };
+}
 
 function cancel() {
   emit('cancel');

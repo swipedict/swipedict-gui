@@ -544,16 +544,11 @@
   },
   "ai": {
     "generateWithAi": "Mit KI erzeugen",
-    "prompt": "Prompt:",
-    "provider": "Anbieter:",
-    "model": "Modell:",
-    "orientation": "Orientation (optional):",
-    "landscape": "Landscape (16:9)",
-    "square": "Square (1:1)",
-    "orientationNote": "Die Ausrichtung gibt es nur bei DALL-E 3.",
-    "generating": "Generating...",
-    "generateImage": "Generate Image",
-    "error": "AI Error: {error}"
+    "prompt": "Was soll zu sehen sein?",
+    "generating": "Das Bild entsteht …",
+    "generateImage": "Bild erzeugen",
+    "cost": "Dauert meist nur Sekunden und kostet bei OpenAI etwa 1 bis 2 Cent.",
+    "error": "Das Bild konnte nicht erzeugt werden: {error}"
   },
   "audioRecorder": {
     "stop": "Stopp",

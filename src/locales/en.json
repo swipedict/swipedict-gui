@@ -651,16 +651,11 @@
   },
   "ai": {
     "generateWithAi": "Generate with AI",
-    "prompt": "Prompt:",
-    "provider": "Provider:",
-    "model": "Model:",
-    "orientation": "Orientation (optional):",
-    "landscape": "Landscape (16:9)",
-    "square": "Square (1:1)",
-    "orientationNote": "Orientation is only available for DALL-E 3.",
-    "generating": "Generating...",
-    "generateImage": "Generate Image",
-    "error": "AI Error: {error}"
+    "prompt": "What should it show?",
+    "generating": "Drawing the picture …",
+    "generateImage": "Create picture",
+    "cost": "Usually takes only seconds and costs about 1 to 2 cents at OpenAI.",
+    "error": "The picture could not be created: {error}"
   },
   "srsCard": {
     "questionMissing": "Question missing",

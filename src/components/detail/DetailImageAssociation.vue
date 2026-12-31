@@ -39,6 +39,7 @@
             <AiImageGenerator
                 v-if="hasApiKeys"
                 :initial-prompt="aiPrompt"
+                :dictionary-path="dictionaryPath"
                 @image-generated="openEditor"
                 @generation-error="handleGenerationError"
             />
@@ -64,6 +65,7 @@ import CustomMediaSection from './CustomMediaSection.vue';
 import ImageEditorModal from '@/components/ImageEditorModal.vue';
 import AiImageGenerator from '@/components/ai/AiImageGenerator.vue';
 import emitter from '@/services/emitter';
+import { languageName } from '@/services/ai/practiceTextUtils';
 import type { WordDetail } from '@/types';
 
 const props = defineProps<{
@@ -96,9 +98,10 @@ const hasApiKeys = computed(() => Object.keys(appStore.apiKeys).length > 0 && Ob
 watch(() => props.initialImageDataUrl, (newVal) => { if (!pendingImageDataUrl.value) { currentImageDataUrl.value = newVal; } });
 
 watch(() => props.wordDetail, (newDetail) => {
-    if (newDetail) {
-        aiPrompt.value = `A simple, clear icon of "${newDetail.target.headword || newDetail.source.headword}", digital art, on a pure white background.`;
-    }
+    if (!newDetail) return;
+    const { source, target, sourceLanguage, targetLanguage } = newDetail;
+    // Without the languages "mare" (big) becomes a horse: the model takes it for the English word.
+    aiPrompt.value = `A simple, clear icon that shows the meaning of the ${languageName(targetLanguage)} word "${target.headword}" (${languageName(sourceLanguage)}: "${source.headword}"), digital art, on a pure white background, without any text.`;
 }, { immediate: true });
 
 function openEditor(dataUrl: string) { imageForEditing.value = dataUrl; isEditorOpen.value = true; }
