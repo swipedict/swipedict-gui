@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 export const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
-const CHROME = [
+export const CHROME = [
   process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium',
 ].find(path => path && existsSync(path));
@@ -48,7 +48,7 @@ function fakeGamepad() {
 }
 
 /** Opens the app on its welcome page with a newly registered German user. */
-export async function openApp(origin, { width = 390, height = 800, android = true } = {}) {
+export async function openApp(origin, { width = 390, height = 800, scale = 1, android = true, name = 'Test' } = {}) {
   if (!CHROME) throw new Error('Chrome not found, set CHROME_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'swipedict-test-'));
   const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--lang=de', 'about:blank'], { stdio: 'ignore' });
@@ -98,7 +98,7 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
     await send('Emulation.setUserAgentOverride', { userAgent: ANDROID });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }); // also: no mouse, no keyboard
   }
-  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: android });
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: android });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${fakeGamepad})()` });
 
   /** Runs a function (or expression) in the page and returns its result. */
@@ -158,11 +158,11 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
       await frames();
     },
     /** A finger on the screen, unlike clickText(), which reaches a button even under something else. */
-    async swipe(from, to, steps = 8) {
+    async swipe(from, to, { steps = 8, lift = true } = {}) {
       const at = i => [{ x: from[0] + (to[0] - from[0]) * i / steps, y: from[1] + (to[1] - from[1]) * i / steps }];
       await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
       for (let i = 1; i <= steps; i++) await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) });
-      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      if (lift) await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await settled(150);
     },
     async tap(x, y) {
@@ -203,12 +203,12 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
 
   await page.go('/register');
   await page.clickText('Verstanden');
-  await run(() => {
-    const name = document.querySelector('#username');
-    name.value = 'Test';
-    name.dispatchEvent(new Event('input'));
+  await run(name => {
+    const input = document.querySelector('#username');
+    input.value = name;
+    input.dispatchEvent(new Event('input'));
     document.querySelector('#eula-checkbox').click();
-  });
+  }, name);
   await page.clickText('Loslegen');
   await until(() => location.pathname === '/setup', 'the setup');
   await page.go('/welcome');
