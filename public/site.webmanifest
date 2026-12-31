@@ -1,6 +1,11 @@
 {
+  "id": "/",
   "name": "SwipeDict",
   "short_name": "SwipeDict",
+  "description": "Rumänisch lernen: Wörterbuch, Vokabeltrainer und Hörübungen, auch offline.",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -11,9 +16,18 @@
       "src": "/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "theme_color": "#2563eb",
   "background_color": "#ffffff",
-  "display": "standalone"
+  "display": "standalone",
+  "categories": [
+    "education"
+  ]
 }

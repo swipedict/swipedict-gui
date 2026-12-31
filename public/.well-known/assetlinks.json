@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.swipedict.app",
+      "sha256_cert_fingerprints": [
+        "8D:74:54:81:94:7D:41:92:01:55:0C:AF:D0:B8:6F:12:9A:76:D0:68:AC:05:B8:FC:EE:06:8F:57:37:B3:31:FA"
+      ]
+    }
+  }
+]
