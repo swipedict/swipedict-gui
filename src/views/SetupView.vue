@@ -59,11 +59,10 @@
         <p v-if="syncError" class="text-xs text-red-600 dark:text-red-400" role="alert">{{ syncError }}</p>
       </section>
 
-      <!-- Step 2: the user's own OpenAI key for images, AI lookup and the conversation. -->
+      <!-- Step 2: the user's own OpenAI key for AI lookup and the conversation. -->
       <section v-else class="space-y-3">
         <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{{ $t('setup.aiIntro') }}</p>
         <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-1 pl-1">
-          <li class="flex gap-2"><SparklesIcon class="h-4 w-4 mt-0.5 shrink-0 text-primary-500" />{{ $t('setup.aiFeatureImages') }}</li>
           <li class="flex gap-2"><SparklesIcon class="h-4 w-4 mt-0.5 shrink-0 text-primary-500" />{{ $t('setup.aiFeatureLookup') }}</li>
           <li class="flex gap-2"><SparklesIcon class="h-4 w-4 mt-0.5 shrink-0 text-primary-500" />{{ $t('setup.aiFeatureConversation') }}</li>
         </ul>

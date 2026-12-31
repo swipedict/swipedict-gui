@@ -210,7 +210,7 @@
       "target": "Target Only"
     },
     "aiProviderLabel": "AI provider",
-    "aiProviderDescription": "Choose a provider for the AI features: image generation, AI lookup and the spoken conversation. You will need your own API key.",
+    "aiProviderDescription": "Choose a provider for the AI features: AI lookup and the spoken conversation. You will need your own API key.",
     "apiKeyLabel": "{provider} API Key",
     "apiKeyPlaceholder": "Your {provider} API key",
     "apiKeyChecking": "Checking…",
@@ -287,7 +287,7 @@
     "privacyMicrophone": "Microphone (Optional)",
     "privacyMicrophoneText": "The app uses the microphone in two cases only: when you record something of your own for a word, which stays on your device, and when you start a conversation with the AI.",
     "privacyAi": "AI Functions with OpenAI (Optional)",
-    "privacyAiText": "Conversations, AI lookup and generated images are only available if you store an OpenAI key of your own. The app then sends directly from your device to OpenAI: in a conversation your voice, what has been said so far and the words you are practising; in a lookup the word and the sentence you enter with it; for images your description. Your IP address is transmitted as well. OpenAI may process this data in the USA, under its own terms, and bills you directly. Our server is not involved, and we receive none of it unless you report an answer yourself. SwipeDict stores neither your voice nor the conversation. The key stays in your browser and is not part of the Google backup. If you open ChatGPT instead, only OpenAI's terms apply there.",
+    "privacyAiText": "Conversations and AI lookup are only available if you store an OpenAI key of your own. The app then sends directly from your device to OpenAI: in a conversation your voice, what has been said so far and the words you are practising; in a lookup the word and the sentence you enter with it. Your IP address is transmitted as well. OpenAI may process this data in the USA, under its own terms, and bills you directly. Our server is not involved, and we receive none of it unless you report an answer yourself. SwipeDict stores neither your voice nor the conversation. The key stays in your browser and is not part of the Google backup. If you open ChatGPT instead, only OpenAI's terms apply there.",
     "privacyStories": "Stories by Email (Optional)",
     "privacyStoriesText": "The app can prepare an email to us containing words you find difficult. You have to send it yourself, and only approved senders receive a reply. For the story we send the words to OpenAI and the finished text to ElevenLabs for the recording, both without your email address. The story is then stored on our server and can only be reached through its random link.",
     "privacyRights": "Your Rights: Information, Correction, Deletion",
@@ -649,14 +649,6 @@
     "iframeFallback": "Your browser does not support iframes, or the target page blocks embedding.",
     "iframeFallbackLink": "Please click here to open the search in a new tab."
   },
-  "ai": {
-    "generateWithAi": "Generate with AI",
-    "prompt": "What should it show?",
-    "generating": "Drawing the picture …",
-    "generateImage": "Create picture",
-    "cost": "Usually takes only seconds and costs about 1 to 2 cents at OpenAI.",
-    "error": "The picture could not be created: {error}"
-  },
   "srsCard": {
     "questionMissing": "Question missing",
     "answerMissing": "Answer missing or invalid question configuration.",
@@ -951,7 +943,6 @@
     "next": "Next",
     "back": "Back",
     "aiIntro": "With your own OpenAI key SwipeDict can do more:",
-    "aiFeatureImages": "Draw pictures for words, as memory aids",
     "aiFeatureLookup": "Look up unknown words with AI",
     "aiFeatureConversation": "Practise a conversation in Romanian",
     "aiCost": "OpenAI bills you directly (prepaid credit); SwipeDict earns nothing from it. Without a key everything else works as usual.",

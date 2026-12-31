@@ -84,7 +84,7 @@
             <DetailUserTextNote :initial-text-note="localMediaData?.userTextNote" :word-id="props.wordId" :dictionary-path="props.dictionaryPath" @text-note-updated="handleMediaUpdate('userTextNote', $event)"/>
             <DetailUserAudio :initial-user-audio-data-url="localMediaData?.userAudioDataUrl" :word-id="props.wordId" :dictionary-path="props.dictionaryPath" @user-audio-updated="handleMediaUpdate('userAudioDataUrl', $event)"/>
             <DetailHandwriting :initial-drawing-data-url="localMediaData?.drawingDataUrl" :word-id="props.wordId" :dictionary-path="props.dictionaryPath" :word-headword="wordDetailData.target?.headword || wordDetailData.source.headword" @drawing-updated="handleMediaUpdate('drawingDataUrl', $event)"/>
-            <DetailImageAssociation :initial-image-data-url="localMediaData?.imageDataUrl" :word-id="props.wordId" :dictionary-path="props.dictionaryPath" :word-detail="wordDetailData" @image-updated="handleMediaUpdate('imageDataUrl', $event)" />
+            <DetailImageAssociation :initial-image-data-url="localMediaData?.imageDataUrl" :word-id="props.wordId" :dictionary-path="props.dictionaryPath" @image-updated="handleMediaUpdate('imageDataUrl', $event)" />
          </div>
         <DetailActionButtons :current-state="currentWordState" :is-saving-state="isSavingState" @update-state="updateWordState"/>
         <div class="mt-6 pt-2 text-center text-xs text-gray-500 dark:text-slate-500">

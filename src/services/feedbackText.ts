@@ -21,7 +21,7 @@ export interface ProposalPayload extends BasePayload {
 /** Something an AI has made for the learner that is offensive or wrong. */
 export interface AiReportPayload extends BasePayload {
     type: 'aiReport';
-    source: 'conversation' | 'lookup' | 'image' | 'story';
+    source: 'conversation' | 'lookup' | 'story';
     content: string;
 }
 

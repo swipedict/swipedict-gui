@@ -47,12 +47,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/stores/appStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import SettingsGroup from './SettingsGroup.vue';
-import { getAvailableProviders } from '@/services/ai/AiImageFactory';
 import { validateOpenAiKey, type KeyValidation } from '@/services/ai/openAiValidation';
 
 const appStore = useAppStore();
@@ -62,7 +61,7 @@ const { t } = useI18n();
 const storyByMail = computed(() => settingsStore.settings?.storyByMail ?? false);
 function toggleStoryByMail() { settingsStore.updateSetting('storyByMail', !storyByMail.value); }
 
-const availableProviders = ref(getAvailableProviders());
+const availableProviders = [{ providerName: 'openai', displayName: 'OpenAI' }];
 const apiKeys = computed(() => appStore.apiKeys);
 const newApiKeys = reactive<Record<string, string>>({});
 /** Which probe is in flight, so only that button shows its pending label. */

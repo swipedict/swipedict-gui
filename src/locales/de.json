@@ -210,7 +210,7 @@
       "target": "Nur Ziel"
     },
     "aiProviderLabel": "AI-Anbieter",
-    "aiProviderDescription": "Wähle einen Anbieter für die KI-Funktionen: Bildgenerierung, KI-Nachschlagen und das Gespräch. Du brauchst dafür einen eigenen API-Schlüssel.",
+    "aiProviderDescription": "Wähle einen Anbieter für die KI-Funktionen: KI-Nachschlagen und das Gespräch. Du brauchst dafür einen eigenen API-Schlüssel.",
     "apiKeyLabel": "{provider}-API-Schlüssel",
     "apiKeyPlaceholder": "Dein {provider}-API-Schlüssel",
     "apiKeyChecking": "Prüfe…",
@@ -528,7 +528,7 @@
     "privacyMicrophone": "Mikrofon (Optional)",
     "privacyMicrophoneText": "Die App greift nur in zwei Fällen auf das Mikrofon zu: wenn Sie zu einem Wort eine eigene Aufnahme machen, die auf Ihrem Gerät bleibt, und wenn Sie ein Gespräch mit der KI starten.",
     "privacyAi": "KI-Funktionen mit OpenAI (Optional)",
-    "privacyAiText": "Gespräche, das Nachschlagen per KI und das Erzeugen von Bildern gibt es nur, wenn Sie einen eigenen OpenAI-Schlüssel hinterlegen. Dann sendet die App direkt von Ihrem Gerät an OpenAI: beim Gespräch Ihre Stimme, das bisher Gesagte und die Wörter, die Sie üben; beim Nachschlagen das Wort und den Satz, den Sie dazu eingeben; bei Bildern Ihre Beschreibung. Auch Ihre IP-Adresse wird dabei übertragen. OpenAI kann diese Daten in den USA verarbeiten, nach seinen eigenen Bedingungen, und rechnet direkt mit Ihnen ab. Unser Server ist nicht beteiligt, und wir erhalten nichts davon, solange Sie nicht selbst eine Antwort melden. SwipeDict speichert weder Ihre Stimme noch das Gespräch. Der Schlüssel bleibt in Ihrem Browser und kommt nicht ins Google-Backup. Wenn Sie stattdessen ChatGPT öffnen, gelten dort allein die Bedingungen von OpenAI.",
+    "privacyAiText": "Gespräche und das Nachschlagen per KI gibt es nur, wenn Sie einen eigenen OpenAI-Schlüssel hinterlegen. Dann sendet die App direkt von Ihrem Gerät an OpenAI: beim Gespräch Ihre Stimme, das bisher Gesagte und die Wörter, die Sie üben; beim Nachschlagen das Wort und den Satz, den Sie dazu eingeben. Auch Ihre IP-Adresse wird dabei übertragen. OpenAI kann diese Daten in den USA verarbeiten, nach seinen eigenen Bedingungen, und rechnet direkt mit Ihnen ab. Unser Server ist nicht beteiligt, und wir erhalten nichts davon, solange Sie nicht selbst eine Antwort melden. SwipeDict speichert weder Ihre Stimme noch das Gespräch. Der Schlüssel bleibt in Ihrem Browser und kommt nicht ins Google-Backup. Wenn Sie stattdessen ChatGPT öffnen, gelten dort allein die Bedingungen von OpenAI.",
     "privacyStories": "Geschichten per E-Mail (Optional)",
     "privacyStoriesText": "Die App kann eine E-Mail an uns vorbereiten, in der Wörter stehen, die Ihnen schwerfallen. Absenden müssen Sie sie selbst, und nur freigeschaltete Absender erhalten eine Antwort. Für die Geschichte senden wir die Wörter an OpenAI und den fertigen Text für die Aufnahme an ElevenLabs, beides ohne Ihre E-Mail-Adresse. Die Geschichte liegt danach auf unserem Server und ist nur über ihren zufälligen Link erreichbar.",
     "privacyRights": "Ihre Rechte: Auskunft, Berichtigung, Löschung",
@@ -541,14 +541,6 @@
     "imprintEmailLabel": "E-Mail:",
     "imprintEmailAlt": "Kontaktadresse (als Bild, zum Schutz vor Spam)",
     "githubLink": "mschwehl auf GitHub"
-  },
-  "ai": {
-    "generateWithAi": "Mit KI erzeugen",
-    "prompt": "Was soll zu sehen sein?",
-    "generating": "Das Bild entsteht …",
-    "generateImage": "Bild erzeugen",
-    "cost": "Dauert meist nur Sekunden und kostet bei OpenAI etwa 1 bis 2 Cent.",
-    "error": "Das Bild konnte nicht erzeugt werden: {error}"
   },
   "audioRecorder": {
     "stop": "Stopp",
@@ -951,7 +943,6 @@
     "next": "Weiter",
     "back": "Zurück",
     "aiIntro": "Mit einem eigenen OpenAI-Schlüssel kann SwipeDict mehr:",
-    "aiFeatureImages": "Bilder zu Wörtern malen, als Merkhilfe",
     "aiFeatureLookup": "Unbekannte Wörter per KI nachschlagen",
     "aiFeatureConversation": "Ein Gespräch auf Rumänisch üben",
     "aiCost": "Die Kosten rechnet OpenAI direkt mit dir ab (Prepaid-Guthaben), SwipeDict verdient daran nichts. Ohne Schlüssel funktioniert alles andere ganz normal.",

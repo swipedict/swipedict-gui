@@ -36,14 +36,6 @@
                 <input type="file" ref="fileInputRef" @change="handleUploadImage" accept="image/*" class="hidden" />
             </div>
             
-            <AiImageGenerator
-                v-if="hasApiKeys"
-                :initial-prompt="aiPrompt"
-                :dictionary-path="dictionaryPath"
-                @image-generated="openEditor"
-                @generation-error="handleGenerationError"
-            />
-            
             <p v-if="imageError" class="text-red-500 text-xs mt-1 text-right">{{ imageError }}</p>
         </template>
     </CustomMediaSection>
@@ -59,20 +51,14 @@
 <script setup lang="ts">
 import { ref, computed, watch, useTemplateRef, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useAppStore } from '@/stores/appStore';
 import { useCustomMediaStore } from '@/stores/customMediaStore';
 import CustomMediaSection from './CustomMediaSection.vue';
 import ImageEditorModal from '@/components/ImageEditorModal.vue';
-import AiImageGenerator from '@/components/ai/AiImageGenerator.vue';
-import emitter from '@/services/emitter';
-import { languageName } from '@/services/ai/practiceTextUtils';
-import type { WordDetail } from '@/types';
 
 const props = defineProps<{
     initialImageDataUrl: string | null | undefined;
     wordId: string;
     dictionaryPath: string;
-    wordDetail: WordDetail | null;
 }>();
 
 const emit = defineEmits<{
@@ -80,7 +66,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const appStore = useAppStore();
 const customMediaStore = useCustomMediaStore();
 
 const fileInputRef = useTemplateRef('fileInputRef');
@@ -90,19 +75,10 @@ const imageError = ref<string | null>(null);
 
 const isEditorOpen = ref(false);
 const imageForEditing = ref<string | null>(null);
-const aiPrompt = ref('');
 
 const imageDataToDisplay = computed<string | undefined | null>(() => pendingImageDataUrl.value || currentImageDataUrl.value);
-const hasApiKeys = computed(() => Object.keys(appStore.apiKeys).length > 0 && Object.values(appStore.apiKeys).some(key => !!key));
 
 watch(() => props.initialImageDataUrl, (newVal) => { if (!pendingImageDataUrl.value) { currentImageDataUrl.value = newVal; } });
-
-watch(() => props.wordDetail, (newDetail) => {
-    if (!newDetail) return;
-    const { source, target, sourceLanguage, targetLanguage } = newDetail;
-    // Without the languages "mare" (big) becomes a horse: the model takes it for the English word.
-    aiPrompt.value = `A simple, clear icon that shows the meaning of the ${languageName(targetLanguage)} word "${target.headword}" (${languageName(sourceLanguage)}: "${source.headword}"), digital art, on a pure white background, without any text.`;
-}, { immediate: true });
 
 function openEditor(dataUrl: string) { imageForEditing.value = dataUrl; isEditorOpen.value = true; }
 function onEditorConfirm(croppedDataUrl: string) { pendingImageDataUrl.value = croppedDataUrl; isEditorOpen.value = false; imageForEditing.value = null; imageError.value = null; }
@@ -135,7 +111,6 @@ function handleUploadImage(event: Event) {
 }
 
 function triggerImageFileInput() { fileInputRef.value?.click(); }
-function handleGenerationError(errorMessage: string) { imageError.value = errorMessage; if (errorMessage) emitter.emit('show-notification', { message: errorMessage, type: 'error' }); }
 
 async function handleSaveImage() {
     if (!pendingImageDataUrl.value || customMediaStore.isSavingMediaGlobally) return;
