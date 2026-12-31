@@ -236,10 +236,11 @@
     "driveNoBackup": "Google Drive ist verbunden. Noch keine Sicherung vorhanden – sichere mit „Push“ auf der Startseite oder unten mit „In Google Drive sichern“.",
     "driveCheckFailed": "Google Drive konnte nicht geprüft werden: {error}",
     "driveCheckAgain": "Erneut prüfen",
-    "toggleDarkMode": "Dunkelmodus umschalten",
-    "darkModeLabel": "Dunkelmodus",
-    "darkModeOn": "Dunkelmodus ist an",
-    "darkModeOff": "Heller Modus ist an"
+    "themeLabel": "Hell oder dunkel",
+    "themeDescription": "„Automatisch“ richtet sich nach der Einstellung deines Geräts.",
+    "themeSystem": "Automatisch",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel"
   },
   "dictionarySelection": {
     "title": "Wähle ein Wörterbuch",

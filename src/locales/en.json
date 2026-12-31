@@ -236,10 +236,11 @@
     "driveNoBackup": "Google Drive is connected. No backup yet – back up with “Push” on the home page or with “Save to Google Drive” below.",
     "driveCheckFailed": "Could not check Google Drive: {error}",
     "driveCheckAgain": "Check again",
-    "toggleDarkMode": "Toggle dark mode",
-    "darkModeLabel": "Dark mode",
-    "darkModeOn": "Dark mode is on",
-    "darkModeOff": "Light mode is on"
+    "themeLabel": "Light or dark",
+    "themeDescription": "“Automatic” follows the setting of your device.",
+    "themeSystem": "Automatic",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "about": {
     "title": "About SwipeDict & Legal",

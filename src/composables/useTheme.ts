@@ -1,27 +1,33 @@
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
-/**
- * Shared reactive theme state — module-level so all components see the same value.
- * Initialised synchronously from the DOM (which the blocking script in index.html
- * already set up before first paint).
- */
-const isDark = ref(
-    typeof document !== 'undefined'
-        ? document.documentElement.classList.contains('dark')
-        : true
-);
+export type Theme = 'system' | 'light' | 'dark';
+
+const KEY = 'theme';
+const BAR_COLOR = { light: '#6366f1', dark: '#06061a' }; // as in index.html
+
+/** What the learner chose; without a choice the app looks like the rest of the device. */
+const saved = localStorage.getItem(KEY);
+const theme = ref<Theme>(saved === 'light' || saved === 'dark' ? saved : 'system');
+
+const deviceDark = window.matchMedia('(prefers-color-scheme: dark)');
+const isDeviceDark = ref(deviceDark.matches);
+deviceDark.addEventListener('change', ({ matches }) => { isDeviceDark.value = matches; });
+
+const isDark = computed(() => theme.value === 'system' ? isDeviceDark.value : theme.value === 'dark');
+
+watch(theme, chosen => {
+    if (chosen === 'system') localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, chosen);
+});
+watch(isDark, dark => {
+    document.documentElement.classList.toggle('dark', dark);
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = BAR_COLOR[dark ? 'dark' : 'light'];
+}, { immediate: true });
 
 export function useTheme() {
     function toggleDarkMode() {
-        isDark.value = !isDark.value;
-        if (isDark.value) {
-            document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
-        }
+        theme.value = isDark.value ? 'light' : 'dark';
     }
 
-    return { isDark, toggleDarkMode };
+    return { theme, isDark, toggleDarkMode };
 }

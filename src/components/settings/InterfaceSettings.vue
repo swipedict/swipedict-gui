@@ -14,22 +14,20 @@
              </select>
          </div>
 
-         <!-- NEW: Dark Mode Toggle -->
-         <div class="setting-item toggle-item">
-             <label for="darkModeToggle" class="toggle-label">
+         <div class="setting-item">
+             <label for="theme-select" class="setting-label-block">
                <span class="setting-label-main flex items-center gap-2">
                    <MoonIcon v-if="isDark" class="h-4 w-4" />
                    <SunIcon v-else class="h-4 w-4" />
-                   {{ $t('userSettings.darkModeLabel') }}
+                   {{ $t('userSettings.themeLabel') }}
                </span>
-               <div class="setting-description">
-                   {{ isDark ? $t('userSettings.darkModeOn') : $t('userSettings.darkModeOff') }}
-               </div>
+               <span class="setting-description">{{ $t('userSettings.themeDescription') }}</span>
              </label>
-             <button id="darkModeToggle" @click="toggleDarkMode" role="switch" :aria-checked="isDark" :class="isDark ? 'bg-indigo-600' : 'bg-gray-300'" class="toggle-switch" >
-                 <span class="sr-only">{{ $t('userSettings.toggleDarkMode') }}</span>
-                 <span aria-hidden="true" :class="isDark ? 'translate-x-5' : 'translate-x-0'" class="toggle-knob"></span>
-             </button>
+             <select id="theme-select" v-model="theme" class="setting-select mt-2">
+               <option value="system">{{ $t('userSettings.themeSystem') }}</option>
+               <option value="light">{{ $t('userSettings.themeLight') }}</option>
+               <option value="dark">{{ $t('userSettings.themeDark') }}</option>
+             </select>
          </div>
       </div>
     </SettingsGroup>
@@ -43,5 +41,5 @@ import { SunIcon, MoonIcon } from '@heroicons/vue/24/solid';
 import { useTheme } from '@/composables/useTheme';
 
 const appStore = useAppStore();
-const { isDark, toggleDarkMode } = useTheme();
+const { theme, isDark } = useTheme();
 </script>

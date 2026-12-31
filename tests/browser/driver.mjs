@@ -152,6 +152,11 @@ export async function openApp(origin, { width = 390, height = 800, android = tru
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key, windowsVirtualKeyCode });
       await settled(settle);
     },
+    /** What the device is set to. */
+    async device(scheme) {
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+      await frames();
+    },
     /** A finger on the screen, unlike clickText(), which reaches a button even under something else. */
     async swipe(from, to, steps = 8) {
       const at = i => [{ x: from[0] + (to[0] - from[0]) * i / steps, y: from[1] + (to[1] - from[1]) * i / steps }];

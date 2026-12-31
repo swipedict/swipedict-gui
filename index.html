@@ -9,15 +9,15 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
     <meta name="msapplication-TileColor" content="#6366f1">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#6366f1">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)"  content="#06061a">
+    <meta name="theme-color" content="#06061a">
 
-    <!-- Apply saved theme before first paint — prevents flash -->
+    <!-- Light or dark before the first paint, or it would flash. useTheme.ts goes on from here. -->
     <script>
       (function(){
-        var t = localStorage.getItem('theme');
-        if (t === 'light') document.documentElement.classList.remove('dark');
-        // default is dark (class already on <html>)
+        var chosen = localStorage.getItem('theme');
+        var dark = chosen ? chosen === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#06061a' : '#6366f1';
       })();
     </script>
 
