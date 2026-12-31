@@ -107,12 +107,15 @@
               <p v-if="translations.get(turn.id)?.shown" class="mt-1 text-xs italic text-gray-600 dark:text-slate-400 break-words">
                 {{ translations.get(turn.id)?.text }}
               </p>
-              <button
-                type="button"
-                @click="toggleTranslation(turn)"
-                :disabled="translations.get(turn.id)?.loading"
-                class="mt-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline disabled:opacity-60"
-              >{{ translationLabel(turn) }}</button>
+              <div class="mt-1 flex flex-wrap gap-x-4">
+                <button
+                  type="button"
+                  @click="toggleTranslation(turn)"
+                  :disabled="translations.get(turn.id)?.loading"
+                  class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline disabled:opacity-60"
+                >{{ translationLabel(turn) }}</button>
+                <ReportAiAnswer source="conversation" :content="turn.text" :dictionary-path="dictionaryPath" />
+              </div>
             </template>
           </div>
         </li>
@@ -189,6 +192,7 @@ import { connectRealtime, type RealtimeConnection } from '@/services/ai/realtime
 import { translateLine } from '@/services/ai/aiTranslate';
 import PageWrapper from '@/components/layout/PageWrapper.vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
+import ReportAiAnswer from '@/components/ai/ReportAiAnswer.vue';
 import type { WordEntry } from '@/types';
 
 const props = defineProps<{ dictionaryPath: string }>();

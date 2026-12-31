@@ -102,10 +102,10 @@
                     <p>{{ t('about.privacyGoogleDriveText') }}</p>
                 </div>
 
-                <!-- Feedback -->
-                <div class="pl-4">
-                    <h3 class="font-semibold text-slate-700 dark:text-slate-200 mb-1">{{ t('about.privacyFeedback') }}</h3>
-                    <p>{{ t('about.privacyFeedbackText') }}</p>
+                <!-- What leaves the device, each only if the learner uses it -->
+                <div v-for="part in ['privacyFeedback', 'privacyMicrophone', 'privacyAi', 'privacyStories']" :key="part" class="pl-4">
+                    <h3 class="font-semibold text-slate-700 dark:text-slate-200 mb-1">{{ t(`about.${part}`) }}</h3>
+                    <p>{{ t(`about.${part}Text`) }}</p>
                 </div>
 
                 <!-- Rights -->

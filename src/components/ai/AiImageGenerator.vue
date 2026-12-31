@@ -43,6 +43,7 @@
           <LoadingSpinner v-if="isGenerating" class="-ml-1 mr-2 h-4 w-4" />
           {{ isGenerating ? $t('ai.generating') : $t('ai.generateImage') }}
         </button>
+        <ReportAiAnswer v-if="reportable" source="image" :content="reportable" :dictionary-path="appStore.selectedDictionary?.path ?? ''" />
       </div>
     </transition>
   </div>
@@ -51,6 +52,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
+import ReportAiAnswer from '@/components/ai/ReportAiAnswer.vue';
 import { useI18n } from 'vue-i18n';
 import { SparklesIcon } from '@heroicons/vue/24/outline';
 import { useAppStore } from '@/stores/appStore';
@@ -70,6 +72,8 @@ const { t } = useI18n();
 const appStore = useAppStore();
 const showAIGenerationUI = ref(false);
 const isGenerating = ref(false);
+/** What the last picture was made from; the picture itself does not fit into a report. */
+const reportable = ref('');
 const aiPrompt = ref(props.initialPrompt);
 const availableProvidersWithKeys = computed(() => getAvailableProviders().filter(p => !!appStore.apiKeys[p.providerName]));
 const aiProvider = ref(availableProvidersWithKeys.value[0]?.providerName || '');
@@ -121,6 +125,7 @@ async function generateAiImage() {
         quality: 'standard'
     });
     
+    reportable.value = `${aiModel.value}: ${aiPrompt.value}`;
     emit('image-generated', generatedDataUrl);
 
   } catch (error: any) {

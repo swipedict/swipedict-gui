@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_PER_PART_OF_SPEECH, normalizeHeadword, pickPracticeWords, splitMarkedText, stripMarkers } from '@/services/ai/practiceTextUtils';
+import { feedbackMail } from '@/services/feedbackText';
 import { normalizeSearchText, stripRomanianInflection, stripRomanianVerbMarker } from '@/utils/textUtils';
 
 describe('search', () => {
@@ -39,5 +40,18 @@ describe('practice words', () => {
       { text: 'Un ', isPracticeWord: false }, { text: 'cot', isPracticeWord: true }, { text: ' mare.', isPracticeWord: false },
     ]);
     expect(stripMarkers('Un [[cot]].')).toBe('Un cot.');
+  });
+});
+
+describe('mails to the owner', () => {
+  const dictionaryPath = 'ms-de-ro';
+
+  it('says what kind it is, and leaves out an empty note', () => {
+    expect(feedbackMail({ type: 'correction', dictionaryPath, wordId: 'ms-de-ro-aber', correctionData: '-a\n+b', notes: ' so ' }))
+      .toEqual({ subject: 'ms-de-ro-aber', text: 'Korrektur\n\nAnmerkung: so\n\n-a\n+b' });
+    expect(feedbackMail({ type: 'proposal', dictionaryPath, sourceText: 'Haus', targetText: 'casă', notes: '' }))
+      .toEqual({ subject: 'wortvorschlag', text: 'Wortvorschlag\n\nHaus = casă' });
+    expect(feedbackMail({ type: 'aiReport', dictionaryPath, source: 'conversation', content: 'Bună!', notes: '' }))
+      .toEqual({ subject: 'ki-meldung-conversation', text: 'Gemeldete KI-Antwort\n\nBună!' });
   });
 });

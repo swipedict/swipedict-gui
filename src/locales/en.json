@@ -50,7 +50,17 @@
     "dictionaryNotFound": "Dictionary “{dictionary}” not found.",
     "pageLoadError": "The page could not be loaded. Is the server reachable? Please reload.",
     "navigationError": "Navigation error: {error}",
-    "feedbackSendError": "Could not send the feedback: {error}"
+    "feedbackSendError": "Could not send the feedback: {error}",
+    "feedbackTooSoon": "Please wait a minute before you send something else."
+  },
+  "aiReport": {
+    "button": "Report",
+    "done": "Reported",
+    "title": "Report an AI answer",
+    "explain": "Is this answer offensive, hurtful or wrong? Then send it to us. We receive the text below, your user name and your note.",
+    "notes": "What is wrong? (optional)",
+    "send": "Report",
+    "sent": "Thank you, your report is on its way."
   },
   "sync": {
     "title": "Cloud Sync",
@@ -256,7 +266,7 @@
     "privacyText1": "The protection of your personal data is very important to us. This app is designed to collect and process as little data as possible.",
     "privacyController": "Data Protection Officer",
     "privacyDataScope": "Type, Scope, and Purpose of Data Collection",
-    "privacyDataText1": "SwipeDict is designed as a \"client-side application.\" This means that <strong>all your personal data is stored exclusively locally on your device</strong> in your web browser's storage (using IndexedDB and LocalStorage). There is <strong>no transfer of your personal learning progress</strong>, notes, or media to our servers.",
+    "privacyDataText1": "SwipeDict is designed as a \"client-side application.\" This means that <strong>all your personal data is stored exclusively locally on your device</strong> in your web browser's storage (using IndexedDB and LocalStorage). There is <strong>no transfer of your personal learning progress</strong>, notes, or media to our servers. The only exceptions are the optional functions described below.",
     "privacyDataText2": "The data stored by the app in the <strong>browser</strong> includes:",
     "privacyDataList": [
       "Your chosen username and preferred language setting.",
@@ -266,14 +276,20 @@
       "SwipeDict has absolutely no interest in your personal data and therefore does not collect it.",
       "Likewise, no Google tracking or advertising tracking takes place."
     ],
-    "privacyDataText3": "Communication with our server is limited to retrieving (downloading) public dictionary data (word lists, detailed information, official audio files). No personal data is transmitted from you to us in this process.",
+    "privacyDataText3": "Communication with our server is limited to retrieving (downloading) public dictionary data (word lists, detailed information, official audio files). Your learning data is not part of it. As with every website, your browser transmits your IP address, which the web server may log for security reasons.",
     "privacyDataText4": "If you clear your local browser storage (cache, cookies, website data), all your data stored in the app will be removed. <span class=\"text-red-600 font-medium\">(Warning: This cannot be undone!)</span>",
     "privacyCookies": "Cookies",
     "privacyCookiesText": "This app uses a single, technically necessary cookie named `swipedict_consent_given`. This cookie's sole purpose is to store your consent to the privacy notice so it is not displayed on every visit. No third-party tracking or analytics cookies are used.",
     "privacyGoogleDrive": "Google Drive Backup (Optional)",
     "privacyGoogleDriveText": "If you use the optional Google Drive backup feature, you authenticate directly with Google via an OAuth2 window. SwipeDict only receives a temporary access token to create and read a single backup file in a special, hidden application data folder in your Google Drive. This folder is only visible to SwipeDict and does not appear in your normal Drive folder structure. We never have access to other files or folders in your Drive. Your password is never transmitted to us. SwipeDict loads the Google sign-in scripts for this only when you use this feature. Fonts are served from SwipeDict’s own server. So without the backup the app does not connect to Google, unless you open a Google search yourself.",
-    "privacyFeedback": "Feedback Function (Optional)",
-    "privacyFeedbackText": "If you send us feedback, corrections, or word proposals via the app, the data you enter, along with your username, is transmitted to us via email to process and attribute your suggestion.",
+    "privacyFeedback": "Corrections, Word Proposals and Reports (Optional)",
+    "privacyFeedbackText": "If you send us a correction or a word proposal via the app, or report an AI answer, we receive by email what you have entered, with a report also the AI answer itself, along with your username, your IP address and the time. We use this only to handle your message and to prevent abuse. To stop mass submissions, the server also remembers a hash of your IP address.",
+    "privacyMicrophone": "Microphone (Optional)",
+    "privacyMicrophoneText": "The app uses the microphone in two cases only: when you record something of your own for a word, which stays on your device, and when you start a conversation with the AI.",
+    "privacyAi": "AI Functions with OpenAI (Optional)",
+    "privacyAiText": "Conversations, AI lookup and generated images are only available if you store an OpenAI key of your own. The app then sends directly from your device to OpenAI: in a conversation your voice, what has been said so far and the words you are practising; in a lookup the word and the sentence you enter with it; for images your description. Your IP address is transmitted as well. OpenAI may process this data in the USA, under its own terms, and bills you directly. Our server is not involved, and we receive none of it unless you report an answer yourself. SwipeDict stores neither your voice nor the conversation. The key stays in your browser and is not part of the Google backup. If you open ChatGPT instead, only OpenAI's terms apply there.",
+    "privacyStories": "Stories by Email (Optional)",
+    "privacyStoriesText": "The app can prepare an email to us containing words you find difficult. You have to send it yourself, and only approved senders receive a reply. For the story we send the words to OpenAI and the finished text to ElevenLabs for the recording, both without your email address. The story is then stored on our server and can only be reached through its random link.",
     "privacyRights": "Your Rights: Information, Correction, Deletion",
     "privacyRightsText": "Since all your personal data is stored locally on your device, you have full control. You can permanently delete all your data at any time using the \"Reset All Data\" function in your profile. You have the right to free information about any data we may have stored about you (e.g., from feedback). For concerns regarding your data, please contact us at the address provided in the imprint. Please note that beyond the data received via the feedback function, we do not store any personal data about you that we could provide.",
     "imprintTitle": "Imprint (Legal Notice)",

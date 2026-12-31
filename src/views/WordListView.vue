@@ -169,7 +169,11 @@ const viewUniqueKey = computed(() => `wordList-${props.dictionaryPath}-${props.t
 const SESSION_STORAGE_SCROLL_KEY = computed(() => `wordListScrollTarget_${props.dictionaryPath}_${props.topicId || 'browse'}`);
 
 const dictionaryTitle = computed(() => appStore.selectedDictionary?.message || props.dictionaryPath);
-const exploreViewTitle = computed(() => `${t('topicSelection.title')}: ${props.topicId || t('general.all')}`);
+/** Named as on the page before: "level:a1" is "A1" there. */
+const exploreViewTitle = computed(() => {
+    const topic = props.topicId === 'all' ? t('topicSelection.allWords') : props.topicId?.split(':').pop() ?? '';
+    return `${t('topicSelection.title')}: ${topic.replace(/(^|[^\p{L}\p{N}])\p{L}/gu, start => start.toUpperCase())}`;
+});
 
 const renderedItems = computed(() => isExploreMode.value ? localDisplayList.value.slice(0, listViewStore.renderedWordsCount) : listViewStore.getRenderedWords);
 const totalFilteredCount = computed(() => isExploreMode.value ? localDisplayList.value.length : listViewStore.getFilteredList.length);

@@ -151,7 +151,10 @@
                 </ul>
 
                 <p v-if="aiResult.notes" class="text-xs text-amber-700 dark:text-amber-400 break-words">{{ aiResult.notes }}</p>
-                <p class="text-[10px] text-gray-400 dark:text-slate-500">{{ $t('lookup.aiDisclaimer') }}</p>
+                <div class="flex items-baseline justify-between gap-3">
+                    <p class="text-[10px] text-gray-400 dark:text-slate-500">{{ $t('lookup.aiDisclaimer') }}</p>
+                    <ReportAiAnswer source="lookup" :content="aiResultText" :dictionary-path="dictionaryPath" class="shrink-0" />
+                </div>
             </div>
         </section>
 
@@ -178,6 +181,7 @@ import type { WordEntry, GrammaticalGenus } from '@/types';
 import { useAppStore } from '@/stores/appStore';
 import { lookupWordWithAi, type AiLookupResult } from '@/services/ai/aiLookupService';
 import PageHeader from '@/components/layout/PageHeader.vue';
+import ReportAiAnswer from '@/components/ai/ReportAiAnswer.vue';
 import { MagnifyingGlassIcon, SpeakerWaveIcon, ArrowTopRightOnSquareIcon, CheckCircleIcon } from '@heroicons/vue/24/outline';
 
 const props = defineProps<{ dictionaryPath: string }>();
@@ -197,6 +201,13 @@ const trimmedQuery = computed(() => query.value.trim());
 
 // --- Optional AI enrichment ---
 const aiResult = ref<AiLookupResult | null>(null);
+/** For a report: everything the AI has said. */
+const aiResultText = computed(() => aiResult.value ? [
+    `${aiResult.value.headword} = ${aiResult.value.translation}`,
+    aiResult.value.meaning,
+    ...aiResult.value.examples.map(example => `${example.text} (${example.translation})`),
+    aiResult.value.notes,
+].filter(Boolean).join('\n') : '');
 const aiError = ref<string | null>(null);
 const isAiLoading = ref(false);
 

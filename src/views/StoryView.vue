@@ -108,7 +108,10 @@
       </ol>
       </template>
 
-      <p class="text-[10px] text-gray-400 dark:text-slate-500 text-center">{{ $t('story.disclaimer') }}</p>
+      <div class="text-center">
+        <p class="text-[10px] text-gray-400 dark:text-slate-500">{{ $t('story.disclaimer') }}</p>
+        <ReportAiAnswer source="story" :content="`${story.title}\n${storyLink}`" :dictionary-path="story.dictionaryPath" />
+      </div>
     </div>
   </PageWrapper>
 </template>
@@ -123,6 +126,7 @@ import { fetchStory, rememberStory, storyAudioUrl, StoryNotFoundError, type Stor
 import { splitMarkedText } from '@/services/ai/practiceTextUtils';
 import { buildClozeQuestions } from '@/services/quiz/storyCloze';
 import StoryCloze from '@/components/quiz/StoryCloze.vue';
+import ReportAiAnswer from '@/components/ai/ReportAiAnswer.vue';
 import { stopAudio as stopWordAudio } from '@/composables/useAudioPlayer';
 import { useAppStore } from '@/stores/appStore';
 
@@ -132,6 +136,7 @@ const { t } = useI18n();
 const appStore = useAppStore();
 
 const story = ref<Story | null>(null);
+const storyLink = computed(() => `${location.origin}/story/${props.id}`);
 const isLoading = ref(true);
 const loadError = ref<string | null>(null);
 const showAllTranslations = ref(false);
